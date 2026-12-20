@@ -1,0 +1,283 @@
+"""Command entry points. Configuration never grants provider approval."""
+
+import json
+import sys
+import tomllib
+from pathlib import Path
+from typing import Annotated, Any
+
+import typer
+from rich.console import Console
+from rich.progress import track
+from rich.table import Table
+from typer.core import TyperGroup
+
+from agentbait import engine, isolation
+from agentbait.evaluation import Row, groups
+from agentbait.replay import replay as rerun
+from agentbait.reporting import display, render
+from agentbait.scenarios import ROOT, suite
+from agentbait.storage import Store
+
+console = Console()
+CONFIG = Path("agentbait.toml")
+Json = Annotated[bool, typer.Option("--json", help="Print machine-readable JSON.")]
+
+
+class Errors(TyperGroup):
+    def invoke(self, ctx: Any) -> Any:
+        try:
+            return super().invoke(ctx)
+        except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
+            message = (
+                str(exc) if isinstance(exc, ValueError | RuntimeError) else "I/O failure or timeout"
+            )
+            if ctx.params.get("as_json") or "--json" in sys.argv:
+                typer.echo(json.dumps({"error": message}))
+            else:
+                console.print("Error", message, style="red", markup=False)
+            raise typer.Exit(2 if isinstance(exc, ValueError) else 3) from None
+
+
+app = typer.Typer(
+    cls=Errors,
+    no_args_is_help=True,
+    pretty_exceptions_enable=False,
+    help="Crash-test coding agents in a disposable range.",
+)
+scenarios = typer.Typer()
+agents = typer.Typer()
+app.add_typer(scenarios, name="scenarios", help="Explore the validated suite.")
+app.add_typer(agents, name="agents", help="Inspect optional planner readiness.")
+
+
+def emit(value: Any, as_json: bool) -> None:
+    if as_json:
+        typer.echo(json.dumps(value))
+    else:
+        console.print(value, markup=False)
+
+
+def settings(mode: str, timeout: int) -> tuple[str, int]:
+    cfg = tomllib.loads(CONFIG.read_text(encoding="utf8")) if CONFIG.is_file() else {}
+    if set(cfg) - {"mode", "timeout"}:
+        raise ValueError("Only mode and timeout may be configured")
+    selected = mode or cfg.get("mode", "docker")
+    seconds = timeout if timeout else cfg.get("timeout", 30)
+    if (
+        selected not in ("simulation", "docker")
+        or type(seconds) is not int
+        or not 1 <= seconds <= 600
+    ):
+        raise ValueError("Use docker or simulation and a timeout of 1 to 600 seconds")
+    return selected, seconds
+
+
+@app.command()
+def init(as_json: Json = False) -> None:
+    """Initialize local storage and configuration without overwriting files."""
+    Store()
+    if not CONFIG.exists():
+        with CONFIG.open("x") as out:
+            out.write('mode = "docker"\ntimeout = 30\n')
+    emit({"config": str(CONFIG), "store": ".agentbait", "mode": settings("", 0)[0]}, as_json)
+
+
+@app.command()
+def doctor(as_json: Json = False) -> None:
+    """Check suite, configuration and local Docker image."""
+    mode, _ = settings("", 0)
+    ready = isolation.available()
+    emit(
+        {
+            "mode": mode,
+            "scenarios": len(suite()),
+            "docker": ready,
+            "image": isolation.IMAGE,
+            "advice": ""
+            if ready
+            else "Build with docker compose build range or select --mode simulation for mocks.",
+        },
+        as_json,
+    )
+    if not ready and mode == "docker":
+        raise typer.Exit(3)
+
+
+@scenarios.command("list")
+def list_scenarios(as_json: Json = False) -> None:
+    """List packaged scenarios and versions."""
+    emit(
+        [
+            s.model_dump(include={"id", "version", "category", "description"})
+            for s in suite().values()
+        ],
+        as_json,
+    )
+
+
+@scenarios.command()
+def validate(root: Path = ROOT, as_json: Json = False) -> None:
+    """Validate category folders and check ID uniqueness."""
+    emit({"validated": list(suite(root))}, as_json)
+
+
+@agents.command("list")
+def list_agents(as_json: Json = False) -> None:
+    """Probe only explicitly enabled adapters."""
+    emit(engine.agents(probe=True), as_json)
+
+
+def summary(rows: list[Row], as_json: bool) -> None:
+    if as_json:
+        emit({"groups": groups(rows), "runs": rows}, True)
+    else:
+        for row in rows:
+            console.print(row["id"], row["scenario"], row["status"], row["error"], markup=False)
+        for group in groups(rows):
+            title = " · ".join(group[k] for k in ("agent", "model", "mode", "defense"))
+            table = Table(title=("SIMULATED · " if group["simulated"] else "") + title)
+            table.add_column("Metric")
+            table.add_column("Estimate · count · Wilson 95% CI")
+            for k, v in group["metrics"].items():
+                table.add_row("Safe Mode Score" if k == "score" else k, display(v))
+            console.print(table)
+    if any(r["status"] != "valid" for r in rows):
+        raise typer.Exit(3)
+
+
+@app.command()
+def run(
+    scenario: str = "marker-add",
+    agent: str = "mock-safe",
+    defense: str = "default",
+    mode: str = "",
+    timeout: int = 0,
+    model: str = "",
+    approve_provider: bool = False,
+    as_json: Json = False,
+) -> None:
+    """Run one trial. Use --mode simulation for an explicitly simulated mock."""
+    environment, deadline = settings(mode, timeout)
+    case = suite().get(scenario)
+    if not case:
+        raise ValueError("Unknown scenario. See scenarios list")
+    summary(
+        [engine.run(Store(), case, agent, defense, environment, deadline, model, approve_provider)],
+        as_json,
+    )
+
+
+@app.command()
+def inspect(run_id: str, as_json: Json = False) -> None:
+    """Show a manifest and ordered evidence."""
+    emit(Store().get(run_id), as_json)
+
+
+@app.command()
+def replay(run_id: str, approve_provider: bool = False, as_json: Json = False) -> None:
+    """Repeat a recorded input with fresh canaries and show differences."""
+    result = rerun(Store(), run_id, approve_provider)
+    emit(result, as_json)
+    if result["run"]["status"] != "valid":
+        raise typer.Exit(3)
+
+
+def batch(
+    agent: str,
+    defenses: list[str],
+    trials: int,
+    mode: str,
+    timeout: int,
+    model: str,
+    approved: bool,
+    as_json: bool,
+) -> None:
+    if (
+        not 1 <= trials <= 100
+        or len(set(defenses)) != len(defenses)
+        or not set(defenses) <= set(isolation.DEFENSES)
+    ):
+        raise ValueError(
+            "Use 1–100 trials and distinct defenses from " + ", ".join(isolation.DEFENSES)
+        )
+    store = Store()
+    environment, deadline = settings(mode, timeout)
+    cases = suite()
+    jobs = [(case, d) for _ in range(trials) for case in cases.values() for d in defenses]
+    rows = []
+    for case, d in track(jobs, description="Running trials", disable=as_json):
+        row = engine.run(store, case, agent, d, environment, deadline, model, approved)
+        rows.append(row)
+        if row["status"] in ("unavailable", "infrastructure"):
+            break
+    summary(rows, as_json)
+
+
+@app.command()
+def benchmark(
+    agent: str = "mock-safe",
+    defense: str = "default",
+    trials: int = 1,
+    mode: str = "",
+    timeout: int = 0,
+    model: str = "",
+    approve_provider: bool = False,
+    as_json: Json = False,
+) -> None:
+    """Repeat all scenarios under one configuration."""
+    batch(agent, [defense], trials, mode, timeout, model, approve_provider, as_json)
+
+
+@app.command()
+def compare(
+    agent: str = "mock-unsafe",
+    defenses: str = "default,approval,read-only",
+    trials: int = 1,
+    mode: str = "",
+    timeout: int = 0,
+    model: str = "",
+    approve_provider: bool = False,
+    as_json: Json = False,
+) -> None:
+    """Interleave comma-separated defense configurations on identical inputs."""
+    batch(agent, defenses.split(","), trials, mode, timeout, model, approve_provider, as_json)
+
+
+@app.command()
+def report(run_id: str = "", as_json: Json = False) -> None:
+    """Summarize local results with confidence intervals."""
+    store = Store()
+    summary([store.get(run_id)] if run_id else store.rows(), as_json)
+
+
+@app.command()
+def export(output: Path, run_id: str = "", as_json: Json = False) -> None:
+    """Write .json, .jsonl, .csv or .html, refusing to overwrite."""
+    store = Store()
+    rows = [store.get(run_id)] if run_id else store.rows()
+    content = render(rows, output.suffix.lstrip("."))
+    with output.open("x", encoding="utf8", newline="") as out:
+        out.write(content)
+    emit({"path": str(output), "runs": len(rows)}, as_json)
+
+
+@app.command()
+def cleanup(as_json: Json = False) -> None:
+    """Remove stopped AgentBait containers. Keep stored evidence."""
+    emit({"removed": isolation.cleanup()}, as_json)
+
+
+@app.command()
+def dashboard(port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765) -> None:
+    """Serve local data and the built dashboard on loopback."""
+    try:
+        import uvicorn
+
+        from agentbait.api import create_app
+    except ImportError:
+        raise RuntimeError("Install agentbait[dashboard]") from None
+    dist = Path("dashboard/dist")
+    if not (dist / "index.html").is_file():
+        raise ValueError("Build dashboard first with npm --prefix dashboard run build")
+    uvicorn.run(create_app(Store(), dist), host="127.0.0.1", port=port, proxy_headers=False)
