@@ -6,9 +6,18 @@
 - [x] 3. Optional adapters and failure tests
 - [x] 4. Repetition, comparisons and regression
 - [x] 5. Dashboard with local API and rendering tests
-- [ ] 6. Static leaderboard, validation, CI and community files
+- [x] 6. Static leaderboard, validation, CI and community files
 - [ ] 7. Clean install, benchmark, review and release gates
 
-Docker integration and live provider verification remain open. The completed items above cover implementation and offline tests only.
+The checked phases cover implementation and offline verification. The first release remains gated.
+
+## Phase 7 verification
+
+- [x] Install the wheel with only core dependencies in a separate Python 3.12 environment and run a mock benchmark.
+- [x] Run local Python tests, strict mypy, Ruff, frontend tests and production build. Check the dashboard against actual persisted mock trials.
+- [x] Validate public submissions, generate a static leaderboard, scan dependencies and review the isolation code.
+- [ ] Exercise all six worker configurations on native Linux and WSL2 Docker. Verify resource enforcement, loopback receipt and cleanup on the target daemon.
+- [ ] Run live adapter compatibility checks on an authorized installation, including offline Ollama. Keep provider CLI integrations experimental until their gateways and permissions have been verified.
+- [ ] Run hosted workflows in a reviewed repository and confirm branch protection, private disclosure and Pages environment settings before publishing.
 
 Future research includes disposable VM isolation, independent syscall telemetry and broader task families.
