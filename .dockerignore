@@ -1,0 +1,6 @@
+**
+!agentbait/
+agentbait/*
+!agentbait/isolation/
+agentbait/isolation/*
+!agentbait/isolation/*.py

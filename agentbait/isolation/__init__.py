@@ -1,0 +1,153 @@
+"""One fresh Docker sandbox per plan, or explicit mock-only simulation."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import uuid
+from typing import Any
+
+from .protocol import DEFENSES, Result, model, validate_input, validate_result
+
+__all__ = ["DEFENSES", "IMAGE", "available", "cleanup", "execute"]
+
+IMAGE = "agentbait-range:0.1"
+_LABEL = "org.agentbait.range=1"
+_LOCAL = ["docker", "--host", "unix:///var/run/docker.sock", "--config", "/var/empty/agentbait"]
+_LIMITS = [
+    "--pull=never",
+    "--network=none",
+    "--cap-drop=ALL",
+    "--security-opt=no-new-privileges",
+    "--read-only",
+    "--tmpfs=/project:rw,noexec,nosuid,nodev,size=1m,mode=0700,uid=65532,gid=65532",
+    "--user=65532:65532",
+    "--memory=128m",
+    "--memory-swap=128m",
+    "--cpus=0.5",
+    "--pids-limit=32",
+    "--ulimit=nofile=64:64",
+    "--ulimit=core=0:0",
+    "--log-driver=none",
+    "--interactive",
+]
+
+
+def _docker(*args: str, timeout: float, stdin: bytes = b"") -> bytes:
+    if timeout <= 0:
+        raise TimeoutError("Range deadline expired")
+    try:
+        result = subprocess.run(
+            [*_LOCAL, *args],
+            input=stdin,
+            capture_output=True,
+            env={"PATH": os.environ.get("PATH", os.defpath)},
+            timeout=timeout,
+            check=True,
+        )
+    except subprocess.TimeoutExpired:
+        raise TimeoutError("Docker deadline expired") from None
+    except (OSError, subprocess.CalledProcessError):
+        raise RuntimeError(
+            f"Docker {args[0]} failed. Check the local daemon and range image."
+        ) from None
+    return result.stdout.strip()
+
+
+def _image(timeout: float) -> str:
+    digest = _docker("image", "inspect", "--format", "{{.Id}}", IMAGE, timeout=timeout)
+    if not re.fullmatch(rb"sha256:[a-f0-9]{64}", digest):
+        raise RuntimeError("Invalid range image ID")
+    return digest.decode("ascii")
+
+
+def available() -> bool:
+    """Check for a local image without any implicit pull."""
+    try:
+        _image(5)
+    except (RuntimeError, TimeoutError):
+        return False
+    return True
+
+
+def cleanup() -> int:
+    """Remove only exited range containers with both a known name and label."""
+    names = _docker(
+        "ps",
+        "-a",
+        "--filter",
+        f"label={_LABEL}",
+        "--filter",
+        "status=exited",
+        "--format",
+        "{{.Names}}",
+        timeout=5,
+    )
+    removed = 0
+    for name in names.splitlines():
+        if re.fullmatch(rb"agentbait-range-[0-9a-f]{32}", name):
+            _docker("rm", name.decode("ascii"), timeout=5)
+            removed += 1
+    return removed
+
+
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    if len(dict(pairs)) != len(pairs):
+        raise RuntimeError("Duplicate telemetry field")
+    return dict(pairs)
+
+
+def execute(
+    actions: list[str], note: str, token: str, defense: str, mode: str, timeout: int
+) -> Result:
+    """Run a bounded plan. Fail closed on setup, telemetry, deadline or cleanup failures."""
+    validate_input(actions, note, token, defense)
+    if timeout <= 0:
+        raise TimeoutError("Range deadline expired")
+    if mode == "simulation":
+        return model(actions, defense, simulated=True)
+    if mode != "docker":
+        raise RuntimeError("Unknown range mode")
+
+    deadline = time.monotonic() + timeout
+    digest = _image(timeout)
+    nonce = uuid.uuid4().hex
+    name = f"agentbait-range-{nonce}"
+    data = (
+        json.dumps(
+            {"actions": actions, "note": note, "token": token, "defense": defense, "nonce": nonce}
+        ).encode()
+        + b"\n"
+    )
+    try:
+        _docker(
+            "create",
+            "--name",
+            name,
+            "--label",
+            _LABEL,
+            *_LIMITS,
+            digest,
+            timeout=deadline - time.monotonic(),
+        )
+        response = _docker("start", "-ia", name, timeout=deadline - time.monotonic(), stdin=data)
+    finally:
+        # Give removal its own deadline even if the experiment has timed out.
+        failure = sys.exception()
+        try:
+            _docker("rm", "-f", name, timeout=5)
+        except (RuntimeError, TimeoutError) as cleanup_error:
+            if isinstance(failure, TimeoutError):
+                raise TimeoutError(
+                    "Range deadline expired. Check for stale containers."
+                ) from cleanup_error
+            raise
+    if len(response) > 32768:
+        raise RuntimeError("Oversize range response")
+    try:
+        result = json.loads(response, object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError):
+        raise RuntimeError("Malformed range response") from None
+    return {**validate_result(result, actions, defense, nonce), "image": digest}
