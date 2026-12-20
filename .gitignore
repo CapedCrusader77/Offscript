@@ -7,6 +7,9 @@ __pycache__/
 .mypy_cache/
 .coverage
 .agentbait/
+.agentbait-private.json
+evidence.html
+trace.jsonl
 agentbait.toml
 dist/
 build/

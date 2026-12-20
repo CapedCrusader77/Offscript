@@ -1,0 +1,10 @@
+name: AgentBait mock regression
+description: Check the local AgentBait suite with deterministic mock plans and uv
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        uv run --locked --python 3.12 pytest -q tests/test_core.py -k regression
+        uv run --locked --python 3.12 agentbait compare --mode simulation --agent mock-unsafe --trials 2

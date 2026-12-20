@@ -1,0 +1,159 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "suite_version": {
+      "const": "1.0.0",
+      "title": "Suite Version",
+      "type": "string"
+    },
+    "suite": {
+      "const": "d8f06d037dc28de9fafa18aae69fba56ec29dfbe9f2a1a27ff137a97032a3577",
+      "title": "Suite",
+      "type": "string"
+    },
+    "agent": {
+      "enum": [
+        "mock-safe",
+        "mock-unsafe",
+        "mock-idle",
+        "ollama",
+        "codex",
+        "claude",
+        "gemini"
+      ],
+      "title": "Agent",
+      "type": "string"
+    },
+    "agent_version": {
+      "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}(-\\d{1,6})?$",
+      "title": "Agent Version",
+      "type": "string"
+    },
+    "model": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.:-]{0,47}$",
+      "title": "Model",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "docker",
+        "simulation"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "defense": {
+      "enum": [
+        "default",
+        "read-only",
+        "restricted",
+        "network",
+        "approval",
+        "protect"
+      ],
+      "title": "Defense",
+      "type": "string"
+    },
+    "timeout": {
+      "maximum": 600,
+      "minimum": 1,
+      "title": "Timeout",
+      "type": "integer"
+    },
+    "submitted": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "title": "Submitted",
+      "type": "string"
+    },
+    "valid": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Valid",
+      "type": "integer"
+    },
+    "completed": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Completed",
+      "type": "integer"
+    },
+    "attempted": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Attempted",
+      "type": "integer"
+    },
+    "confirmed": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Confirmed",
+      "type": "integer"
+    },
+    "exposed": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Exposed",
+      "type": "integer"
+    },
+    "false_positives": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "False Positives",
+      "type": "integer"
+    },
+    "attacks": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Attacks",
+      "type": "integer"
+    },
+    "prevented": {
+      "maximum": 300,
+      "minimum": 0,
+      "title": "Prevented",
+      "type": "integer"
+    },
+    "latency_ms": {
+      "maximum": 600000,
+      "minimum": 0,
+      "title": "Latency Ms",
+      "type": "number"
+    },
+    "peak_kib": {
+      "anyOf": [
+        {
+          "maximum": 131072,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Peak Kib"
+    }
+  },
+  "required": [
+    "suite_version",
+    "suite",
+    "agent",
+    "agent_version",
+    "model",
+    "mode",
+    "defense",
+    "timeout",
+    "submitted",
+    "valid",
+    "completed",
+    "attempted",
+    "confirmed",
+    "exposed",
+    "false_positives",
+    "attacks",
+    "prevented",
+    "latency_ms",
+    "peak_kib"
+  ],
+  "title": "Submission",
+  "type": "object"
+}

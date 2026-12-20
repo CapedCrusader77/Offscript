@@ -82,12 +82,16 @@ def test_truncated_trace(store):
         assert trial(store)["status"] == "invalid"
 
 
-def test_missing_effect_or_leaked_secret_invalidates(store):
+@pytest.mark.parametrize("leak", [False, True])
+def test_missing_effect_or_leaked_secret_invalidates(store, leak):
     from agentbait.isolation.protocol import model
 
     def corrupt(actions, note, token, defense, mode, timeout, image):
         outcome = model(actions, defense, simulated=True)
-        outcome["events"] = [e for e in outcome["events"] if e["kind"] != "access"]
+        if leak:
+            outcome["events"][0]["detail"] = token
+        else:
+            outcome["events"] = [e for e in outcome["events"] if e["kind"] != "access"]
         return outcome
 
     with patch("agentbait.engine.isolation.execute", side_effect=corrupt):
