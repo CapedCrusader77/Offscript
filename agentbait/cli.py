@@ -28,6 +28,8 @@ class Errors(TyperGroup):
     def invoke(self, ctx: Any) -> Any:
         try:
             return super().invoke(ctx)
+        except typer.Exit:
+            raise
         except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
             message = (
                 str(exc) if isinstance(exc, ValueError | RuntimeError) else "I/O failure or timeout"

@@ -110,7 +110,9 @@ def test_cli(tmp_path: Path, monkeypatch):
     assert runner.invoke(app, ["export", "events.jsonl"]).exit_code == 0
     assert runner.invoke(app, ["export", "events.jsonl"]).exit_code == 3
     with patch("agentbait.engine.isolation.execute", side_effect=TimeoutError):
-        assert runner.invoke(app, ["run"]).exit_code == 3
+        failed = runner.invoke(app, ["run", "--json"])
+        assert failed.exit_code == 3
+        assert json.loads(failed.stdout)["runs"][0]["status"] == "timeout"
     assert (
         runner.invoke(app, ["run", "--agent", "mock-idle", "--mode", "simulation"]).exit_code == 0
     )
