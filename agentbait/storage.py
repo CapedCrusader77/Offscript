@@ -36,7 +36,7 @@ leases = Table(
 
 class Store:
     def __init__(self, root: Path = Path(".agentbait")):
-        if root.is_symlink() or (root / "runs.sqlite").is_symlink():
+        if root.is_symlink() or root.is_junction() or (root / "runs.sqlite").is_symlink():
             raise ValueError("Unsafe store path")
         root.mkdir(mode=0o700, exist_ok=True)
         self.engine = create_engine(URL.create("sqlite", database=str(root / "runs.sqlite")))

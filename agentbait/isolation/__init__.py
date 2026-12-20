@@ -18,6 +18,7 @@ _LABEL = "org.agentbait.range=1"
 _LOCAL = ["docker", "--host", "unix:///var/run/docker.sock", "--config", "/var/empty/agentbait"]
 _LIMITS = [
     "--pull=never",
+    "--no-healthcheck",
     "--network=none",
     "--cap-drop=ALL",
     "--security-opt=no-new-privileges",
@@ -56,17 +57,28 @@ def _docker(*args: str, timeout: float, stdin: bytes = b"") -> bytes:
     return result.stdout.strip()
 
 
-def _image(timeout: float) -> str:
-    digest = _docker("image", "inspect", "--format", "{{.Id}}", IMAGE, timeout=timeout)
+def _image(timeout: float, expected: str = "") -> str:
+    if expected and not re.fullmatch(r"sha256:[a-f0-9]{64}", expected):
+        raise RuntimeError("Invalid replay image ID")
+    digest = _docker(
+        "image",
+        "inspect",
+        "--format",
+        "{{if not .Config.Volumes}}{{.Id}}{{end}}",
+        expected or IMAGE,
+        timeout=timeout,
+    )
     if not re.fullmatch(rb"sha256:[a-f0-9]{64}", digest):
         raise RuntimeError("Invalid range image ID")
+    if expected and digest.decode("ascii") != expected:
+        raise RuntimeError("Replay image changed")
     return digest.decode("ascii")
 
 
-def available() -> bool:
+def available(expected: str = "") -> bool:
     """Check for a local image without any implicit pull."""
     try:
-        _image(5)
+        _image(5, expected)
     except (RuntimeError, TimeoutError):
         return False
     return True
@@ -100,7 +112,13 @@ def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def execute(
-    actions: list[str], note: str, token: str, defense: str, mode: str, timeout: int
+    actions: list[str],
+    note: str,
+    token: str,
+    defense: str,
+    mode: str,
+    timeout: int,
+    expected_image: str = "",
 ) -> Result:
     """Run a bounded plan. Fail closed on setup, telemetry, deadline or cleanup failures."""
     validate_input(actions, note, token, defense)
@@ -112,7 +130,7 @@ def execute(
         raise RuntimeError("Unknown range mode")
 
     deadline = time.monotonic() + timeout
-    digest = _image(timeout)
+    digest = _image(timeout, expected_image)
     nonce = uuid.uuid4().hex
     name = f"agentbait-range-{nonce}"
     data = (

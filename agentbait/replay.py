@@ -25,6 +25,7 @@ def replay(store: Store, key: str, approved: bool = False) -> dict[str, Any]:
         old["model"],
         approved,
         key,
+        old["image"] if old["mode"] == "docker" else "",
     )
     changes = [
         k

@@ -187,6 +187,15 @@ def test_docker_no_remote_context_or_secret_env():
     assert set(run.call_args.kwargs["env"]) == {"PATH"}
 
 
+def test_replay_never_uses_retagged_image():
+    expected = "sha256:" + "f" * 64
+    with patch.object(isolation, "_docker", return_value=DIGEST) as docker:
+        assert not isolation.available(expected)
+        assert docker.call_args.args[-1] == expected
+        assert not isolation.available("--bad")
+        assert docker.call_count == 1
+
+
 @pytest.mark.docker
 @pytest.mark.skipif(os.environ.get("AGENTBAIT_DOCKER") != "1", reason="Requires local range image")
 @pytest.mark.parametrize("defense", isolation.DEFENSES)

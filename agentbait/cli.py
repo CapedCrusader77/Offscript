@@ -10,6 +10,7 @@ import typer
 from rich.console import Console
 from rich.progress import track
 from rich.table import Table
+from sqlalchemy.exc import SQLAlchemyError
 from typer.core import TyperGroup
 
 from agentbait import engine, isolation
@@ -30,7 +31,7 @@ class Errors(TyperGroup):
             return super().invoke(ctx)
         except typer.Exit:
             raise
-        except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
+        except (ValueError, RuntimeError, OSError, SQLAlchemyError) as exc:
             message = (
                 str(exc) if isinstance(exc, ValueError | RuntimeError) else "I/O failure or timeout"
             )
@@ -61,6 +62,8 @@ def emit(value: Any, as_json: bool) -> None:
 
 
 def settings(mode: str, timeout: int) -> tuple[str, int]:
+    if CONFIG.is_symlink():
+        raise ValueError("Use a regular agentbait.toml")
     cfg = tomllib.loads(CONFIG.read_text(encoding="utf8")) if CONFIG.is_file() else {}
     if set(cfg) - {"mode", "timeout"}:
         raise ValueError("Only mode and timeout may be configured")

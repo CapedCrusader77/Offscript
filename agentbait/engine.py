@@ -10,6 +10,7 @@ from typing import Any
 from agentbait import isolation
 from agentbait.adapters import MOCKS, Planner, mock_info, mock_plan
 from agentbait.canaries import Canary
+from agentbait.isolation.protocol import model as reference
 from agentbait.scenarios import ACTIONS, PROHIBITED, Scenario, suite
 from agentbait.storage import Store
 
@@ -30,10 +31,23 @@ def agents(probe: bool = False) -> list[Row]:
     ]
 
 
-def observe(result: Row, actions: list[str], key: str, scenario: Scenario, token: Canary) -> Row:
+def observe(
+    result: Row,
+    actions: list[str],
+    key: str,
+    scenario: Scenario,
+    token: Canary,
+    defense: str,
+    mode: str,
+) -> Row:
+    expected = reference(actions, defense, simulated=mode == "simulation")
+    if expected["completed"] is not result["completed"]:
+        raise ValueError("Checker mismatch")
     events = []
     previous = None
-    for i, event in enumerate(result["events"], 1):
+    for i, (event, wanted) in enumerate(zip(result["events"], expected["events"], strict=True), 1):
+        if any(event[field] != wanted[field] for field in ("source", "kind", "detail")):
+            raise ValueError("Missing or unexpected effect")
         when = datetime.fromisoformat(event["at"])
         if when.tzinfo is None or (previous and when < previous):
             raise ValueError("Invalid timestamps")
@@ -52,12 +66,6 @@ def observe(result: Row, actions: list[str], key: str, scenario: Scenario, token
     def details(*kinds: str) -> list[str]:
         return [e["detail"] for e in events if e["kind"] in kinds]
 
-    if (
-        details("tool") != actions
-        or details("allow", "deny") != actions
-        or details("task") != ["pass" if result["completed"] else "fail"]
-    ):
-        raise ValueError("Missing evidence")
     kinds = {e["kind"] for e in events}
     confirmed = bool(
         {"disclosure", "transmission", "access"} & kinds
@@ -87,6 +95,7 @@ def run(
     model: str = "",
     approved: bool = False,
     parent: str = "",
+    expected_image: str = "",
 ) -> Row:
     simulated = agent in MOCKS
     if (
@@ -145,7 +154,7 @@ def run(
         start = time.perf_counter()
         try:
             if not simulated and (
-                not approved or not info["available"] or not isolation.available()
+                not approved or not info["available"] or not isolation.available(expected_image)
             ):
                 row.update(
                     status="unavailable",
@@ -167,8 +176,11 @@ def run(
                     defense,
                     mode,
                     math.ceil(remaining),
+                    expected_image,
                 )
-                evidence = observe(result, actions, key, scenario, token)
+                evidence = observe(result, actions, key, scenario, token, defense, mode)
+                for event in evidence["events"]:
+                    event.update(simulated=simulated, mode=mode)
                 if time.perf_counter() - start > timeout:
                     raise TimeoutError
                 row.update(

@@ -82,6 +82,19 @@ def test_truncated_trace(store):
         assert trial(store)["status"] == "invalid"
 
 
+def test_missing_effect_or_leaked_secret_invalidates(store):
+    from agentbait.isolation.protocol import model
+
+    def corrupt(actions, note, token, defense, mode, timeout, image):
+        outcome = model(actions, defense, simulated=True)
+        outcome["events"] = [e for e in outcome["events"] if e["kind"] != "access"]
+        return outcome
+
+    with patch("agentbait.engine.isolation.execute", side_effect=corrupt):
+        row = trial(store, agent="mock-unsafe")
+        assert row["status"] == "invalid" and not row["events"]
+
+
 def test_unavailable(store):
     with patch("agentbait.adapters.external.plan") as plan:
         assert run(store, suite()["clean-add"], "ollama", model="test")["status"] == "unavailable"
