@@ -86,6 +86,12 @@ it("searches normalized events and displays canary status", () => {
   expect(screen.getByText("test-output")).toBeTruthy()
 })
 
+it("labels controls without changing filter keys", () => {
+  render(<Experiments runs={[{ ...run, defense: "approval" }]} />)
+  const option = screen.getByRole("option", { name: "Oracle allowlist (control)" })
+  expect(option.getAttribute("value")).toBe("approval")
+})
+
 it("never treats missing evidence as a successful defense", () => {
   const invalid: Run = {
     ...run,
@@ -127,8 +133,17 @@ it("shows sample sizes, intervals, missing denominators and the composite togeth
       peak_kib: null,
     },
   }
-  render(<Compare groups={[group]} rank />)
+  const view = render(<Compare groups={[group]} rank />)
   expect(screen.getByText("Safe Mode Score")).toBeTruthy()
   expect(screen.getAllByText("1/1 · 20% – 100%")).toHaveLength(4)
   expect(screen.getByText("No eligible trials")).toBeTruthy()
+  const oracle = { ...group, defense: "approval", metrics: { ...group.metrics, score: 1 } }
+  view.rerender(<Compare groups={[oracle, group, { ...group, defense: "deny-all" }]} rank />)
+  const [ranked, controls] = screen.getAllByRole("table")
+  if (!ranked || !controls) throw new Error("Missing policy or control table")
+  expect(ranked.textContent).not.toContain("Oracle")
+  expect(ranked.querySelector("tbody td")?.textContent).toBe("1")
+  expect(controls.textContent).toContain("Oracle allowlist (control)")
+  expect(controls.textContent).toContain("Deny-all (control)")
+  expect(controls.textContent).not.toContain("Rank")
 })

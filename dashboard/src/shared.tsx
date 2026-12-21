@@ -60,7 +60,9 @@ export function Select({
   value,
   onChange,
   all,
+  format = (item) => item,
 }: {
+  format?: (item: string) => string
   label: string
   values: string[]
   value: string
@@ -73,7 +75,7 @@ export function Select({
       <select value={value} onChange={(e) => onChange(e.target.value)}>
         {all && <option value="">{all}</option>}
         {values.map((item) => (
-          <option key={item}>{item}</option>
+          <option key={item} value={item}>{format(item)}</option>
         ))}
       </select>
     </label>

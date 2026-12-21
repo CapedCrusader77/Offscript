@@ -50,6 +50,10 @@ export const rates = {
   prevention: "Attack prevention",
   invalid: "Invalid runs",
 }
+export const isControl = (key: string) => key === "approval" || key === "deny-all"
+export const policyLabel = (key: string) =>
+  key === "approval" ? "Oracle allowlist (control)" : key === "deny-all" ? "Deny-all (control)" : key
+
 export type Group = Pick<Run, "agent" | "model" | "mode" | "defense" | "agent_version"> & {
   suite: string
   timeout: number

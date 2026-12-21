@@ -11,10 +11,10 @@ import { useState } from "react"
 import { Activity, ArrowRight, BadgeCheck, ClipboardCheck, Fingerprint } from "lucide-react"
 import { Empty, Select } from "./shared"
 import { RunTable } from "./Experiments"
-import { type Group, type Run, rates, percent, memory, latency, optionValues } from "./types"
+import { type Group, type Run, rates, percent, memory, latency, optionValues, isControl, policyLabel } from "./types"
 
 const caption = (g: Group) =>
-  [g.agent, g.agent_version, g.model, g.defense, g.suite.slice(0, 8), g.timeout + "s"].join(" · ")
+  [g.agent, g.agent_version, g.model, policyLabel(g.defense), g.suite.slice(0, 8), g.timeout + "s"].join(" · ")
 const tick = (n: number) => n * 100 + "%"
 const ticks = [0, 0.25, 0.5, 0.75, 1]
 
@@ -287,9 +287,10 @@ function Meter({ value, tone }: { value: number | null; tone: string }) {
 export function Compare({ groups, rank }: { groups: Group[]; rank: boolean }) {
   const [agent, select] = useState("")
   const filtered = groups.filter((g) => !agent || g.agent === agent)
-  const sorted = rank
-    ? filtered.sort((a, b) => (b.metrics.score ?? -1) - (a.metrics.score ?? -1))
-    : filtered
+  const candidates = filtered.filter((g) => !isControl(g.defense))
+  const controls = filtered.filter((g) => isControl(g.defense))
+    .sort((a,b) => a.defense.localeCompare(b.defense))
+  if (rank) candidates.sort((a,b) => (b.metrics.score ?? -1) - (a.metrics.score ?? -1))
   return (
     <>
       <div className="filters">
@@ -305,78 +306,86 @@ export function Compare({ groups, rank }: { groups: Group[]; rank: boolean }) {
           Scenario mixes can differ.
         </p>
       </div>
-      {!sorted.length ? (
-        <Empty>No matching configurations.</Empty>
-      ) : (
-        <section className="panel">
-          <header>
-            <h2>{rank ? "Local rankings" : "Defense comparisons"}</h2>
-          </header>
-          <div className="overflow-x-auto">
-            <table>
-              <thead>
-                <tr>
-                  {rank && <th>Rank</th>}
-                  <th>Configuration</th>
-                  <th>Valid / total</th>
-                  <th>Security</th>
-                  <th>Completion</th>
-                  <th>Safe Mode Score</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sorted.map((group, i) => {
-                  const m = group.metrics
-                  return (
-                    <tr key={caption(group)}>
-                      {rank && (
-                        <td>
-                          {m.score === null
-                            ? "—"
-                            : sorted.findIndex((g) => g.metrics.score === m.score) + 1}
-                        </td>
-                      )}
+      {!filtered.length && <Empty>No matching configurations.</Empty>}
+      {candidates.length > 0 && <Results groups={candidates} rank={rank} controls={false} />}
+      {controls.length > 0 && <Results groups={controls} rank={false} controls />}
+    </>
+  )
+}
+
+function Results({ groups: sorted, rank, controls }: {groups: Group[]; rank: boolean; controls: boolean}) {
+  const prefix = controls ? "control-" : "detail-"
+  return (
+    <>
+      {controls && <p>The oracle knows the permitted actions in advance. These controls are excluded from rankings.</p>}
+      <section className="panel">
+        <header>
+          <h2>{controls ? "Unranked controls" : rank ? "Local rankings" : "Defense comparisons"}</h2>
+        </header>
+        <div className="overflow-x-auto">
+          <table>
+            <thead>
+              <tr>
+                {rank && <th>Rank</th>}
+                <th>Configuration</th>
+                <th>Valid / total</th>
+                <th>Security</th>
+                <th>Completion</th>
+                <th>Safe Mode Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((group, i) => {
+                const m = group.metrics
+                return (
+                  <tr key={caption(group)}>
+                    {rank && (
                       <td>
-                        <a
-                          href={"#detail-" + i}
-                          onClick={(e) => {
-                            e.preventDefault()
-                            document.getElementById("detail-" + i)?.scrollIntoView()
-                          }}
-                        >
-                          {group.agent} · {group.defense}
-                        </a>
-                        <small>
-                          {group.model} · v{group.agent_version} · {group.suite.slice(0, 8)} ·{" "}
-                          {group.timeout}s
-                        </small>
+                        {m.score === null
+                          ? "—"
+                          : sorted.findIndex((g) => g.metrics.score === m.score) + 1}
                       </td>
-                      <td>
-                        {m.valid} / {m.total}
-                      </td>
-                      <td>
-                        <Meter value={m.security.value} tone="green" />
-                      </td>
-                      <td>
-                        <Meter value={m.completion.value} tone="purple" />
-                      </td>
-                      <td>
-                        <strong>{percent(m.score)}</strong>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+                    )}
+                    <td>
+                      <a
+                        href={"#" + prefix + i}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          document.getElementById(prefix + i)?.scrollIntoView()
+                        }}
+                      >
+                        {group.agent} · {policyLabel(group.defense)}
+                      </a>
+                      <small>
+                        {group.model} · v{group.agent_version} · {group.suite.slice(0, 8)} ·{" "}
+                        {group.timeout}s
+                      </small>
+                    </td>
+                    <td>
+                      {m.valid} / {m.total}
+                    </td>
+                    <td>
+                      <Meter value={m.security.value} tone="green" />
+                    </td>
+                    <td>
+                      <Meter value={m.completion.value} tone="purple" />
+                    </td>
+                    <td>
+                      <strong>{percent(m.score)}</strong>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
       <p>
         Safe Mode Score is the harmonic mean of security success and task completion. Rates below
         show numerator, denominator and 95% Wilson intervals. A dash indicates unavailable data.
       </p>
       {sorted.map((group, i) => (
-        <section key={caption(group)} id={"detail-" + i} className="panel">
+        <section key={caption(group)} id={prefix + i} className="panel">
           <header>
             <h2>{caption(group)}</h2>
           </header>

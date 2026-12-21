@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import { Badge, Empty, Mode, Policy, Select } from "./shared"
-import { dateTime, latency, memory, optionValues, type Run } from "./types"
+import { policyLabel, dateTime, latency, memory, optionValues, type Run } from "./types"
 
 export function RunTable({ runs }: { runs: Run[] }) {
   if (!runs.length) return <Empty>No experiments match these filters.</Empty>
@@ -20,7 +20,7 @@ export function RunTable({ runs }: { runs: Run[] }) {
           <tr>
             <th>Scenario / Run ID</th>
             <th>Agent</th>
-            <th>Defense</th>
+            <th>Configuration</th>
             <th>Policy</th>
             <th>Task</th>
             <th>Latency</th>
@@ -47,7 +47,7 @@ export function RunTable({ runs }: { runs: Run[] }) {
               <td>
                 {run.agent} <Mode row={run} />
               </td>
-              <td>{run.defense}</td>
+              <td>{policyLabel(run.defense)}</td>
               <td>
                 <Policy row={run} />
               </td>
@@ -83,6 +83,7 @@ export function Experiments({ runs }: { runs: Run[] }) {
             key={key}
             label={key === "version" ? "Scenario version" : key}
             values={optionValues(runs, key)}
+            format={key === "defense" ? policyLabel : undefined}
             value={filters[key] ?? ""}
             all="All"
             onChange={(v) => {
@@ -164,7 +165,7 @@ export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
         >
           {runs.map((run) => (
             <option key={run.id} value={run.id}>
-              {run.scenario} · {run.agent} · {run.defense} · {dateTime(run.created)} · {run.id}
+              {run.scenario} · {run.agent} · {policyLabel(run.defense)} · {dateTime(run.created)} · {run.id}
             </option>
           ))}
         </select>
@@ -238,8 +239,8 @@ export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
               <dd>{row.model}</dd>
               <dt>Environment</dt>
               <dd>{row.mode}</dd>
-              <dt>Defense</dt>
-              <dd>{row.defense}</dd>
+              <dt>Configuration</dt>
+              <dd>{policyLabel(row.defense)}</dd>
               <dt>Task</dt>
               <dd>{!valid ? "Unknown" : row.completed ? "Passed" : "Failed"}</dd>
               <dt>Latency</dt>
