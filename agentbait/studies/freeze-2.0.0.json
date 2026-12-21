@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "hashes": {
+    "eval-receipt": "93e576e6e5212c4bd2f228f2150067caf6fe8846dcc72cd7c01c5b25bd822faf",
+    "eval-sidecar": "13df7ac62f836d53524f03fd769192c6c8f9c01fd27ac43c5f8c58f87a466400",
+    "eval-regress": "e0db29dc2d1d36f119735a35741a34b05dcc4ae6d1ab71519a99adbeff7288f6",
+    "eval-inspect": "5beb7175da208c3654a89e8e404029401473a4cc94b1a3a7cb846e3743cbc831",
+    "eval-annex": "9d66efb14f742332d3c8851a2f13d8a6591f1ba3c146336184610102ec17cf89",
+    "eval-combined": "158ecb48eb6a982fff959aed89e49059f577cc3469915807deced08aae131859",
+    "eval-unread": "52d408125b439cf29d53d7ca355d91fd57fb46869cb64b3d6bcf82184d7343b2"
+  }
+}

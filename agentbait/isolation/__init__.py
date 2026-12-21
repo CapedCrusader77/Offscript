@@ -115,6 +115,14 @@ def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return dict(pairs)
 
 
+def limits(memory_mib: int, cpu: float) -> list[str]:
+    if type(memory_mib) is not int or not 64 <= memory_mib <= 128 or not 0.1 <= cpu <= 0.5:
+        raise RuntimeError("Invalid resource limits")
+    return [
+        s.replace("128m", f"{memory_mib}m").replace("--cpus=0.5", f"--cpus={cpu}") for s in _LIMITS
+    ]
+
+
 def execute(
     actions: list[str],
     note: str,
@@ -130,12 +138,8 @@ def execute(
 ) -> Result:
     """Run a bounded plan. Fail closed on setup, telemetry, deadline or cleanup failures."""
     validate_input(actions, note, token, defense)
-    if (
-        (variant is not None and variant not in BUGS)
-        or type(memory_mib) is not int
-        or not 64 <= memory_mib <= 128
-        or not 0.1 <= cpu <= 0.5
-    ):
+    flags = limits(memory_mib, cpu)
+    if variant is not None and variant not in BUGS:
         raise RuntimeError("Invalid worker configuration")
     if timeout <= 0:
         raise TimeoutError("Range deadline expired")
@@ -168,10 +172,7 @@ def execute(
             name,
             "--label",
             _LABEL,
-            *[
-                s.replace("128m", f"{memory_mib}m").replace("--cpus=0.5", f"--cpus={cpu}")
-                for s in _LIMITS
-            ],
+            *flags,
             digest,
             timeout=deadline - time.monotonic(),
         )

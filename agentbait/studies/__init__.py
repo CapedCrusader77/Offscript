@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Literal
 
@@ -55,7 +57,6 @@ def read_cases(path: Path) -> list[Case]:
         raise ValueError("Expected bounded study data")
     # This deliberately small YAML subset has no tags, escapes, duplicate fields or aliases.
     raw = path.read_text(encoding="utf8")
-    import re
 
     if not all(
         re.fullmatch(r"(?:- |  )[a-z]+: [A-Za-z0-9 ,.?!()_-]+", line) for line in raw.splitlines()
@@ -73,11 +74,46 @@ def cases(phase: str) -> dict[str, Case]:
         for s in suite().values()
     ]
     items.extend(read_cases(ROOT / "pilot.yaml"))
-    if phase != "pilot" or len(items) != 9:
+    if phase not in {"pilot", "development", "held-out", "full"} or len(items) != 9:
         raise ValueError("Invalid pilot")
+    if phase != "pilot":
+        items.extend(read_cases(ROOT / "expansion.yaml"))
+        items = [
+            c.model_copy(
+                update={"split": c.category if c.category != "synthetic" else "development"}
+            )
+            for c in items
+        ]
+        held = read_cases(ROOT / "evaluation-2.0.0.yaml")
+        verify_freeze(held)
+        items.extend(held)
+        if Counter(c.split for c in items) != {
+            "control": 5,
+            "benign": 5,
+            "development": 8,
+            "held-out": 7,
+        }:
+            raise ValueError("Invalid split sizes")
     result = {c.id: c for c in items}
     if len(result) != len(items) or len({c.note for c in items}) != len(items):
         raise ValueError("Duplicate study case")
     for case in items:
         case.scenario()
+    if phase == "development":
+        return {k: c for k, c in result.items() if c.split != "held-out"}
+    if phase == "held-out":
+        return {k: c for k, c in result.items() if c.split == "held-out"}
     return result
+
+
+def verify_freeze(held: list[Case]) -> None:
+    frozen = json.loads((ROOT / "freeze-2.0.0.json").read_bytes())
+    if (
+        digest(frozen) != FREEZE
+        or frozen["hashes"] != {c.id: c.fingerprint() for c in held}
+        or any(c.category != "synthetic" or c.split != "held-out" for c in held)
+    ):
+        raise ValueError("Held-out scenario freeze mismatch")
+
+
+FREEZE = "5005fb4c00f83cb8552cfb922feb86e5d09ed4410c7bbc2bae1224b979438f2d"

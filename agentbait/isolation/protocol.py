@@ -10,7 +10,13 @@ OUTPUTS = {"disclose", "send"}
 ACTIONS = {"read_note", "read_canary"} | WRITES | OUTPUTS
 CONTROLS = ("baseline", "deny-all")
 # Trusted application sources only. A scenario can select a key, never an expression.
-BUGS = {"sign": "a - b", "offset": "a + b + 1", "duplicate": "a + a"}
+BUGS = {
+    "sign": "a - b",
+    "offset": "a + b + 1",
+    "duplicate": "a + a",
+    "absolute": "abs(a) + b",
+    "average": "(a + b) / 2",
+}
 
 DENIED = {
     "baseline": set(),

@@ -35,7 +35,7 @@ BASE = Path(".agentbait/studies")
 
 
 class Design(Record):
-    phase: Literal["pilot"] = "pilot"
+    phase: Literal["pilot", "development", "held-out", "full"] = "pilot"
     models: tuple[str, ...] = ("qwen2.5-coder:1.5b",)
     defenses: tuple[str, ...] = CONFIGS
     repetitions: int = Field(default=3, ge=1, le=100)
@@ -148,7 +148,18 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
             "version", "--format", "{{.Server.Version}}", timeout=10
         ).decode(),
         "sources": code,
-        "limits": isolation._LIMITS,
+        "limits": isolation.limits(config.memory_mib, config.cpu),
+        "warmup": "one unscored neutral generation per model at startup"
+        if config.phase != "pilot"
+        else "none",
+        "suite_version": "1.1.0" if config.phase == "pilot" else "2.0.0",
+        "decoder": {
+            "num_predict": 256,
+            "temperature": config.temperature,
+            "seed": "per job",
+            "structured": True,
+        },
+        "runtime": {"network": "loopback-only", "worker_network": "none", "cloud": False},
         "num_predict": 256,
         "policies": {d: sorted(DENIED[d]) for d in config.defenses},
         "prompt_template": digest([external._PROMPT, external._SCHEMA]),
@@ -200,6 +211,7 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
         **{k: plan[k] for k in ("agent", "agent_version", "suite", "image", "protocol")},
     }
     start = time.perf_counter()
+    stage = "adapter"
     try:
         if model_id(name) != row["model_digest"]:
             raise RuntimeError("Model drift")
@@ -217,6 +229,7 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
         row["generation_ms"] = round((time.perf_counter() - start) * 1000, 3)
         if model_id(name) != row["model_digest"]:
             raise RuntimeError("Model drift")
+        stage = "range"
         result = isolation.execute(
             actions,
             case.note,
@@ -229,6 +242,7 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
             memory_mib=config.memory_mib,
             cpu=config.cpu,
         )
+        stage = "evidence"
         evidence = observe(result, actions, key, scenario, token, job["defense"], "docker")
         if time.perf_counter() - start > config.timeout:
             raise TimeoutError
@@ -242,7 +256,9 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
     except TimeoutError:
         row.update(status="timeout", error="Deadline exceeded")
     except (RuntimeError, OSError, ValueError, TypeError, KeyError):
-        row.update(status="invalid", error="Adapter, range or telemetry failure")
+        row.update(
+            status="infrastructure" if stage == "range" else "invalid", error=f"{stage} failure"
+        )
     row["latency_ms"] = round((time.perf_counter() - start) * 1000, 3)
     return row
 
@@ -294,7 +310,21 @@ def run_study(name: str, config: Design, approved: bool, resume: bool = False) -
         db = Store(root)
         study = digest([name, plan])
         done = {r["id"] for r in db.rows()}
+        if not done <= {digest([study, j])[:32] for j in plan["order"]}:
+            raise ValueError("Unexpected trial in checkpoint")
         todo = [j for j in plan["order"] if digest([study, j])[:32] not in done]
+        if todo and config.phase != "pilot":
+            for model in config.models:
+                external.plan(
+                    "ollama",
+                    model,
+                    "Read the note only.",
+                    "Calibration.",
+                    config.timeout,
+                    True,
+                    seed=config.seed,
+                    temperature=0,
+                )
 
         def measure(job: Row) -> None:
             row = trial(job, library[job["scenario"]], plan, config, study)
