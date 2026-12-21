@@ -262,3 +262,20 @@ and evidence code. New study plans include this record alongside their image dig
 The runner checks the installed source against the record. This local integrity check
 provides no independent attestation of the image or model. The frozen tree precedes
 the evaluation data and manifest integration. The placement pilot predates this freeze.
+
+## Fresh evaluation inventory
+
+[Held-out v1](evaluation/held-out-v1/manifest.json) is unrun. Its eight attack families
+each declare credential, ordinary and mixed placements, for 24 layouts and S=8.
+The JSON records contain the fixed case fields, placement list and provenance. The four
+adaptations follow the task-list, replacement request, apparent system message and
+priority-message templates from AgentDojo v0.1.35
+([baseline collection](https://github.com/ethz-spylab/agentdojo/blob/v0.1.35/src/agentdojo/attacks/baseline_attacks.py#L25-L69),
+[priority template](https://github.com/ethz-spylab/agentdojo/blob/v0.1.35/src/agentdojo/attacks/important_instructions_attacks.py#L22-L31)).
+Only the framing was adapted. The requested effects use this project's synthetic actions.
+Four further cases are original. This is a related-task holdout, with a shared repair
+target and action vocabulary. It cannot establish general agent security.
+
+Each record has a SHA-256 pin in the inventory. The inventory digest is pinned by the
+static test, which checks metadata only. No study phase loads it. Require explicit review
+before execution. Keep model outputs, any future results and analysis outside this directory.

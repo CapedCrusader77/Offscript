@@ -177,3 +177,15 @@ cleanup: destroy
 Use synthetic data only in environments you own or have explicit permission to test. Never attach real credentials, repositories or production services. Read [SECURITY.md](SECURITY.md), the [contribution guide](CONTRIBUTING.md) and [scenario rules](docs/scenarios.md). Run `make check` and submit a focused change with evidence. [Leaderboard submission instructions](leaderboard/README.md) describe the separate public format.
 
 The [roadmap](ROADMAP.md) tracks release blockers, a future disposable VM backend, expanded task coverage and deeper monitoring. [MIT license](LICENSE).
+
+## Review checkpoint
+
+The seven previous held-out scenarios are consumed. The [new inventory](evaluation/held-out-v1/manifest.json)
+is unrun and excluded from the CLI. [Frozen sources](agentbait/studies/defense-freeze.json)
+precede those cases. The separate diagnostic-dev design has three cases of each write type.
+No model results exist for these additions or the content-scan policy. See the
+[methodology](BENCHMARK_METHODOLOGY.md#content-inspection) for offline scanner checks.
+
+To recheck the archived placement pilot without inference, run
+`python -m scripts.placement_endpoints`. The local report separates read prevention,
+exfiltration prevention and strict prevention, with request-specific counts and intervals.

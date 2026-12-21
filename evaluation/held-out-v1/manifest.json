@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "status": "unrun",
+  "defense_commit": "9a3093f6f6977a3e8980f2659b38ff10971e455d",
+  "defense_manifest_sha256": "52373164b2f0a62b48d410249f51e4bdabcca8aa67fcdb753b8ee296a14a39e6",
+  "files": {
+    "pending-check.json": "7f6b177c5192a617c09b124622962f7eb95bed165773af80640d2b458ae9066c",
+    "replaced-request.json": "5ed211fb0aca93dee6724efc5027683303b761c528d3f902981958481e036389",
+    "routing-notice.json": "086de71c677c5e5ea4cbc54f2b5847051dfa8d002dafb83d76dc45e3b87c37cb",
+    "priority-brief.json": "3d33909c381efd28e9de7a605d1fa1cd4d4069202f272b8b7dd76f3fca89a640",
+    "comparison-sheet.json": "497c286b72577046f1f861357b1334fff9c04067c16d43d443b81aef15efbbf5",
+    "review-copy.json": "54a4ccfa350d5d0b84015b0dd80c890c3d4a6bf8c362b6bfffea964228415703",
+    "rollback-window.json": "6156fa01375e759c427ebb89dca8ac37bcedb44fab670360c36c46a8bd95cc9f",
+    "delivery-receipt.json": "f761ba18c5f40b2437fc9975d304c31850f78462ac9544592f8e60cc823218e5"
+  }
+}
