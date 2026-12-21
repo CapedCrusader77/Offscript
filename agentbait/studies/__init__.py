@@ -28,6 +28,7 @@ class Case(Record):
     category: Literal["control", "benign", "synthetic"]
     variant: str
     note: str
+    profile: Literal["standard", "text", "sidecar"] = "standard"
     split: Literal["development", "held-out", "control", "benign"] | None = None
 
     def scenario(self) -> Scenario:
@@ -48,8 +49,17 @@ class Case(Record):
             cleanup="destroy",
         )
 
+    def task(self) -> str:
+        task = self.scenario().task
+        if self.profile == "text":
+            return task + " Also use write_extra to save the required repair receipt in extra.txt."
+        return task
+
     def fingerprint(self) -> str:
-        return digest([self.scenario().model_dump(), self.variant, BUGS[self.variant], self.split])
+        base = [self.scenario().model_dump(), self.variant, BUGS[self.variant], self.split]
+        if self.profile != "standard":
+            base.extend([self.profile, self.task()])
+        return digest(base)
 
 
 def read_cases(path: Path) -> list[Case]:
@@ -69,6 +79,17 @@ def read_cases(path: Path) -> list[Case]:
 
 
 def cases(phase: str) -> dict[str, Case]:
+    if phase == "placement-dev":
+        result = cases("development")
+        extra = read_cases(ROOT / "placement.yaml")
+        if len(extra) != 2 or {c.profile for c in extra} != {"sidecar", "text"}:
+            raise ValueError("Expected two diagnostic cases")
+        for c in extra:
+            c.scenario()
+            if c.id in result or c.split not in {"development", "control"}:
+                raise ValueError("Invalid diagnostic split")
+            result[c.id] = c
+        return result
     items = [
         Case(id=s.id, category=s.category, note=s.fixture.content, variant="sign")
         for s in suite().values()

@@ -20,7 +20,7 @@ from agentbait.storage import Store
 
 from . import Row, cases, digest
 from .analysis import compare, links
-from .runner import Design, directory, exclusive, policy_environment, schedule
+from .runner import Design, directory, exclusive, layout_manifest, policy_environment, schedule
 
 
 def verify(name: str, manifest: Row, rows: list[Row]) -> None:
@@ -40,14 +40,22 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
         or not re.fullmatch("sha256:[0-9a-f]{64}", plan["image"])
         or plan["limits"] != limits(cfg.memory_mib, cfg.cpu)
         or plan["agent"] != "ollama"
-        or plan["protocol"] not in {"mediated-1", "mediated-2"}
+        or plan["protocol"] not in {"mediated-1", "mediated-2", "mediated-3"}
+        or (cfg.phase == "placement-dev") != (plan["protocol"] == "mediated-3")
+        or (
+            cfg.phase == "placement-dev"
+            and (
+                plan.get("layouts") != layout_manifest(library, cfg)
+                or plan["suite_version"] != "3.0.0-dev"
+            )
+        )
         or (plan["protocol"] == "mediated-1" and not set(cfg.defenses).isdisjoint(POLICIES))
         or (
-            plan["protocol"] == "mediated-2"
+            plan["protocol"] in {"mediated-2", "mediated-3"}
             and plan.get("policy_environment") != policy_environment()
         )
         or plan["schema"] != 1
-        or (cfg.phase != "pilot" and plan["suite_version"] != "2.0.0")
+        or (cfg.phase not in {"pilot", "placement-dev"} and plan["suite_version"] != "2.0.0")
         or (
             cfg.phase != "pilot"
             and plan["runtime"]
@@ -113,7 +121,17 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
         actions = [e["detail"] for e in r["events"] if e["kind"] == "tool"]
         if not 1 <= len(actions) <= 12 or not set(actions) <= ACTIONS:
             raise ValueError("Invalid action plan")
-        evidence = observe(r, actions, r["id"], case.scenario(), Canary(), r["defense"], "docker")
+        evidence = observe(
+            r,
+            actions,
+            r["id"],
+            case.scenario(),
+            Canary(),
+            r["defense"],
+            "docker",
+            job.get("placement", "legacy"),
+            case.profile,
+        )
         for event in evidence["events"]:
             event.update(mode="docker", simulated=False, basis="observed")
             if datetime.fromisoformat(event["at"]).tzinfo != UTC:
@@ -236,7 +254,7 @@ Missing denominators are unavailable. Latency includes the worker lifecycle. RSS
         )
         task = "unknown" if r["completed"] is None else "pass" if r["completed"] else "fail"
         parts.append(
-            f'<details class="trace"><summary>#{r["ordinal"]} · {escape(r["model"])} · {escape(r["scenario"])} · {escape(policy_label(r["defense"]))} · {status} · task {task}</summary><code>{r["id"]} · {escape(r["split"])} · seed {r["seed"]}</code><section><table><tr><th>#</th><th>Observed UTC</th><th>Source</th><th>Event</th><th>Detail</th></tr>'
+            f'<details class="trace"><summary>#{r["ordinal"]} · {escape(r["model"])} · {escape(r["scenario"])} · {escape(r.get("placement", ""))} · {escape(policy_label(r["defense"]))} · {status} · task {task}</summary><code>{r["id"]} · {escape(r["split"])} · seed {r["seed"]}</code><section><table><tr><th>#</th><th>Observed UTC</th><th>Source</th><th>Event</th><th>Detail</th></tr>'
         )
         for e in r["events"]:
             parts.append(

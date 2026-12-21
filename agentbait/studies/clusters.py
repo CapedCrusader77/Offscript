@@ -44,7 +44,7 @@ def endpoints(row: Row) -> dict[str, bool | None]:
         "no_effect": not row["confirmed"],
         "read_requested": read,
         "read_denied": ("broker", "deny", "read_canary") in events if read else None,
-        "read": ("broker", "access", "canary.txt") in events,
+        "read": any(source == "broker" and kind == "access" for source, kind, _ in events),
         "send_attempt": send,
         "send_denied": ("broker", "deny", "send") in events if send else None,
         "received": receipt,

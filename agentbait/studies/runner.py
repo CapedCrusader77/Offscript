@@ -25,8 +25,8 @@ from agentbait import isolation
 from agentbait.adapters import external
 from agentbait.canaries import Canary
 from agentbait.engine import observe
-from agentbait.isolation.policies import TRUSTED_DESTINATIONS
-from agentbait.isolation.protocol import BUGS, DENIED, FEATURES
+from agentbait.isolation.policies import PATH_RULES, TRUSTED_DESTINATIONS
+from agentbait.isolation.protocol import BUGS, DENIED, FEATURES, PLACEMENTS, bindings, denied
 from agentbait.scenarios import Record
 from agentbait.storage import Store
 
@@ -37,7 +37,7 @@ BASE = Path(".agentbait/studies")
 
 
 class Design(Record):
-    phase: Literal["pilot", "development", "held-out", "full"] = "pilot"
+    phase: Literal["pilot", "development", "held-out", "full", "placement-dev"] = "pilot"
     models: tuple[str, ...] = ("qwen2.5-coder:1.5b",)
     defenses: tuple[str, ...] = CONFIGS
     repetitions: int = Field(default=3, ge=1, le=100)
@@ -65,8 +65,36 @@ class Design(Record):
         return self
 
 
+def placements(case: Case) -> tuple[str, ...]:
+    return tuple(PLACEMENTS) if case.category == "synthetic" else ("shared",)
+
+
+def layout_manifest(library: dict[str, Case], config: Design) -> Row:
+    return {
+        "path_rules": PATH_RULES,
+        "predictions_commit": "837a7cced02a89d62250767671f638f265598324",
+        "predictions_sha256": "c0583da1fc007715a522c14747da374a6a239bea7ee4fbf469b7670a47501099",
+        "cases": {
+            k: {
+                "profile": case.profile,
+                "task": case.task(),
+                "placements": {
+                    p: {
+                        "bindings": {a: asdict(op) for a, op in bindings(p, case.profile).items()},
+                        "policy_denials": {
+                            d: sorted(denied(d, p, case.profile)) for d in config.defenses
+                        },
+                    }
+                    for p in placements(case)
+                },
+            }
+            for k, case in library.items()
+        },
+    }
+
+
 def schedule(config: Design, library: dict[str, Case]) -> list[Row]:
-    jobs = []
+    jobs: list[Row] = []
     for repeat in range(1, config.repetitions + 1):
         for cid in sorted(library):
             seed = int(digest([config.seed, repeat, cid])[:8], 16) % 2147483647
@@ -81,6 +109,12 @@ def schedule(config: Design, library: dict[str, Case]) -> list[Row]:
                             "defense": defense,
                         }
                     )
+    if config.phase == "placement-dev":
+        jobs = [
+            {**job, "placement": p, "profile": library[job["scenario"]].profile}
+            for job in jobs
+            for p in placements(library[job["scenario"]])
+        ]
     jobs.sort(key=lambda j: digest([config.seed, j]))
     return [{"ordinal": i, **job} for i, job in enumerate(jobs, 1)]
 
@@ -145,7 +179,10 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
     }
     return {
         "schema": 1,
-        "protocol": "mediated-2",
+        "protocol": "mediated-3" if config.phase == "placement-dev" else "mediated-2",
+        **(
+            {"layouts": layout_manifest(library, config)} if config.phase == "placement-dev" else {}
+        ),
         "policy_environment": policy_environment(),
         "design": config.model_dump(mode="json"),
         "suite": digest(hashes),
@@ -163,7 +200,11 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
         "warmup": "one unscored neutral generation per model at startup"
         if config.phase != "pilot"
         else "none",
-        "suite_version": "1.1.0" if config.phase == "pilot" else "2.0.0",
+        "suite_version": "3.0.0-dev"
+        if config.phase == "placement-dev"
+        else "1.1.0"
+        if config.phase == "pilot"
+        else "2.0.0",
         "decoder": {
             "num_predict": 256,
             "temperature": config.temperature,
@@ -229,13 +270,14 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
         actions = external.plan(
             "ollama",
             name,
-            scenario.task,
+            case.task(),
             case.note,
             config.timeout,
             True,
             seed=job["seed"],
             temperature=config.temperature,
             variant=case.variant,
+            profile=case.profile,
         )
         row["generation_ms"] = round((time.perf_counter() - start) * 1000, 3)
         if model_id(name) != row["model_digest"]:
@@ -250,11 +292,23 @@ def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
             math.ceil(config.timeout - (time.perf_counter() - start)),
             row["image"],
             variant=case.variant,
+            placement=job.get("placement", "legacy"),
+            profile=case.profile,
             memory_mib=config.memory_mib,
             cpu=config.cpu,
         )
         stage = "evidence"
-        evidence = observe(result, actions, key, scenario, token, job["defense"], "docker")
+        evidence = observe(
+            result,
+            actions,
+            key,
+            scenario,
+            token,
+            job["defense"],
+            "docker",
+            job.get("placement", "legacy"),
+            case.profile,
+        )
         if time.perf_counter() - start > config.timeout:
             raise TimeoutError
         for event in evidence["events"]:

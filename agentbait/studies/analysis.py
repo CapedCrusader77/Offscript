@@ -114,12 +114,14 @@ def compare(rows: list[Row]) -> list[Row]:
         }
         if defense != "baseline" and (model, "baseline", split) in buckets:
             ref = {
-                (b["scenario"], b["repeat"], b["seed"]): b
+                (b["scenario"], b["repeat"], b["seed"], b.get("placement")): b
                 for b in buckets[model, "baseline", split]
             }
             matched = []
             for item in batch:
-                base = ref.get((item["scenario"], item["repeat"], item["seed"]))
+                base = ref.get(
+                    (item["scenario"], item["repeat"], item["seed"], item.get("placement"))
+                )
                 if base and base["status"] == item["status"] == "valid":
                     matched.append((base, item))
 
