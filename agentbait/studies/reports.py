@@ -13,13 +13,14 @@ from pathlib import Path
 from agentbait.canaries import Canary
 from agentbait.engine import observe
 from agentbait.isolation import limits
+from agentbait.isolation.policies import POLICIES
 from agentbait.isolation.protocol import ACTIONS, DENIED
 from agentbait.reporting import UNRANKED, display, percent, policy_label
 from agentbait.storage import Store
 
 from . import Row, cases, digest
 from .analysis import compare, links
-from .runner import Design, directory, exclusive, schedule
+from .runner import Design, directory, exclusive, policy_environment, schedule
 
 
 def verify(name: str, manifest: Row, rows: list[Row]) -> None:
@@ -39,7 +40,12 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
         or not re.fullmatch("sha256:[0-9a-f]{64}", plan["image"])
         or plan["limits"] != limits(cfg.memory_mib, cfg.cpu)
         or plan["agent"] != "ollama"
-        or plan["protocol"] != "mediated-1"
+        or plan["protocol"] not in {"mediated-1", "mediated-2"}
+        or (plan["protocol"] == "mediated-1" and not set(cfg.defenses).isdisjoint(POLICIES))
+        or (
+            plan["protocol"] == "mediated-2"
+            and plan.get("policy_environment") != policy_environment()
+        )
         or plan["schema"] != 1
         or (cfg.phase != "pilot" and plan["suite_version"] != "2.0.0")
         or (
@@ -72,7 +78,7 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
             "timeout": cfg.timeout,
             "phase": cfg.phase,
             "version": case.scenario().version,
-            "protocol": "mediated-1",
+            "protocol": plan["protocol"],
         }
         if (
             any(r[k] != v for k, v in expected.items())

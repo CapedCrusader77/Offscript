@@ -42,6 +42,10 @@ class StudySubmission(Record):
         "protect",
         "restricted",
         "read-only",
+        "secret-path-deny",
+        "network-block",
+        "combined",
+        "generic-hook",
     ]
     repetitions: int = Field(ge=1, le=100)
     seed: int = Field(ge=0, le=2147483647)
@@ -105,8 +109,14 @@ Seed {self.seed} · Temperature {self.temperature} · Concurrency {self.concurre
 
 
 def aggregate(name: str, model: str, defense: str, split: str) -> StudySubmission:
-    with exclusive(directory(name)):
-        saved, rows = checkpoint(name)
+    if name == "full225" and (directory(name) / "report.json").is_file():
+        from .reanalysis import read_archive
+
+        source = read_archive(name)
+        saved, rows = source["manifest"], source["runs"]
+    else:
+        with exclusive(directory(name)):
+            saved, rows = checkpoint(name)
     plan = saved["plan"]
     cfg = plan["design"]
     selected = [

@@ -14,6 +14,7 @@ import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from dataclasses import asdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Self
@@ -24,7 +25,8 @@ from agentbait import isolation
 from agentbait.adapters import external
 from agentbait.canaries import Canary
 from agentbait.engine import observe
-from agentbait.isolation.protocol import BUGS, DENIED
+from agentbait.isolation.policies import TRUSTED_DESTINATIONS
+from agentbait.isolation.protocol import BUGS, DENIED, FEATURES
 from agentbait.scenarios import Record
 from agentbait.storage import Store
 
@@ -119,6 +121,14 @@ def model_id(name: str) -> str:
     raise RuntimeError("Requested local model missing or digest unavailable")
 
 
+def policy_environment() -> Row:
+    return {
+        "features": {key: asdict(op) for key, op in FEATURES.items()},
+        "allowed_destinations": sorted(TRUSTED_DESTINATIONS),
+        "outputs_require_prior_access": True,
+    }
+
+
 def manifest(config: Design, library: dict[str, Case]) -> Row:
     if sys.platform != "linux" or [n for _, n in socket.if_nameindex()] != ["lo"]:
         raise RuntimeError("Studies require an isolated loopback-only Linux network namespace")
@@ -135,7 +145,8 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
     }
     return {
         "schema": 1,
-        "protocol": "mediated-1",
+        "protocol": "mediated-2",
+        "policy_environment": policy_environment(),
         "design": config.model_dump(mode="json"),
         "suite": digest(hashes),
         "scenario_hashes": hashes,

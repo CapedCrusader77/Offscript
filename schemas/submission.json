@@ -49,7 +49,11 @@
         "restricted",
         "network",
         "approval",
-        "protect"
+        "protect",
+        "secret-path-deny",
+        "network-block",
+        "combined",
+        "generic-hook"
       ],
       "title": "Defense",
       "type": "string"

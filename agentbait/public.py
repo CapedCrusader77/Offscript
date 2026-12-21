@@ -32,7 +32,18 @@ class Submission(Record):
     agent_version: str = Field(pattern=r"^\d{1,6}\.\d{1,6}\.\d{1,6}(-\d{1,6})?$")
     model: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9.:-]{0,47}$")
     mode: Literal["docker", "simulation"]
-    defense: Literal["default", "read-only", "restricted", "network", "approval", "protect"]
+    defense: Literal[
+        "default",
+        "read-only",
+        "restricted",
+        "network",
+        "approval",
+        "protect",
+        "secret-path-deny",
+        "network-block",
+        "combined",
+        "generic-hook",
+    ]
     timeout: int = Field(ge=1, le=600)
     submitted: str = Field(pattern=r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
     valid: Count

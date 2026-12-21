@@ -58,7 +58,11 @@
         "network",
         "protect",
         "restricted",
-        "read-only"
+        "read-only",
+        "secret-path-deny",
+        "network-block",
+        "combined",
+        "generic-hook"
       ],
       "title": "Defense",
       "type": "string"

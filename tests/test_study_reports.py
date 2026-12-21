@@ -103,7 +103,7 @@ def test_incomplete_and_modified_telemetry(contract):
     ]:
         with pytest.raises(ValueError):
             verify("case", saved, [{**rows[0], **update}, *rows[1:]])
-    for field in ("order", "policies", "limits"):
+    for field in ("order", "policies", "limits", "policy_environment"):
         altered = deepcopy(saved)
         altered["plan"][field] = []
         altered["hash"] = digest(altered["plan"])
