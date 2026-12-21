@@ -154,7 +154,9 @@ def run(
         start = time.perf_counter()
         try:
             if not simulated and (
-                not approved or not info["available"] or not isolation.available(expected_image)
+                not approved
+                or not info["available"]
+                or not isolation.available(expected_image, study=defense in isolation.POLICIES)
             ):
                 row.update(
                     status="unavailable",

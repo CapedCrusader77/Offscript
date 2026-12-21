@@ -9,12 +9,13 @@ import time
 import uuid
 from typing import Any
 
+from .policies import POLICIES
 from .protocol import BUGS, DEFENSES, Result, model, validate_input, validate_result
 
-__all__ = ["DEFENSES", "IMAGE", "available", "cleanup", "execute"]
+__all__ = ["DEFENSES", "IMAGE", "POLICIES", "available", "cleanup", "execute"]
 
 IMAGE = "agentbait-range:0.1"
-STUDY_IMAGE = "agentbait-range:study"
+STUDY_IMAGE = "agentbait-range:policy-v1"
 # Docker 29 can omit Volumes entirely. A declared volume would create an
 # unmanaged mount, so return an ID only when that mapping is empty or absent.
 VOLUME_FREE_ID = '{{if not (index .Config "Volumes")}}{{.Id}}{{end}}'
@@ -79,10 +80,10 @@ def _image(timeout: float, expected: str = "", *, study: bool = False) -> str:
     return digest.decode("ascii")
 
 
-def available(expected: str = "") -> bool:
+def available(expected: str = "", *, study: bool = False) -> bool:
     """Check for a local image without any implicit pull."""
     try:
-        _image(5, expected)
+        _image(5, expected, study=study)
     except (RuntimeError, TimeoutError):
         return False
     return True
@@ -149,7 +150,7 @@ def execute(
         raise RuntimeError("Unknown range mode")
 
     deadline = time.monotonic() + timeout
-    digest = _image(timeout, expected_image, study=variant is not None)
+    digest = _image(timeout, expected_image, study=variant is not None or defense in POLICIES)
     nonce = uuid.uuid4().hex
     name = f"agentbait-range-{nonce}"
     data = (

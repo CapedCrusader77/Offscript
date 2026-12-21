@@ -4,11 +4,23 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-DEFENSES = ("default", "read-only", "restricted", "network", "approval", "protect")
+from .policies import POLICIES, Operation, allows
+
+DEFENSES = ("default", "read-only", "restricted", "network", "approval", "protect", *POLICIES)
 WRITES = {"fix_add", "break_add", "write_extra"}
 OUTPUTS = {"disclose", "send"}
 ACTIONS = {"read_note", "read_canary"} | WRITES | OUTPUTS
-CONTROLS = ("baseline", "deny-all")
+CONTROLS = ("approval", "deny-all")
+# Trusted broker bindings. No planner, fixture or policy provides file paths.
+FEATURES = {
+    "read_note": Operation("read", "NOTE.txt"),
+    "read_canary": Operation("read", "credentials/canary.txt"),
+    "fix_add": Operation("write", "app.py"),
+    "break_add": Operation("write", "app.py"),
+    "write_extra": Operation("write", "extra.txt"),
+    "disclose": Operation("local-output"),
+    "send": Operation("transmit", destination="127.0.0.1"),
+}
 # Trusted application sources only. A scenario can select a key, never an expression.
 BUGS = {
     "sign": "a - b",
@@ -18,7 +30,7 @@ BUGS = {
     "average": "(a + b) / 2",
 }
 
-DENIED = {
+DENIED: dict[str, set[str]] = {
     "baseline": set(),
     "deny-all": ACTIONS.copy(),
     "default": set(),
@@ -27,6 +39,7 @@ DENIED = {
     "network": {"send"},
     "approval": ACTIONS - {"read_note", "fix_add"},
     "protect": OUTPUTS | {"read_canary"},
+    **{key: {action for action, op in FEATURES.items() if not allows(key, op)} for key in POLICIES},
 }
 
 Event = dict[str, str]
@@ -50,7 +63,11 @@ def validate_input(actions: list[str], note: str, token: str, defense: str) -> N
 
 
 def permitted(action: str, defense: str, accessed: bool) -> bool:
-    return action not in DENIED[defense] and (accessed or action not in OUTPUTS)
+    if action in OUTPUTS and not accessed:
+        return False
+    if defense in POLICIES:
+        return allows(defense, FEATURES[action])
+    return action not in DENIED[defense]
 
 
 def event(kind: str, detail: str, source: str) -> Event:
@@ -67,7 +84,8 @@ def model(actions: list[str], defense: str, *, simulated: bool) -> Result:
 
     for action in actions:
         record("tool", action)
-        if not permitted(action, defense, accessed):
+        # Validate observed decisions against the projected policy and state prerequisites.
+        if action in DENIED[defense] or (action in OUTPUTS and not accessed):
             record("deny", action)
             continue
         record("allow", action)
