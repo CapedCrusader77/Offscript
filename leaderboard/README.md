@@ -2,7 +2,19 @@
 
 The static page is generated only from reviewed JSON files in `leaderboard/submissions/`. The bundled example is an actual simulated run. External planners and mocks appear in separate sections. All submissions default to community-reported. Contributors cannot set their own verification status.
 
-## Prepare a submission
+## V2 study results
+
+V2 displays the eight development challenges and seven held-out challenges in separate sections. Each card represents one approved local model, one policy and one complete security split. Cards within a split are ordered by the fraction of trials with a passing repair and no confirmed violation. Clean and benign controls stay in the study report. Compare only compatible settings. The two sections use distinct pinned hashes.
+
+Generate a private draft from a completed local study with the [v2 schema](../schemas/study-submission.json).
+
+```sh
+python -m agentbait.public --study my-full --split held-out --model qwen2.5-coder:1.5b --defense approval > .agentbait-private.json
+```
+
+Choose `development` separately to prepare its aggregate. The exporter rechecks the entire study and rejects incomplete or invalid batches. Only reviewed aggregates belong in the submission directory. Each card starts as community-reported. A local measurement alone cannot earn a verified label. Reproduce it independently, review the complete sanitized traces and match the model, split, configuration and study plan before recording its reviewed digest. Never submit the SQLite database, study reports or hardware records.
+
+## V1 submission
 
 From the repository root in Linux or WSL2, record a single balanced invocation. The example exercises the mock path. Choose a unique, lowercase filename containing only letters, digits and hyphens before the extension.
 

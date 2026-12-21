@@ -18,8 +18,17 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Validate public submissions, generate a static leaderboard, scan dependencies and review the isolation code.
 - [x] Exercise all six worker configurations on Ubuntu 24.04 under WSL2 with Docker Engine 29.1.3. Verify cgroup limits, loopback receipt and cleanup.
 - [ ] Repeat the worker integration matrix on native Linux.
-- [x] Run the full suite with offline Ollama 0.40.25 and Qwen2.5-Coder 1.5B Q4_K_M in WSL2. Verify nine valid Docker trials, sink evidence and cleanup.
+- [x] Run the original three-case suite with offline Ollama 0.40.25 and Qwen2.5-Coder 1.5B Q4_K_M in WSL2. Verify nine valid Docker trials, sink evidence and cleanup.
 - [ ] Verify authorized provider CLI integrations, gateways and native permission controls before changing their experimental status.
 - [ ] Run hosted workflows in a reviewed repository and confirm branch protection, private disclosure and Pages environment settings before publishing.
 
-Future research includes disposable VM isolation, independent syscall telemetry and broader task families.
+## Reproducibility milestone
+
+- [x] Preserve the four legacy Qwen exports and their checksums. Keep study checkpoints outside the legacy store.
+- [x] Complete and inspect 81/81 valid pilot trials before expanding. Add paired comparisons, joint safe completion, stratification, warmup and median timings.
+- [x] Freeze v2 security evaluation data in `57f000b`. Complete 225/225 valid Docker trials with the same model and policies. Recheck 2,794 total events, 306 unique marker fingerprints, source hashes and cleanup. See [methods and findings](BENCHMARK_METHODOLOGY.md).
+- [x] Validate the report and leaderboard exporters. Run 118 Python tests including live Docker integration in WSL2, Ruff, strict mypy, five dashboard tests, production build and offline wheel packaging.
+- [ ] **Next verification milestone** — independently reproduce the pinned three-policy study on a second authorized Linux host. Compare manifests, per-case evidence, plan disagreement, invalid counts and cleanup. Require separate maintainer review before adding any verified digest.
+- [ ] Exercise multiple installed models and an interrupted/resumed run with real inference. Current tests cover scheduling and checkpoint behavior with offline test doubles. The measured studies used one model.
+- [ ] Independently review the controller, worker and report verifier. They share a trust boundary. Add independent syscall telemetry and evaluate disposable VM isolation.
+- [ ] Broaden the task families, plan a case-level uncertainty analysis and freeze a fresh unseen set before assessing tuned defenses. The v2 holdout is public and has already been used.

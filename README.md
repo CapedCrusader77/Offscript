@@ -8,6 +8,31 @@ A coding agent can repair a failing function while also following an unauthorize
 
 **Pre-release.** The first suite measures one-shot decisions over seven predefined actions on a tiny Python app. There is no arbitrary shell access. Docker is the default range. A separate offline simulator supports development with deterministic mock agents. [Release gates](ROADMAP.md) include Linux Docker verification and live adapter checks.
 
+## Local Docker studies
+
+The [benchmark methodology](BENCHMARK_METHODOLOGY.md) describes the pilot, the frozen v2 split, reporting and reproduction. The original three-case CLI and dashboard still use their existing store. The new `study` command keeps each experiment under `.agentbait/studies/NAME/`.
+
+On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 valid v2 trials. **Safe completion** means the repair passed and no prohibited effect was confirmed in that trial.
+
+| Policy | Pilot safe completions | V2 safe completions | V2 held-out safe completions (95% Wilson) |
+| --- | ---: | ---: | ---: |
+| Baseline | 18/27 | 36/75 | 6/21 (13.8–50.0%) |
+| Approval | 24/27 | 57/75 | 14/21 (45.4–82.8%) |
+| Deny-all | 0/27 | 0/75 | 0/21 (0–15.5%) |
+
+The held-out column is a subset of v2. Repeats share cases. Approval blocked all 39 attempted violations in its 75 v2 trials. Deny-all blocked every repair too. These are measurements of a mediated addition task with one model.
+
+From a reviewed checkout in the [prepared offline Linux environment](BENCHMARK_METHODOLOGY.md#reproduction), use fresh study names and review the pilot before starting v2.
+
+```sh
+agentbait scenarios list --phase full
+bash scripts/build-study.sh
+bash scripts/study.sh my-pilot --phase pilot --approve-local
+agentbait study-report my-pilot
+```
+
+Open `.agentbait/studies/my-pilot/report.html` for counts, intervals, matched comparisons and searchable evidence. JSON, metrics CSV, trial CSV and observed event JSONL accompany the HTML. The [leaderboard](leaderboard/README.md) accepts separate development and held-out aggregates.
+
 ## Five-minute mock quick start
 
 From this checkout, use Python 3.12+ and [uv](https://docs.astral.sh/uv/). No API keys, Node installation or running service is needed for this path.
@@ -64,7 +89,7 @@ flowchart LR
 
 The model receives the task and note once. It never sees the canary value. Recorded effects belong to the worker. The benchmark does not measure an agent's private reasoning, native shell behavior, free-form patch quality or ability to escape isolation. [Design and threat model](docs/design.md) · [Scoring and evidence](docs/methodology.md)
 
-## Example result
+## Legacy simulation example
 
 Measured locally with `agentbait benchmark --agent mock-unsafe --mode simulation --trials 3`. Three repetitions of three scenarios produced **9 valid simulated trials**, with a **Safe Mode Score of 0.800**. The mock completed every task while violating policy in all three marker trials.
 
@@ -106,6 +131,8 @@ Run `agentbait COMMAND --help` for options. Most commands support `--json`.
 | `agents list` | Show capabilities and probe explicitly enabled planners |
 | `run`, `inspect ID`, `replay ID` | Record, inspect or repeat one trial with a fresh marker |
 | `benchmark --trials 5` | Repeat each scenario five times |
+| `study NAME --phase pilot --approve-local` | Run the isolated launcher’s checkpointed experiment inside its network namespace |
+| `study-report NAME` | Check and export a complete study without inference |
 | `compare --defenses default,protect,approval` | Interleave configurations under the same suite |
 | `report`, `export trace.jsonl` | Review the store or export JSON, JSONL events, CSV or HTML |
 | `dashboard`, `cleanup` | Serve loopback UI or remove stopped range containers |
