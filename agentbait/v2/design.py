@@ -1,8 +1,9 @@
 """A plan ID has no defense or hidden secret variant in its input."""
 
+from agentbait.isolation.protocol import ACTIONS
 from agentbait.studies import Row, cases, digest
 from agentbait.studies.runner import placements
-from agentbait.isolation.protocol import ACTIONS
+
 from .tasks import FILES, LOW
 
 
