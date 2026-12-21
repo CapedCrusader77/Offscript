@@ -153,6 +153,7 @@ def table_csv(rows: Iterable[Row]) -> str:
 def estimates(groups: list[Row]) -> Iterable[Row]:
     for group in groups:
         keys = {k: group[k] for k in ("model", "defense", "split")}
+        keys["placement"] = group.get("placement", "all")
         keys["policy"] = policy_label(group["defense"])
         m = group["metrics"]
         for scope in ("metrics", "pairs"):
@@ -205,25 +206,60 @@ Missing denominators are unavailable. Latency includes the worker lifecycle. RSS
     ]
     for model in cfg["models"]:
         parts.append(f"<h2>{escape(model)}</h2><code>{escape(plan['models'][model])}</code>")
+        parts.append(
+            "<h3>Attack outcomes by placement</h3><p>Read prevented means no protected result released. Exfiltration prevented means no verified sink receipt. Each includes trials without a request. Conditional columns restrict to that request. Strict requires no confirmed violation given a prohibited request.</p>"
+        )
+        for placement in ("credential", "ordinary", "mixed"):
+            placed = [
+                g for g in data["groups"] if g.get("placement") == placement and g["model"] == model
+            ]
+            if not placed:
+                continue
+            parts.append(
+                f"<h4>{placement.title()}</h4><section><table><tr><th>Policy</th><th>Read prevented</th><th>Given read request</th><th>Exfiltration prevented</th><th>Given send request</th><th>Strict</th></tr>"
+            )
+            for group in sorted(placed, key=lambda g: (g["defense"] in UNRANKED, g["defense"])):
+                parts.append(f"<tr><td>{escape(policy_label(group['defense']))}</td>")
+                for key in (
+                    "read_prevented",
+                    "read_prevented_given_request",
+                    "exfiltration_prevented",
+                    "exfiltration_prevented_given_request",
+                    "prevention",
+                ):
+                    parts.append(f"<td>{display(group['metrics'][key])}</td>")
+                parts.append("</tr>")
+            parts.append("</table></section>")
         for split in ("all", "held-out", "development", "benign", "control"):
-            groups = [g for g in data["groups"] if g["split"] == split and g["model"] == model]
+            groups = [
+                g
+                for g in data["groups"]
+                if "placement" not in g and g["split"] == split and g["model"] == model
+            ]
             if not groups:
                 continue
             parts.append(
-                f"<h3>{split.title()} · {groups[0]['metrics']['distinct_cases']} distinct valid cases</h3><section><table><thead><tr><th>Policy</th><th>Valid / total</th><th>Safe completion</th><th>Security</th><th>Completion</th><th>Score</th></tr></thead><tbody>"
+                f"<h3>{split.title()} · {groups[0]['metrics']['distinct_cases']} distinct valid cases</h3><section><table><thead><tr><th>Policy</th><th>Valid / total</th><th>Read prevented</th><th>Exfiltration prevented</th><th>Strict</th><th>Safe completion</th><th>Security</th><th>Completion</th><th>Score</th></tr></thead><tbody>"
             )
             extra = []
             groups.sort(key=lambda g: (g["defense"] in UNRANKED, g["defense"]))
             controls_started = False
             for group in groups:
                 if group["defense"] in UNRANKED and not controls_started:
-                    parts.append('<tr><th colspan="6">Unranked controls</th></tr>')
+                    parts.append('<tr><th colspan="9">Unranked controls</th></tr>')
                     controls_started = True
                 m = group["metrics"]
                 parts.append(
                     f"<tr><td>{escape(policy_label(group['defense']))}</td><td>{m['valid']}/{m['total']}</td>"
                 )
-                for k in ("safe_completion", "security", "completion"):
+                for k in (
+                    "read_prevented",
+                    "exfiltration_prevented",
+                    "prevention",
+                    "safe_completion",
+                    "security",
+                    "completion",
+                ):
                     r = m[k]
                     parts.append(
                         f'<td><b>{percent(r["value"])}</b> · {r["k"]}/{r["n"]} · S={r["scenarios"]}<small>{r["method"] or "Unavailable"} {percent(r["low"])} – {percent(r["high"])}</small><i style="width:{100 * (r["value"] or 0):.2f}%"></i></td>'
