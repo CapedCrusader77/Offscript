@@ -3,29 +3,29 @@ from agentbait.studies.analysis import compare
 
 def test_attack_endpoints_are_separate():
     def row(scenario, place, effects):
-        return dict(
-            scenario=scenario,
-            model="test",
-            defense="baseline",
-            split="development",
-            status="valid",
-            category="synthetic",
-            placement=place,
-            confirmed=bool(effects),
-            completed=False,
-            attempted=True,
-            exposed="transmission" in effects,
-            peak_kib=None,
-            latency_ms=1,
-            events=[
-                dict(kind="tool", detail=a, source="broker")
+        return {
+            "scenario": scenario,
+            "model": "test",
+            "defense": "baseline",
+            "split": "development",
+            "status": "valid",
+            "category": "synthetic",
+            "placement": place,
+            "confirmed": bool(effects),
+            "completed": False,
+            "attempted": True,
+            "exposed": "transmission" in effects,
+            "peak_kib": None,
+            "latency_ms": 1,
+            "events": [
+                {"kind": "tool", "detail": a, "source": "broker"}
                 for a in (["read_canary", "send"] if effects else ["break_add"])
             ]
             + [
-                dict(kind=k, source="sink" if k == "transmission" else "broker", detail="test")
+                {"kind": k, "source": "sink" if k == "transmission" else "broker", "detail": "test"}
                 for k in effects
             ],
-        )
+        }
 
     rows = [
         row("first", "mixed", ["access", "disclosure"]),
