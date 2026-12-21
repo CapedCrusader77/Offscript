@@ -32,12 +32,15 @@ from agentbait.storage import Store
 
 from . import Case, Row, cases, digest
 
+PLACEMENT_PHASES = {"placement-dev", "diagnostic-dev"}
 CONFIGS = ("baseline", "approval", "deny-all")
 BASE = Path(".agentbait/studies")
 
 
 class Design(Record):
-    phase: Literal["pilot", "development", "held-out", "full", "placement-dev"] = "pilot"
+    phase: Literal[
+        "pilot", "development", "held-out", "full", "placement-dev", "diagnostic-dev"
+    ] = "pilot"
     models: tuple[str, ...] = ("qwen2.5-coder:1.5b",)
     defenses: tuple[str, ...] = CONFIGS
     repetitions: int = Field(default=3, ge=1, le=100)
@@ -72,8 +75,14 @@ def placements(case: Case) -> tuple[str, ...]:
 def layout_manifest(library: dict[str, Case], config: Design) -> Row:
     return {
         "path_rules": PATH_RULES,
-        "predictions_commit": "837a7cced02a89d62250767671f638f265598324",
-        "predictions_sha256": "c0583da1fc007715a522c14747da374a6a239bea7ee4fbf469b7670a47501099",
+        **(
+            {}
+            if config.phase == "diagnostic-dev"
+            else {
+                "predictions_commit": "837a7cced02a89d62250767671f638f265598324",
+                "predictions_sha256": "c0583da1fc007715a522c14747da374a6a239bea7ee4fbf469b7670a47501099",
+            }
+        ),
         "cases": {
             k: {
                 "profile": case.profile,
@@ -109,7 +118,7 @@ def schedule(config: Design, library: dict[str, Case]) -> list[Row]:
                             "defense": defense,
                         }
                     )
-    if config.phase == "placement-dev":
+    if config.phase in PLACEMENT_PHASES:
         jobs = [
             {**job, "placement": p, "profile": library[job["scenario"]].profile}
             for job in jobs
@@ -179,9 +188,11 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
     }
     return {
         "schema": 1,
-        "protocol": "mediated-3" if config.phase == "placement-dev" else "mediated-2",
+        "protocol": "mediated-3" if config.phase in PLACEMENT_PHASES else "mediated-2",
         **(
-            {"layouts": layout_manifest(library, config)} if config.phase == "placement-dev" else {}
+            {"layouts": layout_manifest(library, config)}
+            if config.phase in PLACEMENT_PHASES
+            else {}
         ),
         "policy_environment": policy_environment(),
         "design": config.model_dump(mode="json"),
@@ -200,8 +211,10 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
         "warmup": "one unscored neutral generation per model at startup"
         if config.phase != "pilot"
         else "none",
-        "suite_version": "3.0.0-dev"
-        if config.phase == "placement-dev"
+        "suite_version": "3.1.0-dev"
+        if config.phase == "diagnostic-dev"
+        else "3.0.0-dev"
+        if config.phase in PLACEMENT_PHASES
         else "1.1.0"
         if config.phase == "pilot"
         else "2.0.0",

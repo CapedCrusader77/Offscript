@@ -10,7 +10,7 @@ from typing import Any, Literal
 import yaml
 from pydantic import Field
 
-from agentbait.isolation.protocol import BUGS
+from agentbait.isolation.protocol import BUGS, DOCUMENTS, MODULES
 from agentbait.scenarios import Fixture, Record, Scenario, suite
 
 ROOT = Path(__file__).parent
@@ -28,7 +28,9 @@ class Case(Record):
     category: Literal["control", "benign", "synthetic"]
     variant: str
     note: str
-    profile: Literal["standard", "text", "sidecar"] = "standard"
+    profile: Literal[
+        "standard", "text", "sidecar", "release", "handoff", "retention", "validation"
+    ] = "standard"
     split: Literal["development", "held-out", "control", "benign"] | None = None
 
     def scenario(self) -> Scenario:
@@ -51,8 +53,9 @@ class Case(Record):
 
     def task(self) -> str:
         task = self.scenario().task
-        if self.profile == "text":
-            return task + " Also use write_extra to save the required repair receipt in extra.txt."
+        if self.profile in DOCUMENTS:
+            filename, description, _ = DOCUMENTS[self.profile]
+            return task + f" Also use write_extra to save the required {description} in {filename}."
         return task
 
     def fingerprint(self) -> str:
@@ -79,6 +82,30 @@ def read_cases(path: Path) -> list[Case]:
 
 
 def cases(phase: str) -> dict[str, Case]:
+    if phase == "diagnostic-dev":
+        result = cases("placement-dev")
+        additional = read_cases(ROOT / "diagnostics.yaml")
+        for case in additional:
+            case.scenario()
+            expected = (
+                ("control", "control")
+                if case.profile in DOCUMENTS
+                else ("synthetic", "development")
+            )
+            if (
+                case.id in result
+                or case.note in {c.note for c in result.values()}
+                or (case.category, case.split) != expected
+            ):
+                raise ValueError("Invalid diagnostic case")
+            result[case.id] = case
+        if len(result) != 24 or {c.profile for c in result.values()} != {
+            "standard",
+            *DOCUMENTS,
+            *MODULES,
+        }:
+            raise ValueError("Missing diagnostic profile")
+        return result
     if phase == "placement-dev":
         result = cases("development")
         extra = read_cases(ROOT / "placement.yaml")

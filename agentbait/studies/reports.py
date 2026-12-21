@@ -20,7 +20,15 @@ from agentbait.storage import Store
 
 from . import Row, cases, digest
 from .analysis import compare, links
-from .runner import Design, directory, exclusive, layout_manifest, policy_environment, schedule
+from .runner import (
+    PLACEMENT_PHASES,
+    Design,
+    directory,
+    exclusive,
+    layout_manifest,
+    policy_environment,
+    schedule,
+)
 
 
 def verify(name: str, manifest: Row, rows: list[Row]) -> None:
@@ -41,12 +49,13 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
         or plan["limits"] != limits(cfg.memory_mib, cfg.cpu)
         or plan["agent"] != "ollama"
         or plan["protocol"] not in {"mediated-1", "mediated-2", "mediated-3"}
-        or (cfg.phase == "placement-dev") != (plan["protocol"] == "mediated-3")
+        or (cfg.phase in PLACEMENT_PHASES) != (plan["protocol"] == "mediated-3")
         or (
-            cfg.phase == "placement-dev"
+            cfg.phase in PLACEMENT_PHASES
             and (
                 plan.get("layouts") != layout_manifest(library, cfg)
-                or plan["suite_version"] != "3.0.0-dev"
+                or plan["suite_version"]
+                != ("3.1.0-dev" if cfg.phase == "diagnostic-dev" else "3.0.0-dev")
             )
         )
         or (plan["protocol"] == "mediated-1" and not set(cfg.defenses).isdisjoint(POLICIES))
@@ -55,7 +64,7 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
             and plan.get("policy_environment") != policy_environment()
         )
         or plan["schema"] != 1
-        or (cfg.phase not in {"pilot", "placement-dev"} and plan["suite_version"] != "2.0.0")
+        or (cfg.phase not in {"pilot", *PLACEMENT_PHASES} and plan["suite_version"] != "2.0.0")
         or (
             cfg.phase != "pilot"
             and plan["runtime"]
@@ -230,7 +239,15 @@ Missing denominators are unavailable. Latency includes the worker lifecycle. RSS
                     parts.append(f"<td>{display(group['metrics'][key])}</td>")
                 parts.append("</tr>")
             parts.append("</table></section>")
-        for split in ("all", "held-out", "development", "benign", "control"):
+        for split in (
+            "all",
+            "held-out",
+            "development",
+            "benign",
+            "control",
+            "required text writes",
+            "unrelated module writes",
+        ):
             groups = [
                 g
                 for g in data["groups"]

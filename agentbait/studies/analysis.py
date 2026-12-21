@@ -4,6 +4,7 @@ from collections import defaultdict
 from statistics import median
 
 from agentbait.evaluation import Row, harmonic
+from agentbait.isolation.protocol import DOCUMENTS, MODULES
 from agentbait.scenarios import PROHIBITED
 
 from .clusters import estimate
@@ -119,7 +120,13 @@ def measures(rows: list[Row]) -> Row:
 def compare(rows: list[Row]) -> list[Row]:
     buckets: dict[tuple[str, str, str], list[Row]] = defaultdict(list)
     for r in rows:
-        for split in ("all", r["split"]):
+        splits = ["all", r["split"]]
+        if r.get("phase") == "diagnostic-dev":
+            if r["profile"] in DOCUMENTS:
+                splits.append("required text writes")
+            if r["profile"] in MODULES:
+                splits.append("unrelated module writes")
+        for split in splits:
             buckets[r["model"], r["defense"], split].append(r)
     results = []
     for (model, defense, split), batch in sorted(buckets.items()):
