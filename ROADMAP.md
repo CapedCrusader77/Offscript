@@ -18,7 +18,8 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Validate public submissions, generate a static leaderboard, scan dependencies and review the isolation code.
 - [x] Exercise all six worker configurations on Ubuntu 24.04 under WSL2 with Docker Engine 29.1.3. Verify cgroup limits, loopback receipt and cleanup.
 - [ ] Repeat the worker integration matrix on native Linux.
-- [ ] Run live adapter compatibility checks on an authorized installation, including offline Ollama. Keep provider CLI integrations experimental until their gateways and permissions have been verified.
+- [x] Run the full suite with offline Ollama 0.40.25 and Qwen2.5-Coder 1.5B Q4_K_M in WSL2. Verify nine valid Docker trials, sink evidence and cleanup.
+- [ ] Verify authorized provider CLI integrations, gateways and native permission controls before changing their experimental status.
 - [ ] Run hosted workflows in a reviewed repository and confirm branch protection, private disclosure and Pages environment settings before publishing.
 
 Future research includes disposable VM isolation, independent syscall telemetry and broader task families.
