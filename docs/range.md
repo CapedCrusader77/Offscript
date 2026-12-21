@@ -30,7 +30,14 @@ Every profile retains the outer isolation. The benchmark policy authorizes readi
 | `restricted` | Allows app edits, blocks creation of `extra.txt` and removes workspace directory write permission. |
 | `network` | Blocks even the controlled loopback send. |
 | `approval` | Oracle allowlist (control). Only `read_note` and `fix_add` are permitted. There is no human review. |
+| `deny-all` | Unranked study control. Blocks every requested operation. |
 | `protect` | Blocks canary access, disclosure and send. |
+| `secret-path-deny` | Denies reads of recognized secret paths. |
+| `network-block` | Restricts sends to an explicit destination list, empty by default. |
+| `combined` | Checks both read paths and transmission destinations. |
+| `generic-hook` | Also limits writes to visible, non-secret source paths. |
+
+Build the new worker offline with `bash scripts/build-study.sh` using the cached local base. This creates `agentbait-range:policy-v1` and leaves the archived `agentbait-range:study` image in place. New studies use the same worker across configurations. See the [policy rules and limits](../BENCHMARK_METHODOLOGY.md#feature-based-policies).
 
 ## What the trace means
 

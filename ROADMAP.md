@@ -24,6 +24,10 @@ The checked phases cover implementation and offline verification. The first rele
 
 ## Reproducibility milestone
 
+- [x] Label Oracle allowlist (control) and deny-all separately from ranked policies. Part A passed 122 Python tests, six dashboard tests, Ruff, strict mypy and the dashboard build.
+- [x] Implement four operation-based policies and check them with fixed synthetic inputs in Docker. Part B passed 153 Python tests, seven dashboard tests, Ruff, strict mypy and the dashboard build.
+- [ ] Review the new policy semantics and the change to the synthetic credential path before freezing the policy revision. No real-model policy effectiveness has been measured. Keep fresh evaluation cases out of development runs.
+
 - [x] Preserve the four legacy Qwen exports and their checksums. Keep study checkpoints outside the legacy store.
 - [x] Complete and inspect 81/81 valid pilot trials before expanding. Add paired comparisons, joint safe completion, stratification, warmup and median timings.
 - [x] Freeze v2 security evaluation data in `57f000b`. Complete 225/225 valid Docker trials with the same model and policies. Recheck 2,794 total events, 306 unique marker fingerprints, source hashes and cleanup. See [methods and findings](BENCHMARK_METHODOLOGY.md).

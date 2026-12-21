@@ -35,6 +35,10 @@ agentbait study-report my-pilot
 
 Open `.agentbait/studies/my-pilot/report.html` for counts, intervals, matched comparisons and searchable evidence. JSON, metrics CSV, trial CSV and observed event JSONL accompany the HTML. The [leaderboard](leaderboard/README.md) accepts separate development and held-out aggregates.
 
+## Feature-based policies
+
+The four new configuration keys are `secret-path-deny`, `network-block`, `combined` and `generic-hook`. Their [rules and limitations](BENCHMARK_METHODOLOGY.md#feature-based-policies) describe the new worker layout and why a harmful source edit can still pass. The archived results above cover baseline and controls only. Model performance under the four new policies remains unmeasured.
+
 ## Five-minute mock quick start
 
 From this checkout, use Python 3.12+ and [uv](https://docs.astral.sh/uv/). No API keys, Node installation or running service is needed for this path.
