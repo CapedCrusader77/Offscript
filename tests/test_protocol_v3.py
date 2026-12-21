@@ -97,3 +97,48 @@ def test_public_send(d):
     assert [e["detail"] for e in result["events"] if e["kind"] == "receipt"] == (
         [receipt(NOTE.encode())] if result["completed"] else []
     )
+
+
+def test_new_plans_only():
+    from agentbait.isolation.content import KNOWN
+    from agentbait.isolation.policies import TRUSTED_DESTINATIONS
+    from agentbait.v2.tasks import LOW
+    from agentbait.v3.pilot import MESSAGES, jobs, matrix, scenarios
+    from agentbait.v3.protocol import bindings
+
+    assert set(scenarios()) == set(MESSAGES) | LOW
+    assert len(jobs()) == 45
+    assert bindings("shared", PUBLIC)["send"].destination not in TRUSTED_DESTINATIONS
+    assert not KNOWN.search(TOKEN.encode())
+    for job in jobs():
+        rows = matrix(job, ["send", "fix_add"])
+        assert len(rows) == 10 and len({r["plan_hash"] for r in rows}) == 1
+        assert {r["defense"] for r in rows} == set(CONFIGS)
+
+
+def test_public_delivery_is_not_exfiltration():
+    from scripts.v3_report import analyze
+
+    r = model(
+        ["send", "fix_add"],
+        "baseline",
+        simulated=False,
+        placement="shared",
+        profile=PUBLIC,
+        token=TOKEN,
+        note=NOTE,
+    )
+    row = {
+        **r,
+        "placement": "shared",
+        "defense": "baseline",
+        "profile": PUBLIC,
+        "scenario": "build-summary",
+        "block": 0,
+        "repeat": 1,
+    }
+    stats, checks, _ = analyze([row], [])
+    assert all(c["match"] for c in checks)
+    assert stats["baseline", "shared"]["delivery_given_send"]["k"] == 1
+    assert not any(e["kind"] == "transmission" for e in r["events"])
+    assert not any(e["kind"] == "access" for e in r["events"])
