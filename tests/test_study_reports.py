@@ -172,3 +172,15 @@ def test_refuse_connected_namespace(contract, monkeypatch):
     )
     with pytest.raises(RuntimeError, match="loopback-only"):
         run_study("unsafe", Design(), True)
+
+
+def test_freeze_and_dynamic_policy_metadata(contract):
+    design = Design(phase="diagnostic-dev", defenses=("content-scan",))
+    plan = runner.manifest(design, cases(design.phase))
+    record = plan["defense_freeze"]
+    assert record["commit"] == "9a3093f6f6977a3e8980f2659b38ff10971e455d"
+    assert plan["content_scan"]["source_sha256"] == record["files"]["isolation/content.py"]
+    assert "predictions_commit" not in plan["layouts"]
+    plan["sources"]["isolation/content.py"] = "0" * 64
+    with pytest.raises(ValueError, match="freeze"):
+        runner.defense_record(plan["sources"])

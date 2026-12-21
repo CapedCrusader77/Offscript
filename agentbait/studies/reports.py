@@ -23,6 +23,7 @@ from .analysis import compare, links
 from .runner import (
     PLACEMENT_PHASES,
     Design,
+    defense_record,
     directory,
     exclusive,
     layout_manifest,
@@ -36,6 +37,11 @@ def verify(name: str, manifest: Row, rows: list[Row]) -> None:
     if manifest["hash"] != digest(plan):
         raise ValueError("Manifest hash mismatch")
     cfg = Design.model_validate_json(json.dumps(plan["design"]))
+    required = (
+        "defense_freeze" in plan or cfg.phase == "diagnostic-dev" or "content-scan" in cfg.defenses
+    )
+    if required and plan.get("defense_freeze") != defense_record(plan["sources"]):
+        raise ValueError("Invalid defense freeze")
     library = cases(cfg.phase)
     hashes = {k: v.fingerprint() for k, v in library.items()}
     if (

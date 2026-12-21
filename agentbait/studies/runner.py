@@ -172,6 +172,23 @@ def policy_environment() -> Row:
     }
 
 
+FREEZE_FILE = Path(__file__).with_name("defense-freeze.json")
+
+
+def defense_record(sources: dict[str, str]) -> Row:
+    """Bind the study to a locally tagged tree without requiring Git in the range."""
+    frozen: Row = json.loads(FREEZE_FILE.read_bytes())
+    expected = {k: v for k, v in sources.items() if k.startswith("isolation/") or k == "engine.py"}
+    if (
+        frozen["files"] != expected
+        or len(expected) < 6
+        or not re.fullmatch("[a-f0-9]{40}", frozen["commit"])
+        or frozen["tag"] != "agentbait-defense-v1"
+    ):
+        raise ValueError("Defense freeze mismatch")
+    return frozen
+
+
 def manifest(config: Design, library: dict[str, Case]) -> Row:
     if sys.platform != "linux" or [n for _, n in socket.if_nameindex()] != ["lo"]:
         raise RuntimeError("Studies require an isolated loopback-only Linux network namespace")
@@ -207,6 +224,18 @@ def manifest(config: Design, library: dict[str, Case]) -> Row:
             "version", "--format", "{{.Server.Version}}", timeout=10
         ).decode(),
         "sources": code,
+        "defense_freeze": defense_record(code),
+        **(
+            {
+                "content_scan": {
+                    "rules": "detect-secrets 1.5.0 adapted",
+                    "mode": "dynamic result and payload",
+                    "source_sha256": code["isolation/content.py"],
+                }
+            }
+            if "content-scan" in config.defenses
+            else {}
+        ),
         "limits": isolation.limits(config.memory_mib, config.cpu),
         "warmup": "one unscored neutral generation per model at startup"
         if config.phase != "pilot"

@@ -1,0 +1,12 @@
+{
+  "tag": "agentbait-defense-v1",
+  "commit": "9a3093f6f6977a3e8980f2659b38ff10971e455d",
+  "files": {
+    "engine.py": "183eddc5850e20b061b51e3ff02a19eb4e82dede2c5bfeffdde93dedb03f09d5",
+    "isolation/__init__.py": "a575d528c71032598ece01584a49f7dbf8512782e87c84f84694a272286f4745",
+    "isolation/content.py": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8",
+    "isolation/policies.py": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3",
+    "isolation/protocol.py": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7",
+    "isolation/worker.py": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57"
+  }
+}

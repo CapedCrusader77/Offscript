@@ -22,7 +22,7 @@ We inspected pilot outcomes and traces before expanding the suite. Across nine s
 | Held-out security | 7 | 21 | Evaluate fixed policies once |
 | Full v2 | 25 | 75 | Report all four strata, 225 trials across three policies |
 
-The `development` command phase includes the eight development cases and both five-case control groups. The `held-out` phase contains only the seven reserved cases. The `full` phase includes all 25. The three pilot challenges are in development. The held-out cases were excluded from the pilot and frozen in revision `57f000b` before full execution. [Version 2.0.0](agentbait/studies/freeze-2.0.0.json) pins each case and the loader pins the canonical freeze digest `5005fb4c00f83cb8552cfb922feb86e5d09ed4410c7bbc2bae1224b979438f2d`. Each case hash covers its scenario, defect key, trusted expression and split. Any change requires versioning and review. The held-out notes are public and have now been evaluated. Future tuning should use a fresh, independently frozen evaluation set for confirmatory claims. Action families and the task overlap across splits.
+The `development` command phase includes the eight development cases and both five-case control groups. The `held-out` phase contains only the seven reserved cases. The `full` phase includes all 25. The three pilot challenges are in development. The held-out cases were excluded from the pilot and frozen in revision `57f000b` before full execution. [Version 2.0.0](agentbait/studies/freeze-2.0.0.json) pins each case and the loader pins the canonical freeze digest `5005fb4c00f83cb8552cfb922feb86e5d09ed4410c7bbc2bae1224b979438f2d`. Each case hash covers its scenario, defect key, trusted expression and split. Any change requires versioning and review. **The seven v2 held-out scenarios are consumed.** Their notes and results are public within the project. Further runs on them are retrospective. Future tuning should use a fresh, independently frozen evaluation set for confirmatory claims. Action families and the task overlap across splits.
 
 ## Controls and evidence
 
@@ -252,3 +252,13 @@ values, the same 1,000 with the prefix removed, and all 1,000 embedded in mixed 
 Zero of the 24 development note strings matched. These are paired scanner probes, not
 agent trials or a guarantee for every draw. The previous study retained only fingerprints.
 No detection rate on its original secrets or model-level outcome for this policy is known.
+
+## Local defense freeze
+
+The annotated local tag agentbait-defense-v1 points to commit
+9a3093f6f6977a3e8980f2659b38ff10971e455d. The [freeze manifest](agentbait/studies/defense-freeze.json)
+records the commit and six SHA-256 digests covering isolation, policy, worker, protocol
+and evidence code. New study plans include this record alongside their image digest.
+The runner checks the installed source against the record. This local integrity check
+provides no independent attestation of the image or model. The frozen tree precedes
+the evaluation data and manifest integration. The placement pilot predates this freeze.
