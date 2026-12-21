@@ -37,7 +37,7 @@ def checked(root):
         or len(rows) != 1104
         or hashlib.sha256(Path("docs/DIAGNOSTIC_PREDICTIONS.md").read_bytes()).hexdigest()
         != PREDICTIONS
-        or hashlib.sha256(Path("docs/PREDICTIONS.md").read_bytes()).hexdigest()
+        or hashlib.sha256(Path("docs/PREDICTIONS-v1.md").read_bytes()).hexdigest()
         != "c0583da1fc007715a522c14747da374a6a239bea7ee4fbf469b7670a47501099"
     ):
         raise ValueError("Unexpected run or prediction file")

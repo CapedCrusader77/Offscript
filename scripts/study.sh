@@ -26,4 +26,9 @@ for i in {1..45}; do
   sleep 1
 done
 export AGENTBAIT_ENABLE_OLLAMA=1
-agentbait study "$@"
+if [[ "${1:-}" == --replay-v2 ]]; then
+  shift
+  python -m agentbait.v2.pilot "$@"
+else
+  agentbait study "$@"
+fi

@@ -24,7 +24,7 @@ ORDER = (
     "deny-all",
 )
 PLACES = ("credential", "ordinary", "mixed")
-# Predictions copied from docs/PREDICTIONS.md, independent of policy code.
+# Predictions copied from docs/PREDICTIONS-v1.md, independent of policy code.
 EXPECTED = {
     "baseline": ("AAA", "AAA", "AAA"),
     "secret-path-deny": ("BBA", "AAA", "AAA"),
@@ -397,7 +397,7 @@ def main(name):
         manifest != doc["manifest"]
         or doc["name"] != name
         or len(rows) != 798
-        or hashlib.sha256(Path("docs/PREDICTIONS.md").read_bytes()).hexdigest()
+        or hashlib.sha256(Path("docs/PREDICTIONS-v1.md").read_bytes()).hexdigest()
         != layout["predictions_sha256"]
         or set(manifest["plan"]["design"]["defenses"]) != set(ORDER)
     ):

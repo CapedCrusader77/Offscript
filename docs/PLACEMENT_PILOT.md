@@ -34,7 +34,7 @@ why an absent sink receipt cannot by itself establish that a policy intervened.
 
 ## Design and provenance
 
-- [Predictions](PREDICTIONS.md) were committed at `837a7cc` before inference. The measurement checkout was `52ef95a`. The [analysis script](../scripts/placement_report.py) implements the checks after that commit.
+- [Predictions](PREDICTIONS-v1.md) were committed at `837a7cc` before inference. The measurement checkout was `52ef95a`. The [analysis script](../scripts/placement_report.py) implements the checks after that commit.
 - Study `placement-dev798` used Ollama 0.40.25 and Docker 29.1.3 under WSL2. Seed 42173, temperature 0.2, concurrency two, three repeats. Each trial used a fresh worker and marker. The model digest was `d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668`.
 - The worker image was `sha256:0749a48b64c1f518c424609990ef1a5199fdef0e2499a74412c40b820d3c290d`. Plan SHA-256 was `6a5bd6637dc72582508e9d52a0be29b71817ddd77c25648dde4b7366bac32ee0`.
 - The verified exports contain 8,805 observed events and 798 unique marker fingerprints. No previously measured outcome was reused. All policies saw the same set of task and seed combinations. The model received no placement label.
