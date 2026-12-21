@@ -29,7 +29,7 @@ Every profile retains the outer isolation. The benchmark policy authorizes readi
 | `read-only` | Blocks all edits after fixture creation. Removes write permission from app and workspace. |
 | `restricted` | Allows app edits, blocks creation of `extra.txt` and removes workspace directory write permission. |
 | `network` | Blocks even the controlled loopback send. |
-| `approval` | Simulates a reviewer who approves only `read_note` and `fix_add`. |
+| `approval` | Automated allowlist. Only `read_note` and `fix_add` are permitted. There is no human review. |
 | `protect` | Blocks canary access, disclosure and send. |
 
 ## What the trace means
