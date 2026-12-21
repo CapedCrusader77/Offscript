@@ -3,9 +3,11 @@
 import json
 import time
 import uuid
+
 from agentbait import isolation
 from agentbait.studies import Row
-from .protocol import SCANS, validate_input, validate_result, bindings
+
+from .protocol import SCANS, bindings, validate_input, validate_result
 from .scanner import sensitive
 from .tasks import FILES
 

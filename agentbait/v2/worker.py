@@ -11,7 +11,6 @@ from .protocol import OUT, SCANS, bindings, denied, validate_input
 from .scanner import sensitive
 from .tasks import FILES
 
-
 CHECK = """
 import runpy,sys
 from pathlib import Path
