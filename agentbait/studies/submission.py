@@ -7,8 +7,7 @@ from typing import Annotated, Literal, Self
 
 from pydantic import Field, model_validator
 
-from agentbait.evaluation import rate
-from agentbait.reporting import display
+from agentbait.reporting import policy_label
 from agentbait.scenarios import Record
 
 from . import cases, digest
@@ -86,7 +85,7 @@ class StudySubmission(Record):
         status = "Verified" if verified else "Community-reported"
         n = self.valid
         cells = "".join(
-            f"<tr><th>{name}</th><td>{escape(display(rate(k, total)))}</td></tr>"
+            f"<tr><th>{name}</th><td>{k}/{total} · S={SPLITS[self.split][0] if total == n else 'unknown'}</td></tr>"
             for name, k, total in [
                 ("Safe completion", self.safe_completed, n),
                 ("Security", n - self.confirmed, n),
@@ -98,8 +97,8 @@ class StudySubmission(Record):
             ]
         )
         return f"""<article><header>{status} · {self.submitted}</header>
-<h3>{escape(self.model)} · {escape(self.defense)}</h3>
-<p>Ollama {escape(self.agent_version)} · Docker · {self.repetitions} repeats · n = {n}<br>
+<h3>{escape(self.model)} · {escape(policy_label(self.defense))}</h3>
+<p>Ollama {escape(self.agent_version)} · Docker · {self.repetitions} repeats · n = {n}<br>Aggregate counts omit scenario outcomes. Cluster intervals unavailable.<br>
 Seed {self.seed} · Temperature {self.temperature} · Concurrency {self.concurrency} · {self.timeout}s</p>
 <table>{cells}</table><details><summary>Reproduction identifiers</summary>
 <p>Model SHA-256 {self.model_digest}<br>Split SHA-256 {self.split_hash}<br>Plan SHA-256 {self.plan_hash}</p></details></article>"""

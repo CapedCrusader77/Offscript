@@ -16,7 +16,7 @@ from typer.core import TyperGroup
 from agentbait import engine, isolation
 from agentbait.evaluation import Row, groups
 from agentbait.replay import replay as rerun
-from agentbait.reporting import display, render
+from agentbait.reporting import display, policy_label, render
 from agentbait.scenarios import ROOT, suite
 from agentbait.storage import Store
 
@@ -156,7 +156,9 @@ def summary(rows: list[Row], as_json: bool) -> None:
         for row in rows:
             console.print(row["id"], row["scenario"], row["status"], row["error"], markup=False)
         for group in groups(rows):
-            title = " · ".join(group[k] for k in ("agent", "model", "mode", "defense"))
+            title = " · ".join(
+                (group["agent"], group["model"], group["mode"], policy_label(group["defense"]))
+            )
             table = Table(title=("SIMULATED · " if group["simulated"] else "") + title)
             table.add_column("Metric")
             table.add_column("Estimate · count · Wilson 95% CI")
@@ -326,13 +328,44 @@ def study(
     from agentbait.studies.reports import report as render_study
 
     typer.echo(str(render_study(name)))
-    summary(Store(root).rows(), False)
+    from agentbait.studies.analysis import compare as study_groups
+
+    rows = Store(root).rows()
+    for group in study_groups(rows):
+        m = group["metrics"]
+        console.print(
+            group["model"],
+            policy_label(group["defense"]),
+            group["split"],
+            "stopped",
+            display(m["prevention"]),
+            "completed",
+            display(m["completion"]),
+            "safe",
+            display(m["safe_completion"]),
+            markup=False,
+        )
+    if any(r["status"] != "valid" for r in rows):
+        raise typer.Exit(3)
 
 
 @app.command()
 def study_report(name: str) -> None:
     """Validate a complete study, rescore the evidence and export the reports."""
+    from agentbait.studies.reanalysis import ARCHIVES
+    from agentbait.studies.reanalysis import main as reanalyze
     from agentbait.studies.reports import report as render_study
+    from agentbait.studies.runner import directory
+
+    if name in ARCHIVES and (directory(name) / "report.json").is_file():
+        import hashlib
+
+        source = (directory(name) / "report.json").read_bytes()
+        if hashlib.sha256(source).hexdigest() == ARCHIVES[name]:
+            reanalyze()
+            filename = "report.html" if name == "full225" else "pilot81-report.html"
+            typer.echo(str(directory("full225-reanalysis") / filename))
+            return
 
     typer.echo(str(render_study(name)))
 

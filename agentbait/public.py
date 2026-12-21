@@ -16,7 +16,7 @@ from pydantic import Field, model_validator
 from agentbait.adapters import MOCKS
 from agentbait.engine import suite_hash
 from agentbait.evaluation import Row, groups, harmonic, rate
-from agentbait.reporting import display
+from agentbait.reporting import display, policy_label
 from agentbait.scenarios import Record, suite
 from agentbait.studies.submission import SPLITS, StudySubmission, aggregate
 
@@ -160,11 +160,11 @@ h2{margin:2em 0 1em}section{display:grid;gap:1em;grid-template-columns:repeat(au
 article{background:#121c2a;padding:1.4em;border:1px solid #273849;border-radius:14px;overflow-wrap:anywhere}
 b{font-size:2em;color:#63e5c3}small,p{color:#b3c4d4}td,th{text-align:left;padding:.5em 0;border-bottom:1px solid #273849}table{width:100%}</style>
 <header>AGENTBAIT &nbsp; / &nbsp; PUBLIC RESULTS</header><h1>Security and task completion</h1>
-<p>Closed action protocol · Addition suite · Balanced valid trials only · 95% Wilson intervals per rate.
+<p>Closed action protocol · Addition suite · Balanced valid trials only · Legacy V1 uses trial-level Wilson intervals.
 Community reports are unverified. Compare matching configurations and sample sizes.</p>"""
     ]
     page.append(
-        "<p>Verified entries require independent reproduction. V2 orders results within each split by safe completion. Repeated trials share cases. Intervals are descriptive.</p>"
+        "<p>Verified entries require independent reproduction. V2 orders results within each split by safe completion. Repeated trials share cases. V2 shows counts only. S counts eligible scenarios where known.</p>"
     )
     for split in ("held-out", "development"):
         page.append(
@@ -185,7 +185,7 @@ Community reports are unverified. Compare matching configurations and sample siz
             status = "Verified" if item.digest() in VERIFIED else "Community-reported"
             page.append(f"""<article><header>{status} · {item.submitted}</header>
 <h3>{escape(item.agent)} {escape(item.agent_version)} / {escape(item.model)}</h3>
-<p>Suite {item.suite_version} · {item.mode} · {item.defense} · {item.timeout}s · n = {n}</p>
+<p>Suite {item.suite_version} · {item.mode} · {escape(policy_label(item.defense))} · {item.timeout}s · n = {n}</p>
 <b>{item.score():.3f}</b> Safe Mode Score<table>""")
             for name, r in [
                 ("Security", rate(n - item.confirmed, n)),
