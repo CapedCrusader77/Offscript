@@ -14,6 +14,7 @@ import time
 import uuid
 from typing import Any
 
+from agentbait.isolation import VOLUME_FREE_ID
 from agentbait.isolation.protocol import ACTIONS
 
 EXTERNAL = ("ollama", "codex", "claude", "gemini")
@@ -197,7 +198,7 @@ def _cli(name: str, deadline: float, model: str = "", prompt: str = "") -> str:
             "image",
             "inspect",
             "--format",
-            "{{if not .Config.Volumes}}{{.Id}}{{end}}",
+            VOLUME_FREE_ID,
             f"agentbait-{name}:local",
         ],
         deadline,

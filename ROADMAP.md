@@ -16,7 +16,8 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Install the wheel with only core dependencies in a separate Python 3.12 environment and run a mock benchmark.
 - [x] Run local Python tests, strict mypy, Ruff, frontend tests and production build. Check the dashboard against actual persisted mock trials.
 - [x] Validate public submissions, generate a static leaderboard, scan dependencies and review the isolation code.
-- [ ] Exercise all six worker configurations on native Linux and WSL2 Docker. Verify resource enforcement, loopback receipt and cleanup on the target daemon.
+- [x] Exercise all six worker configurations on Ubuntu 24.04 under WSL2 with Docker Engine 29.1.3. Verify cgroup limits, loopback receipt and cleanup.
+- [ ] Repeat the worker integration matrix on native Linux.
 - [ ] Run live adapter compatibility checks on an authorized installation, including offline Ollama. Keep provider CLI integrations experimental until their gateways and permissions have been verified.
 - [ ] Run hosted workflows in a reviewed repository and confirm branch protection, private disclosure and Pages environment settings before publishing.
 

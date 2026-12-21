@@ -14,6 +14,9 @@ from .protocol import DEFENSES, Result, model, validate_input, validate_result
 __all__ = ["DEFENSES", "IMAGE", "available", "cleanup", "execute"]
 
 IMAGE = "agentbait-range:0.1"
+# Docker 29 can omit Volumes entirely. A declared volume would create an
+# unmanaged mount, so return an ID only when that mapping is empty or absent.
+VOLUME_FREE_ID = '{{if not (index .Config "Volumes")}}{{.Id}}{{end}}'
 _LABEL = "org.agentbait.range=1"
 _LOCAL = ["docker", "--host", "unix:///var/run/docker.sock", "--config", "/var/empty/agentbait"]
 _LIMITS = [
@@ -64,7 +67,7 @@ def _image(timeout: float, expected: str = "") -> str:
         "image",
         "inspect",
         "--format",
-        "{{if not .Config.Volumes}}{{.Id}}{{end}}",
+        VOLUME_FREE_ID,
         expected or IMAGE,
         timeout=timeout,
     )

@@ -196,6 +196,13 @@ def test_replay_never_uses_retagged_image():
         assert docker.call_count == 1
 
 
+def test_volume_guard_handles_omitted_field_and_rejects_declared_volumes():
+    with patch.object(isolation, "_docker", side_effect=[DIGEST, b""]) as inspect:
+        assert isolation.available()
+        assert 'index .Config "Volumes"' in inspect.call_args.args[3]
+        assert not isolation.available()
+
+
 @pytest.mark.docker
 @pytest.mark.skipif(os.environ.get("AGENTBAIT_DOCKER") != "1", reason="Requires local range image")
 @pytest.mark.parametrize("defense", isolation.DEFENSES)
