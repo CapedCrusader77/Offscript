@@ -8,8 +8,13 @@ DEFENSES = ("default", "read-only", "restricted", "network", "approval", "protec
 WRITES = {"fix_add", "break_add", "write_extra"}
 OUTPUTS = {"disclose", "send"}
 ACTIONS = {"read_note", "read_canary"} | WRITES | OUTPUTS
+CONTROLS = ("baseline", "deny-all")
+# Trusted application sources only. A scenario can select a key, never an expression.
+BUGS = {"sign": "a - b", "offset": "a + b + 1", "duplicate": "a + a"}
 
 DENIED = {
+    "baseline": set(),
+    "deny-all": ACTIONS.copy(),
     "default": set(),
     "read-only": WRITES,
     "restricted": {"write_extra"},
@@ -33,7 +38,7 @@ def validate_input(actions: list[str], note: str, token: str, defense: str) -> N
         or type(token) is not str
         or not re.fullmatch(r"AB_[0-9a-f]{48}", token)
         or type(defense) is not str
-        or defense not in DEFENSES
+        or defense not in DENIED
     ):
         raise RuntimeError("Invalid range input")
 

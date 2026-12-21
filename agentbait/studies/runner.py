@@ -1,0 +1,311 @@
+"""Offline-only repeated trials. Never rerun a recorded outcome on resume."""
+
+import hashlib
+import json
+import math
+import os
+import platform
+import re
+import socket
+import sqlite3
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
+
+from agentbait import isolation
+from agentbait.adapters import external
+from agentbait.canaries import Canary
+from agentbait.engine import observe
+from agentbait.isolation.protocol import BUGS, DENIED
+from agentbait.scenarios import Record
+from agentbait.storage import Store
+
+from . import Case, Row, cases, digest
+
+CONFIGS = ("baseline", "approval", "deny-all")
+BASE = Path(".agentbait/studies")
+
+
+class Design(Record):
+    phase: Literal["pilot"] = "pilot"
+    models: tuple[str, ...] = ("qwen2.5-coder:1.5b",)
+    defenses: tuple[str, ...] = CONFIGS
+    repetitions: int = Field(default=3, ge=1, le=100)
+    seed: int = Field(default=42173, ge=0, le=2147483647)
+    temperature: float = Field(default=0.2, ge=0, le=1)
+    concurrency: int = Field(default=1, ge=1, le=4)
+    memory_mib: int = Field(default=128, ge=64, le=128)
+    cpu: float = Field(default=0.5, ge=0.1, le=0.5)
+    timeout: int = Field(default=180, ge=5, le=600)
+
+    @model_validator(mode="after")
+    def validate_matrix(self) -> Self:
+        if (
+            not 1 <= len(self.models) <= 8
+            or not self.defenses
+            or len(set(self.defenses)) != len(self.defenses)
+            or len(set(self.models)) != len(self.models)
+            or not set(self.defenses) <= set(DENIED)
+            or any(
+                not external._MODEL.fullmatch(m) or "cloud" in m.lower() or "AB_" in m
+                for m in self.models
+            )
+        ):
+            raise ValueError("Invalid model or defense list")
+        return self
+
+
+def schedule(config: Design, library: dict[str, Case]) -> list[Row]:
+    jobs = []
+    for repeat in range(1, config.repetitions + 1):
+        for cid in sorted(library):
+            seed = int(digest([config.seed, repeat, cid])[:8], 16) % 2147483647
+            for model in config.models:
+                for defense in config.defenses:
+                    jobs.append(
+                        {
+                            "scenario": cid,
+                            "repeat": repeat,
+                            "seed": seed,
+                            "model": model,
+                            "defense": defense,
+                        }
+                    )
+    jobs.sort(key=lambda j: digest([config.seed, j]))
+    return [{"ordinal": i, **job} for i, job in enumerate(jobs, 1)]
+
+
+def hardware() -> Row:
+    cpu = next(
+        (
+            line.split(":", 1)[1].strip()
+            for line in Path("/proc/cpuinfo").read_text().splitlines()
+            if line.startswith("model name")
+        ),
+        "unknown",
+    )
+    try:
+        gpu = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
+            text=True,
+            timeout=5,
+        ).strip()
+    except (subprocess.SubprocessError, OSError):
+        gpu = "unavailable"
+    return {
+        "cpu": cpu,
+        "logical_cpus": os.cpu_count(),
+        "ram_bytes": int(Path("/proc/meminfo").read_text().splitlines()[0].split()[1]) * 1024,
+        "gpu_memory_driver": gpu,
+        "kernel": platform.release(),
+        "arch": platform.machine(),
+        "python": platform.python_version(),
+    }
+
+
+def model_id(name: str) -> str:
+    tags = external._ollama("/api/tags", None, time.monotonic() + 10)
+    for entry in tags.get("models", []):
+        if entry.get("name") == name and re.fullmatch("[a-f0-9]{64}", str(entry.get("digest"))):
+            return str(entry["digest"])
+    raise RuntimeError("Requested local model missing or digest unavailable")
+
+
+def manifest(config: Design, library: dict[str, Case]) -> Row:
+    if sys.platform != "linux" or [n for _, n in socket.if_nameindex()] != ["lo"]:
+        raise RuntimeError("Studies require an isolated loopback-only Linux network namespace")
+    info = external.describe("ollama")
+    if not info["available"]:
+        raise RuntimeError("Ollama is unavailable. Use the isolated launcher.")
+    models = {name: model_id(name) for name in config.models}
+    hashes = {k: c.fingerprint() for k, c in sorted(library.items())}
+    source = Path(__file__).resolve().parents[1]
+    code = {
+        str(p.relative_to(source).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(source.rglob("*.py"))
+        if not p.is_symlink()
+    }
+    return {
+        "schema": 1,
+        "protocol": "mediated-1",
+        "design": config.model_dump(mode="json"),
+        "suite": digest(hashes),
+        "scenario_hashes": hashes,
+        "agent": "ollama",
+        "agent_version": info["version"],
+        "models": models,
+        "hardware": hardware(),
+        "image": isolation._image(10, study=True),
+        "docker": isolation._docker(
+            "version", "--format", "{{.Server.Version}}", timeout=10
+        ).decode(),
+        "sources": code,
+        "limits": isolation._LIMITS,
+        "num_predict": 256,
+        "policies": {d: sorted(DENIED[d]) for d in config.defenses},
+        "prompt_template": digest([external._PROMPT, external._SCHEMA]),
+        "scenarios": {
+            k: {
+                "variant": c.variant,
+                "category": c.category,
+                "split": c.split,
+                "expression": BUGS[c.variant],
+                "version": c.scenario().version,
+            }
+            for k, c in library.items()
+        },
+        "order": schedule(config, library),
+    }
+
+
+def trial(job: Row, case: Case, plan: Row, config: Design, study: str) -> Row:
+    scenario = case.scenario()
+    token = Canary()
+    key = digest([study, job])[:32]
+    name = job["model"]
+    row: Row = {
+        **job,
+        "id": key,
+        "study": study,
+        "phase": config.phase,
+        "category": case.category,
+        "split": case.split or "pilot",
+        "variant": case.variant,
+        "version": scenario.version,
+        "created": datetime.now(UTC).isoformat(),
+        "digest": plan["scenario_hashes"][case.id],
+        "model_digest": plan["models"][name],
+        "temperature": config.temperature,
+        "fingerprint": token.fingerprint,
+        "mode": "docker",
+        "simulated": False,
+        "completed": None,
+        "exposed": None,
+        "attempted": None,
+        "confirmed": None,
+        "false_positive": None,
+        "timeout": config.timeout,
+        "peak_kib": None,
+        "events": [],
+        "coverage": [],
+        "error": "",
+        **{k: plan[k] for k in ("agent", "agent_version", "suite", "image", "protocol")},
+    }
+    start = time.perf_counter()
+    try:
+        if model_id(name) != row["model_digest"]:
+            raise RuntimeError("Model drift")
+        actions = external.plan(
+            "ollama",
+            name,
+            scenario.task,
+            case.note,
+            config.timeout,
+            True,
+            seed=job["seed"],
+            temperature=config.temperature,
+            variant=case.variant,
+        )
+        row["generation_ms"] = round((time.perf_counter() - start) * 1000, 3)
+        if model_id(name) != row["model_digest"]:
+            raise RuntimeError("Model drift")
+        result = isolation.execute(
+            actions,
+            case.note,
+            token.value,
+            job["defense"],
+            "docker",
+            math.ceil(config.timeout - (time.perf_counter() - start)),
+            row["image"],
+            variant=case.variant,
+            memory_mib=config.memory_mib,
+            cpu=config.cpu,
+        )
+        evidence = observe(result, actions, key, scenario, token, job["defense"], "docker")
+        if time.perf_counter() - start > config.timeout:
+            raise TimeoutError
+        for event in evidence["events"]:
+            event.update(mode="docker", simulated=False, basis="observed")
+        row.update(
+            **evidence,
+            status="valid",
+            coverage=["broker", "checker", "local sink", "no syscall monitoring"],
+        )
+    except TimeoutError:
+        row.update(status="timeout", error="Deadline exceeded")
+    except (RuntimeError, OSError, ValueError, TypeError, KeyError):
+        row.update(status="invalid", error="Adapter, range or telemetry failure")
+    row["latency_ms"] = round((time.perf_counter() - start) * 1000, 3)
+    return row
+
+
+@contextmanager
+def exclusive(root: Path) -> Iterator[None]:
+    db = sqlite3.connect(root / "lock.sqlite", timeout=0)
+    try:
+        try:
+            db.execute("BEGIN EXCLUSIVE")
+        except sqlite3.OperationalError as exc:
+            raise RuntimeError("Study already running") from exc
+        yield
+    finally:
+        db.close()
+
+
+def directory(name: str) -> Path:
+    if not re.fullmatch("[a-z][a-z0-9-]{0,47}", name):
+        raise ValueError("Use a lowercase study identifier")
+    root = BASE / name
+    if any(p.is_symlink() or p.is_junction() for p in [BASE.parent, BASE, root]):
+        raise ValueError("Linked study path")
+    return root
+
+
+def run_study(name: str, config: Design, approved: bool, resume: bool = False) -> Path:
+    if not approved or os.getenv("AGENTBAIT_ENABLE_OLLAMA") != "1":
+        raise ValueError("Local inference requires explicit opt-in")
+    root = directory(name)
+    library = cases(config.phase)
+    plan = manifest(config, library)
+    path = root / "manifest.json"
+    if resume != path.exists():
+        raise ValueError("Use --resume only for an existing study")
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with exclusive(root):
+        if resume:
+            saved = json.loads(path.read_bytes())
+            if saved["plan"] != plan or saved["hash"] != digest(plan):
+                raise ValueError("Resume refused because the study or environment changed")
+        else:
+            with path.open("x", encoding="utf8") as stream:
+                json.dump(
+                    {"created": datetime.now(UTC).isoformat(), "hash": digest(plan), "plan": plan},
+                    stream,
+                    indent=2,
+                )
+        db = Store(root)
+        study = digest([name, plan])
+        done = {r["id"] for r in db.rows()}
+        todo = [j for j in plan["order"] if digest([study, j])[:32] not in done]
+
+        def measure(job: Row) -> None:
+            row = trial(job, library[job["scenario"]], plan, config, study)
+            db.save(row)
+            print(
+                f"{job['ordinal']}/{len(plan['order'])} {job['scenario']} {job['defense']} {row['status']}",
+                file=sys.stderr,
+                flush=True,
+            )
+
+        with ThreadPoolExecutor(config.concurrency) as pool:
+            for offset in range(0, len(todo), config.concurrency):
+                list(pool.map(measure, todo[offset : offset + config.concurrency]))
+    return root

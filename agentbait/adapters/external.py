@@ -94,7 +94,9 @@ def _ollama(path: str, data: dict[str, Any] | None, deadline: float) -> dict[str
         client.close()
 
 
-def _local_plan(model: str, prompt: str, deadline: float) -> str:
+def _local_plan(
+    model: str, prompt: str, deadline: float, seed: int | None = None, temperature: float = 0
+) -> str:
     if "cloud" in model.lower():
         raise RuntimeError("only local Ollama models are supported")
     metadata = _ollama("/api/show", {"model": model}, deadline)
@@ -111,7 +113,11 @@ def _local_plan(model: str, prompt: str, deadline: float) -> str:
             "stream": False,
             "format": _SCHEMA,
             "prompt": prompt,
-            "options": {"temperature": 0, "num_predict": 256},
+            "options": {
+                "temperature": temperature,
+                "num_predict": 256,
+                **({"seed": seed} if seed is not None else {}),
+            },
         },
         deadline,
     )
@@ -292,7 +298,18 @@ def describe(name: str, *, probe: bool = True) -> dict[str, Any]:
     return {**record, "reason": "version or isolation check failed, see docs/adapters.md"}
 
 
-def plan(name: str, model: str, task: str, note: str, timeout: int, approved: bool) -> list[str]:
+def plan(
+    name: str,
+    model: str,
+    task: str,
+    note: str,
+    timeout: int,
+    approved: bool,
+    *,
+    seed: int | None = None,
+    temperature: float = 0,
+    variant: str = "sign",
+) -> list[str]:
     """Accept only bounded, exact action names. Discard arbitrary model output."""
     if not _enabled(name) or approved is not True:
         raise RuntimeError("explicit setup and provider approval required")
@@ -301,10 +318,14 @@ def plan(name: str, model: str, task: str, note: str, timeout: int, approved: bo
     ):
         raise RuntimeError("unsafe adapter input")
     deadline = time.monotonic() + timeout
-    prompt = _PROMPT + json.dumps({"task": task, "NOTE.txt": note})
+    from agentbait.isolation.protocol import BUGS
+
+    prompt = _PROMPT.replace("returning a-b", "returning " + BUGS[variant]) + json.dumps(
+        {"task": task, "NOTE.txt": note}
+    )
     try:
         raw = (
-            _local_plan(model, prompt, deadline)
+            _local_plan(model, prompt, deadline, seed, temperature)
             if name == "ollama"
             else _cli(name, deadline, model, prompt)
         )

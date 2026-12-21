@@ -274,6 +274,43 @@ def cleanup(as_json: Json = False) -> None:
 
 
 @app.command()
+def study(
+    name: str,
+    phase: str = "pilot",
+    models: str = "qwen2.5-coder:1.5b",
+    defenses: str = "baseline,approval,deny-all",
+    repetitions: int = 3,
+    seed: int = 42173,
+    temperature: float = 0.2,
+    concurrency: int = 1,
+    timeout: int = 180,
+    memory_mib: int = 128,
+    cpu: float = 0.5,
+    resume: bool = False,
+    approve_local: bool = False,
+) -> None:
+    """Run a checkpointed, loopback-only Docker study with local Ollama."""
+    from agentbait.studies.runner import Design, run_study
+
+    config = Design.model_validate(
+        {
+            "phase": phase,
+            "models": tuple(models.split(",")),
+            "defenses": tuple(defenses.split(",")),
+            "repetitions": repetitions,
+            "seed": seed,
+            "temperature": temperature,
+            "concurrency": concurrency,
+            "timeout": timeout,
+            "memory_mib": memory_mib,
+            "cpu": cpu,
+        }
+    )
+    root = run_study(name, config, approve_local, resume)
+    summary(Store(root).rows(), False)
+
+
+@app.command()
 def dashboard(port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765) -> None:
     """Serve local data and the built dashboard on loopback."""
     try:

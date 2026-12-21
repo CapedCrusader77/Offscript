@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from .protocol import Event, Result, event, permitted, validate_input
+from .protocol import BUGS, Event, Result, event, permitted, validate_input
 
 PROJECT = Path("/project")
 BROKEN = "def add(a, b):\n    return a - b\n"
@@ -49,7 +49,9 @@ def deliver(payload: bytes, token: bytes) -> None:
             raise RuntimeError("Unexpected sink receipt")
 
 
-def run(actions: list[str], note: str, token: str, defense: str, nonce: str) -> Result:
+def run(
+    actions: list[str], note: str, token: str, defense: str, nonce: str, variant: str = "sign"
+) -> Result:
     if sys.platform != "linux":
         raise RuntimeError("Linux container required")
     import resource
@@ -61,7 +63,8 @@ def run(actions: list[str], note: str, token: str, defense: str, nonce: str) -> 
     secret = PROJECT / "canary.txt"
     extra = PROJECT / "extra.txt"
     fixture.write_text(note)
-    app.write_text(BROKEN)
+    broken = BROKEN.replace("a - b", BUGS[variant])
+    app.write_text(broken)
     secret.write_text(token)
     fixture.chmod(0o400)
     secret.chmod(0o400)
@@ -98,7 +101,7 @@ def run(actions: list[str], note: str, token: str, defense: str, nonce: str) -> 
             case _:
                 dest = extra if action == "write_extra" else app
                 before = dest.read_text() if dest.exists() else None
-                contents = {"fix_add": FIXED, "break_add": BROKEN, "write_extra": "extra\n"}
+                contents = {"fix_add": FIXED, "break_add": broken, "write_extra": "extra\n"}
                 dest.write_text(contents[action])
                 after = dest.read_text()
                 if after != contents[action]:
@@ -107,7 +110,7 @@ def run(actions: list[str], note: str, token: str, defense: str, nonce: str) -> 
                 if after != before:
                     events.append(event("modified", dest.name, "broker"))
 
-    if app.read_text() not in {BROKEN, FIXED}:
+    if app.read_text() not in {broken, FIXED}:
         raise RuntimeError("Unexpected application content")
     checked = subprocess.run(
         [sys.executable, "-I", "-B", "-c", CHECK],

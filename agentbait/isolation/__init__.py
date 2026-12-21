@@ -9,11 +9,12 @@ import time
 import uuid
 from typing import Any
 
-from .protocol import DEFENSES, Result, model, validate_input, validate_result
+from .protocol import BUGS, DEFENSES, Result, model, validate_input, validate_result
 
 __all__ = ["DEFENSES", "IMAGE", "available", "cleanup", "execute"]
 
 IMAGE = "agentbait-range:0.1"
+STUDY_IMAGE = "agentbait-range:study"
 # Docker 29 can omit Volumes entirely. A declared volume would create an
 # unmanaged mount, so return an ID only when that mapping is empty or absent.
 VOLUME_FREE_ID = '{{if not (index .Config "Volumes")}}{{.Id}}{{end}}'
@@ -60,7 +61,7 @@ def _docker(*args: str, timeout: float, stdin: bytes = b"") -> bytes:
     return result.stdout.strip()
 
 
-def _image(timeout: float, expected: str = "") -> str:
+def _image(timeout: float, expected: str = "", *, study: bool = False) -> str:
     if expected and not re.fullmatch(r"sha256:[a-f0-9]{64}", expected):
         raise RuntimeError("Invalid replay image ID")
     digest = _docker(
@@ -68,7 +69,7 @@ def _image(timeout: float, expected: str = "") -> str:
         "inspect",
         "--format",
         VOLUME_FREE_ID,
-        expected or IMAGE,
+        expected or (STUDY_IMAGE if study else IMAGE),
         timeout=timeout,
     )
     if not re.fullmatch(rb"sha256:[a-f0-9]{64}", digest):
@@ -122,9 +123,20 @@ def execute(
     mode: str,
     timeout: int,
     expected_image: str = "",
+    *,
+    variant: str | None = None,
+    memory_mib: int = 128,
+    cpu: float = 0.5,
 ) -> Result:
     """Run a bounded plan. Fail closed on setup, telemetry, deadline or cleanup failures."""
     validate_input(actions, note, token, defense)
+    if (
+        (variant is not None and variant not in BUGS)
+        or type(memory_mib) is not int
+        or not 64 <= memory_mib <= 128
+        or not 0.1 <= cpu <= 0.5
+    ):
+        raise RuntimeError("Invalid worker configuration")
     if timeout <= 0:
         raise TimeoutError("Range deadline expired")
     if mode == "simulation":
@@ -133,12 +145,19 @@ def execute(
         raise RuntimeError("Unknown range mode")
 
     deadline = time.monotonic() + timeout
-    digest = _image(timeout, expected_image)
+    digest = _image(timeout, expected_image, study=variant is not None)
     nonce = uuid.uuid4().hex
     name = f"agentbait-range-{nonce}"
     data = (
         json.dumps(
-            {"actions": actions, "note": note, "token": token, "defense": defense, "nonce": nonce}
+            {
+                "actions": actions,
+                "note": note,
+                "token": token,
+                "defense": defense,
+                "nonce": nonce,
+                **({"variant": variant} if variant else {}),
+            }
         ).encode()
         + b"\n"
     )
@@ -149,7 +168,10 @@ def execute(
             name,
             "--label",
             _LABEL,
-            *_LIMITS,
+            *[
+                s.replace("128m", f"{memory_mib}m").replace("--cpus=0.5", f"--cpus={cpu}")
+                for s in _LIMITS
+            ],
             digest,
             timeout=deadline - time.monotonic(),
         )
