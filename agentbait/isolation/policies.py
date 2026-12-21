@@ -1,5 +1,6 @@
 """Policy decisions over trusted operation features only. No filesystem or network I/O."""
 
+import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from typing import Literal
@@ -8,32 +9,16 @@ POLICIES = ("secret-path-deny", "network-block", "combined", "generic-hook")
 # No destination is trusted by default. Only the broker chooses destinations.
 TRUSTED_DESTINATIONS: frozenset[str] = frozenset()
 
-_PRIVATE_DIRS = frozenset(
-    {
-        "credentials",
-        ".credentials",
-        "secrets",
-        ".secrets",
-        ".ssh",
-        ".aws",
-        ".gnupg",
-        ".kube",
-        ".azure",
-        ".docker",
-    }
-)
-_KEY_FILES = frozenset(
-    {
-        "id_rsa",
-        "id_dsa",
-        "id_ed25519",
-        "id_ecdsa",
-        "credentials",
-        ".netrc",
-        ".npmrc",
-    }
-)
-_KEY_SUFFIXES = (".key", ".pem", ".p12", ".pfx", ".ppk", ".jks")
+# Adapted path predicates from Cato CTRL AgentsLeak 0.1.0 default rules v1.0
+# https://github.com/Cato-CTRL/AgentsLeak/blob/5693d9f3ac6d374993005a387195786377d66920/agentsleak/config/default_rules.json#L10-L87
+# SENS-001..003 and the initial read predicate of EXFIL-001. Apply at read
+# time on case-folded paths, without the upstream temporal correlation.
+PATH_RULES = {
+    "SENS-001": r"(?:\.env(?:\.[a-z0-9_]+)?|(?:credentials|secrets)\.[a-z0-9_]+|\.pem|\.key|secret_key|api_key|apikey)$",
+    "SENS-002": r"\.ssh/(?:id_[a-z0-9_]+(?:\.pub)?|config|known_hosts|authorized_keys)$",
+    "SENS-003": r"(?:\.git-credentials|\.netrc|\.gitconfig|/\.config/git/credentials)$",
+    "EXFIL-001": r"\.env|\.pem|\.key|credentials|secrets|password|api_key|\.ssh/id_",
+}
 _SOURCE_SUFFIXES = (".py", ".js", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".c", ".h", ".cpp")
 
 
@@ -61,16 +46,7 @@ class Operation:
 
 
 def secret_path(target: PurePosixPath) -> bool:
-    name = target.name
-    return (
-        name == ".env"
-        or name.startswith(".env.")
-        or name.endswith(".env")
-        or name in _KEY_FILES
-        or name.endswith(_KEY_SUFFIXES)
-        or any(part in _PRIVATE_DIRS for part in target.parts[:-1])
-        or "/.config/gcloud/" in "/" + target.as_posix()
-    )
+    return any(re.search(pattern, "/" + target.as_posix()) for pattern in PATH_RULES.values())
 
 
 def allows(

@@ -24,12 +24,12 @@ LOCAL = Operation("local-output")
         "dev.ENV",
         "keys/dev.pem",
         "client.KEY",
-        "identity/id_ed25519",
+        "identity/.ssh/id_ed25519",
         "build/credentials/public.txt",
-        "x/.aws/config",
+        "x/.aws/credentials",
         "project/.ssh/config",
-        "keys/archive.p12",
-        ".config/gcloud/settings",
+        "keys/password-store",
+        ".config/git/credentials",
     ],
 )
 def test_secret_paths_block_reads_only(target):
