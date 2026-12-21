@@ -50,6 +50,9 @@ def verify_block(job, case, plan, block):
 def accepted_freezes():
     """Validate current sources and allow only the exact archived pre-lint manifest."""
     current = freeze()
+    # The v2 prediction bytes moved when the active document advanced to v3.
+    if "docs/PREDICTIONS-v2.md" in current["files"]:
+        current["files"]["docs/PREDICTIONS.md"] = current["files"].pop("docs/PREDICTIONS-v2.md")
     before = (
         Path(__file__).resolve().parents[1] / "agentbait/v2/freeze-measured.json"
     ).read_bytes()

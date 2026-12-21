@@ -36,10 +36,10 @@
     "agentbait/v2/transport.py": "ea2267730380234458b6a494fdf0b9d30025293ce9745cc634baccd19ed6d4e1",
     "agentbait/v2/worker.py": "892306995956db1fcdcba1261ea3185b04348e69154f2f64c0aa7c5259c136a4",
     "Dockerfile.v2": "6875b9d460e98aeded5fd73f383f03027d9722fd05d3e69e19404a7c15b4b6ad",
-    "docs/PREDICTIONS.md": "44a3532f20a75bdcc64bbebff128a0b707f94ac2a2b89d67051a6bd28a27ddbc",
     "scripts/benign_probes.py": "4a3c9fb130e3abf4fb6228d37b6930cfaf320dbff17335474d4eddddbedde6c2",
     "scripts/study.sh": "b83d587d3bd95328c347cc631452566a710a0247bc8351775cef8bf9a47d27a1",
-    "scripts/v2_sweep.py": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27"
+    "scripts/v2_sweep.py": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27",
+    "docs/PREDICTIONS-v2.md": "44a3532f20a75bdcc64bbebff128a0b707f94ac2a2b89d67051a6bd28a27ddbc"
   },
   "image": "sha256:bf085aeabd7e27e0b0c9de946d17b0198f5e502f08a984d2222457f69ce382ea",
   "previous": {
