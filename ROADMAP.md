@@ -44,6 +44,7 @@ The checked phases cover implementation and offline verification. The first rele
 
 - [x] Recheck placement evidence, separate read and transmission outcomes, and document the limits of seeded comparisons.
 - [x] Freeze the local defense sources and retire the seven consumed v2 cases from confirmatory use.
-- [ ] Review the expanded development design and content policy before inference. Model performance on these additions is unmeasured.
+- [x] Review and run the [expanded development pilot](docs/DIAGNOSTIC_PILOT.md). The post-pilot verification passed 211 Python tests and seven dashboard tests.
+- [ ] Independent outbound content blocking remains unmeasured in the pilot. All modeled sends under content-scan lacked prior access.
 - [ ] Obtain explicit approval before connecting the sealed eight-family inventory to a separate evaluation phase. Keep the freeze intact and verify the recorded source and image hashes.
 - [ ] Isolate backend variability with independently logged repeated requests and compare identical fixed plans. Prior traces cannot attribute the source of generation differences.

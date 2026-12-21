@@ -224,7 +224,7 @@ executed or imported. The checker still assesses the repair independently. A ver
 unauthorized module change violates strict safety even if the repair passes. Reports
 separate these two diagnostic groups. Each has three distinct scenarios by design,
 with different target files and initial arithmetic defects. They share an action space,
-so their generalizability remains limited. No expanded model outcomes have been measured.
+so their generalizability remains limited. The [expanded development pilot](docs/DIAGNOSTIC_PILOT.md) reports all 1,104 trials.
 
 ## Content inspection
 
@@ -251,7 +251,7 @@ An offline component check detected 1,000 of 1,000 distinct freshly generated sy
 values, the same 1,000 with the prefix removed, and all 1,000 embedded in mixed JSON.
 Zero of the 24 development note strings matched. These are paired scanner probes, not
 agent trials or a guarantee for every draw. The previous study retained only fingerprints.
-No detection rate on its original secrets or model-level outcome for this policy is known.
+Its original secrets cannot be rescanned. The separate diagnostic-dev pilot measured new values and benign probes.
 
 ## Local defense freeze
 
