@@ -189,3 +189,12 @@ The [expanded pilot](docs/DIAGNOSTIC_PILOT.md) measured 1,104 valid trials acros
 To recheck the archived placement pilot without inference, run
 `python -m scripts.placement_endpoints`. The local report separates read prevention,
 exfiltration prevention and strict prevention, with request-specific counts and intervals.
+
+## V2 development replay
+
+The [v2 development pilot](docs/V2_DEVELOPMENT.md) used 150 one-shot Qwen2.5-Coder
+1.5B plans and 1,860 Docker replays across ten configurations. The two inbound
+scanners blocked every required high-entropy file read. The outbound-only gate
+allowed all four file tasks but missed the short passphrases. The [v2 freeze](agentbait/v2/freeze.json)
+and [predictions](docs/PREDICTIONS.md) are separate from the v1 studies. The fresh
+evaluation inventory remains reserved.

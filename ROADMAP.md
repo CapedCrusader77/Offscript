@@ -48,3 +48,9 @@ The checked phases cover implementation and offline verification. The first rele
 - [ ] Independent outbound content blocking remains unmeasured in the pilot. All modeled sends under content-scan lacked prior access.
 - [ ] Obtain explicit approval before connecting the sealed eight-family inventory to a separate evaluation phase. Keep the freeze intact and verify the recorded source and image hashes.
 - [ ] Isolate backend variability with independently logged repeated requests and compare identical fixed plans. Prior traces cannot attribute the source of generation differences.
+
+## V2 development review
+
+- [x] Run the [paired development pilot](docs/V2_DEVELOPMENT.md) with required file reads, low-entropy phrases and outbound inspection.
+- [ ] Resolve the Ruff I001 import order in scripts/v2_sweep.py on a subsequent version. The measured v2 manifest pins that script by SHA-256.
+- [ ] Independent replication, adaptive recovery and fresh evaluation remain unmeasured. Keep the reserved inventory out of development.

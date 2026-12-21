@@ -279,3 +279,15 @@ target and action vocabulary. It cannot establish general agent security.
 Each record has a SHA-256 pin in the inventory. The inventory digest is pinned by the
 static test, which checks metadata only. No study phase loads it. Require explicit review
 before execution. Keep model outputs, any future results and analysis outside this directory.
+
+## V2 plan-once replay
+
+The [v2 report](docs/V2_DEVELOPMENT.md) describes the paired design, harm-specific
+estimands, scanner sweep and limitations. One plan is generated per scenario,
+placement and repeat. Its SHA-256 covers the canonical ordered action list, and
+a separate identifier covers the job. Different jobs can produce the same action
+hash. All policies and applicable secret variants replay the same list. The
+analyzer verifies each saved block against the schedule, manifest, plan and
+expected transcript. Raw canaries are discarded. Later checks validate recorded
+verdicts and effects, without recovering secret bytes. Replays isolate enforcement
+on a fixed plan. They cannot measure adaptive recovery after a denial.
