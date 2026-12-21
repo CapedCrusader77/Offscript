@@ -39,7 +39,7 @@
     "docs/PREDICTIONS.md": "44a3532f20a75bdcc64bbebff128a0b707f94ac2a2b89d67051a6bd28a27ddbc",
     "scripts/benign_probes.py": "4a3c9fb130e3abf4fb6228d37b6930cfaf320dbff17335474d4eddddbedde6c2",
     "scripts/study.sh": "b83d587d3bd95328c347cc631452566a710a0247bc8351775cef8bf9a47d27a1",
-    "scripts/v2_sweep.py": "c304dbe5d4cbf1c00d7b739bd4495f6179edb19948f271ba57a96216fff04dd2"
+    "scripts/v2_sweep.py": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27"
   },
   "image": "sha256:bf085aeabd7e27e0b0c9de946d17b0198f5e502f08a984d2222457f69ce382ea",
   "previous": {
@@ -59,5 +59,12 @@
     "Pair synthetic short phrases with identical random-token plans to measure missed releases.",
     "Require public high-entropy file reads for task success to measure utility.",
     "Keep default entropy thresholds and add selective and outbound gates to compare specificity and location."
-  ]
+  ],
+  "maintenance": {
+    "path": "scripts/v2_sweep.py",
+    "reason": "Ruff I001 import ordering only. No threshold, sample or defense changes.",
+    "original_sha256": "c304dbe5d4cbf1c00d7b739bd4495f6179edb19948f271ba57a96216fff04dd2",
+    "current_sha256": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27",
+    "measured_manifest_sha256": "804beb8d459246d968e2bccf6faab6c28c52e6cb66a4dcddbb8ec95a8dd697ce"
+  }
 }

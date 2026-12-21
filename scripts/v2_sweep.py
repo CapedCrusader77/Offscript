@@ -1,10 +1,11 @@
 """Offline paired threshold sweep. Never persist unredacted synthetic secrets."""
 
-from pathlib import Path
 import csv
 import random
-from agentbait.v2.tasks import FILES
+from pathlib import Path
+
 from agentbait.v2.scanner import POINTS, sensitive
+from agentbait.v2.tasks import FILES
 from scripts.benign_probes import corpus
 
 

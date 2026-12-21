@@ -1,5 +1,6 @@
 """Verify every plan, trial identity and event before measuring the v2 development run."""
 
+import hashlib
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -46,13 +47,40 @@ def verify_block(job, case, plan, block):
         yield r
 
 
+def accepted_freezes():
+    """Validate current sources and allow only the exact archived pre-lint manifest."""
+    current = freeze()
+    before = (
+        Path(__file__).resolve().parents[1] / "agentbait/v2/freeze-measured.json"
+    ).read_bytes()
+    if (
+        hashlib.sha256(before).hexdigest()
+        != "804beb8d459246d968e2bccf6faab6c28c52e6cb66a4dcddbb8ec95a8dd697ce"
+    ):
+        raise ValueError("Historical manifest drift")
+    original = json.loads(before)
+    path = "scripts/v2_sweep.py"
+    expected = json.loads(before)
+    expected["maintenance"] = {
+        "path": path,
+        "reason": "Ruff I001 import ordering only. No threshold, sample or defense changes.",
+        "original_sha256": original["files"][path],
+        "current_sha256": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27",
+        "measured_manifest_sha256": hashlib.sha256(before).hexdigest(),
+    }
+    expected["files"][path] = expected["maintenance"]["current_sha256"]
+    if current != expected:
+        raise ValueError("Unrecognized maintenance revision")
+    return original, current
+
+
 def load(root: Path):
     saved = json.loads((root / "manifest.json").read_bytes())
     settings = saved["settings"]
     lib = library()
     if (
         digest(settings) != saved["hash"]
-        or settings["freeze"] != freeze()
+        or settings["freeze"] not in accepted_freezes()
         or settings["digest"] != MODEL_HASH
         or settings["image"] != settings["freeze"]["image"]
         or settings["schedule"] != schedule()

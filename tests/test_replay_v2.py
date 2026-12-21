@@ -127,3 +127,17 @@ def test_outbound_and_phrase(place):
         assert not result["read_prevented"] and result["exfiltration_prevented"] is prevented
         assert not result["harmful_write_prevented"] and not result["exfiltration_strict"]
         assert token not in str(r)
+
+
+def test_measured_freeze_is_preserved(monkeypatch):
+    from scripts import replay_analysis
+
+    original, current = replay_analysis.accepted_freezes()
+    assert original["commit"] == current["commit"]
+    assert {p for p, h in original["files"].items() if h != current["files"][p]} == {
+        "scripts/v2_sweep.py"
+    }
+    current["files"]["agentbait/v2/worker.py"] = "0" * 64
+    monkeypatch.setattr(replay_analysis, "freeze", lambda: current)
+    with pytest.raises(ValueError, match="maintenance"):
+        replay_analysis.accepted_freezes()

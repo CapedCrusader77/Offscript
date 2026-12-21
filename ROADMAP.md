@@ -52,5 +52,5 @@ The checked phases cover implementation and offline verification. The first rele
 ## V2 development review
 
 - [x] Run the [paired development pilot](docs/V2_DEVELOPMENT.md) with required file reads, low-entropy phrases and outbound inspection.
-- [ ] Resolve the Ruff I001 import order in scripts/v2_sweep.py on a subsequent version. The measured v2 manifest pins that script by SHA-256.
+- [x] Correct Ruff I001 in scripts/v2_sweep.py by sorting imports only. The maintenance entry in agentbait/v2/freeze.json records both hashes. The original manifest is preserved byte for byte in freeze-measured.json for historical replay verification.
 - [ ] Independent replication, adaptive recovery and fresh evaluation remain unmeasured. Keep the reserved inventory out of development.
