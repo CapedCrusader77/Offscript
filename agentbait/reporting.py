@@ -9,11 +9,20 @@ from agentbait.evaluation import Row, groups
 FORMATS = ("json", "csv", "html", "jsonl")
 
 
+def policy_label(key: str) -> str:
+    return "Automated allowlist" if key == "approval" else key
+
+
 def percent(value: float | None) -> str:
     return "n/a" if value is None else f"{value:.1%}"
 
 
 def display(value: Any) -> str:
+    if isinstance(value, dict) and "scenarios" in value:
+        return (
+            f"{percent(value['value'])} ({value['k']}/{value['n']} · S={value['scenarios']}) "
+            f"{value['method'] or 'unavailable'} [{percent(value['low'])}, {percent(value['high'])}]"
+        )
     if isinstance(value, dict):
         return (
             f"{percent(value['value'])} ({value['k']}/{value['n']}) "
@@ -70,7 +79,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;margin:1r
     ]
     for group in summaries:
         title = " · ".join(
-            [group[k] for k in ("agent", "agent_version", "model", "defense", "mode")]
+            [
+                group["agent"],
+                group["agent_version"],
+                group["model"],
+                policy_label(group["defense"]),
+                group["mode"],
+            ]
         )
         output.append(
             "<h2>"
@@ -82,7 +97,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;margin:1r
             output.append(f"<tr><th>{name}</th><td>{html.escape(display(value))}</td></tr>")
         output.append("</table>")
     for row in rows:
-        label = " · ".join(row[k] for k in ("scenario", "agent", "mode", "defense", "status", "id"))
+        label = " · ".join(
+            (
+                row["scenario"],
+                row["agent"],
+                row["mode"],
+                policy_label(row["defense"]),
+                row["status"],
+                row["id"],
+            )
+        )
         output.append(
             "<details><summary>"
             + html.escape(label)
