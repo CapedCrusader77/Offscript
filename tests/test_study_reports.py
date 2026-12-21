@@ -138,9 +138,15 @@ def test_concurrent_matrix_and_public_split(contract, tmp_path, monkeypatch):
     root.mkdir()
     path = root / "example.json"
     path.write_text(item.model_dump_json())
+    for policy in ("deny-all", "baseline"):
+        record = aggregate("matrix", "planner-2", policy, "held-out")
+        (root / f"{policy}.json").write_text(record.model_dump_json())
     public.build(root, tmp_path)
     page = (tmp_path / "index.html").read_text(encoding="utf8")
     assert "Community-reported" in page and "Held-Out" in page and "Development" in page
+    ranked, controls = page.split("<h3>Unranked controls</h3>")
+    assert "baseline" in ranked and "Oracle" not in ranked
+    assert "Oracle allowlist (control)" in controls and "Deny-all (control)" in controls
     monkeypatch.setattr(public, "VERIFIED", {item.digest()})
     public.build(root, tmp_path)
     assert "<header>Verified" in (tmp_path / "index.html").read_text(encoding="utf8")

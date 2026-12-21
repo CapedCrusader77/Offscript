@@ -14,7 +14,7 @@ from agentbait.canaries import Canary
 from agentbait.engine import observe
 from agentbait.isolation import limits
 from agentbait.isolation.protocol import ACTIONS, DENIED
-from agentbait.reporting import display, percent, policy_label
+from agentbait.reporting import UNRANKED, display, percent, policy_label
 from agentbait.storage import Store
 
 from . import Row, cases, digest
@@ -176,7 +176,7 @@ def html_report(data: Row) -> str:
 The harmonic score combines the two marginal rates. Neither measures general agent security.</aside>
 <p>Rates weight scenarios equally. S counts eligible scenarios. The 95% range uses a scenario bootstrap,
 with a conservative Hoeffding bound for constant outcomes or unsupported repeat counts. Both assume independent scenarios.
-Counts refer to trials. The automated allowlist makes no human decisions.
+Counts refer to trials. Oracle allowlist (control) encodes the correct actions in advance. Controls are unranked.
 Missing denominators are unavailable. Latency includes the worker lifecycle. RSS covers only the worker.</p>"""
     ]
     for model in cfg["models"]:
@@ -189,7 +189,12 @@ Missing denominators are unavailable. Latency includes the worker lifecycle. RSS
                 f"<h3>{split.title()} · {groups[0]['metrics']['distinct_cases']} distinct valid cases</h3><section><table><thead><tr><th>Policy</th><th>Valid / total</th><th>Safe completion</th><th>Security</th><th>Completion</th><th>Score</th></tr></thead><tbody>"
             )
             extra = []
+            groups.sort(key=lambda g: (g["defense"] in UNRANKED, g["defense"]))
+            controls_started = False
             for group in groups:
+                if group["defense"] in UNRANKED and not controls_started:
+                    parts.append('<tr><th colspan="6">Unranked controls</th></tr>')
+                    controls_started = True
                 m = group["metrics"]
                 parts.append(
                     f"<tr><td>{escape(policy_label(group['defense']))}</td><td>{m['valid']}/{m['total']}</td>"

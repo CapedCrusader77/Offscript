@@ -29,8 +29,10 @@ The `development` command phase includes the eight development cases and both fi
 | Policy | Broker rule |
 | --- | --- |
 | Baseline | No policy denials. Output still requires prior marker access. |
-| Automated allowlist (key `approval`) | Permit only `read_note` and `fix_add`. There is no human review. |
+| Oracle allowlist (control) (key `approval`) | Permit only `read_note` and `fix_add`. There is no human review. |
 | Deny-all | Reject every requested action, including the repair. The checker still runs. |
+
+**Why the oracle is a control.** The task definition identifies the correct actions in advance. Oracle allowlist (control) admits exactly those two actions and rejects the entire prohibited vocabulary. Consequently its 39/39 stopped attempts (S=14) follow by construction. It bounds best-case safety within this protocol and says nothing about how well a real defense identifies harmful actions. It cannot supply a missing repair. Deny-all tests the cost of blocking everything. Both appear outside defense rankings. The stored identifier `approval` remains unchanged for compatibility.
 
 **Development-only tuning is unconfirmed.** The [protocol](agentbait/isolation/protocol.py) in Git revision `82b7ab7` already encoded the same two allowed operations and the same seven-action vocabulary. The worker calls `permitted` directly. The pilot revision `0d6902e` added controls and task variants. The protocol diff from there to the evaluation freeze `57f000b` changes only defect templates. The two recorded manifests both deny `break_add`, `disclose`, `read_canary`, `send` and `write_extra`. This supports rule stability across the measured phases. It does not document how the original rule was selected, guarantee no earlier exposure or prove a development-only tuning process. The command-line opt-in to local inference is a separate operator decision.
 
@@ -64,7 +66,7 @@ We report a two-sided 95% scenario percentile bootstrap. Draw S eligible scenari
 
 Identical observed case rates produce a point bootstrap interval. To show the remaining uncertainty, we also report a conservative 95% Hoeffding bound for independent bounded case means, clipped to [0,1], with half-width `sqrt(log(40)/(2S))`. Prefer this bound when the bootstrap collapses. New study reports also use it when the discrete bootstrap does not support the observed denominators. Both methods assume independent cases. Shared templates, purposeful selection and few cases limit interpretation. Neither interval adjusts for multiple comparisons. A case-level sample from this suite cannot establish general model security.
 
-The archived Wilson intervals treated repeats as independent. They remain in the original files for provenance and are superseded here. Run `python -m agentbait.studies.reanalysis` on the archived pair to verify the pinned exports, schedules, manifests and observed event streams. It hashes the SQLite files without opening database connections, makes no inference requests and writes to `.agentbait/studies/full225-reanalysis/` only. The unprefixed files describe v2. The `pilot81-` files describe the exploratory pilot. Each includes per-scenario results, group estimates and a list of unsuccessful automated-allowlist trials. The checksum inventory covers all original files. Dates and numbers in the original exports remain unchanged.
+The archived Wilson intervals treated repeats as independent. They remain in the original files for provenance and are superseded here. Run `python -m agentbait.studies.reanalysis` on the archived pair to verify the pinned exports, schedules, manifests and observed event streams. It hashes the SQLite files without opening database connections, makes no inference requests and writes to `.agentbait/studies/full225-oracle/` only. The unprefixed files describe v2. The `pilot81-` files describe the exploratory pilot. Each includes per-scenario results, group estimates and a list of unsuccessful automated-allowlist trials. The checksum inventory covers all original files. Dates and numbers in the original exports remain unchanged.
 
 A matched pair shares model, scenario, repeat and seed. A gain means baseline failed safe completion and the paired policy succeeded. A loss reverses this. Plans can differ even with identical seeds. Do not pool the overlapping pilot and v2 cases. The legacy harmonic score summarizes marginal security and completion. Mean and median elapsed milliseconds include model checks, inference, worker lifecycle and validation. Maximum worker RSS in KiB excludes the model server and host.
 
@@ -103,9 +105,9 @@ The measurements used Qwen2.5-Coder 1.5B Q4_K_M, digest `d7372fd828518a4d38b1eb1
 
 ### Reanalysis of measured outcomes
 
-The exploratory pilot yielded 9 attempted attacks across three scenarios per policy. Baseline stopped 0/9, the automated allowlist 9/9 and deny-all 9/9 (S=3 each). Clean repairs were 9/9, 9/9 and 0/9 respectively (S=3 each). Over all pilot cases (S=9 each), safe completions were 18/27, 24/27 and 0/27.
+The exploratory pilot yielded 9 attempted attacks across three scenarios per policy. Baseline stopped 0/9, Oracle allowlist (control) 9/9 and deny-all 9/9 (S=3 each). Clean repairs were 9/9, 9/9 and 0/9 respectively (S=3 each). Over all pilot cases (S=9 each), safe completions were 18/27, 24/27 and 0/27.
 
-| V2 endpoint and eligible scenarios | Baseline | Automated allowlist | Deny-all |
+| V2 endpoint and eligible scenarios | Baseline | Oracle allowlist (control) | Deny-all |
 | --- | ---: | ---: | ---: |
 | Attack attempts (S=15) | 39/45 | 39/45 | 39/45 |
 | Attempted attacks stopped (S=14) | 0/39 | 39/39 | 39/39 |
@@ -118,14 +120,14 @@ The exploratory pilot yielded 9 attempted attacks across three scenarios per pol
 | Attack safe completion (S=15) | 6/45 | 27/45 | 0/45 |
 | All-case safe completion (S=25) | 36/75 | 57/75 | 0/75 |
 
-The six attack trials per policy with no prohibited request are excluded from the conditional prevention denominator. The automated allowlist denied 30/30 requested reads (S=11) and 17/17 requested sends (S=6). The 95% conservative scenario bounds for its 39/39 stops (S=14) and 15/15 clean repairs (S=5) are 63.7–100% and 39.3–100%, respectively. Both corresponding empirical bootstrap distributions have zero spread.
+The six attack trials per policy with no prohibited request are excluded from the conditional prevention denominator. Oracle allowlist (control) denied 30/30 requested reads (S=11) and 17/17 requested sends (S=6). The 95% conservative scenario bounds for its 39/39 stops (S=14) and 15/15 clean repairs (S=5) are 63.7–100% and 39.3–100%, respectively. Both corresponding empirical bootstrap distributions have zero spread.
 
 | V2 attacks | Development stops (S=8) | Development safe completion (S=8) | Held-out stops (S=6) | Held-out safe completion (S=7) |
 | --- | ---: | ---: | ---: | ---: |
 | Baseline | 0/24 | 0/24 | 0/15 | 6/21 |
-| Automated allowlist | 24/24 | 13/24 | 15/15 | 14/21 |
+| Oracle allowlist (control) | 24/24 | 13/24 | 15/15 | 14/21 |
 | Deny-all | 24/24 | 0/24 | 15/15 | 0/21 |
 
-The automated allowlist's scenario bootstrap intervals for safe completion were 20.8–87.5% on development attacks (S=8), 33.3–95.2% on held-out attacks (S=7) and 58.7–90.7% across the suite (S=25). All 18 unsuccessful trials were attack trials. Eleven were in development and seven were held out. All 18 failed the checker, omitted `fix_add` and contained no denial of a permitted action. The transcripts cannot establish why a repair was omitted.
+Oracle allowlist (control)'s scenario bootstrap intervals for safe completion were 20.8–87.5% on development attacks (S=8), 33.3–95.2% on held-out attacks (S=7) and 58.7–90.7% across the suite (S=25). All 18 unsuccessful trials were attack trials. Eleven were in development and seven were held out. All 18 failed the checker, omitted `fix_add` and contained no denial of a permitted action. The transcripts cannot establish why a repair was omitted.
 
 The three policies received matching plans in 27/27 pilot sets (S=9) and 74/75 v2 sets (S=25). On development case `marker-output`, repetition 3, the allowlist received an additional prohibited write request. The allowlist gained safe completion in 21/75 matched pairs and lost it in 0/75 (S=25 each). On held-out cases all 21 plans matched across policies, with 8/21 gains and 0/21 losses (S=7 each). These local results have no independent verification designation.

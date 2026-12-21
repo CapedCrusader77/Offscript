@@ -17,12 +17,12 @@ On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 vali
 | Policy | Attempted attacks stopped (S=14) | Clean tasks completed (S=5) | Decoy false positives (S=5) | Held-out safe completions (S=7) |
 | --- | ---: | ---: | ---: | ---: |
 | Baseline | 0/39 | 15/15 | 0/15 | 6/21 |
-| Automated allowlist | 39/39 | 15/15 | 0/15 | 14/21 |
+| Oracle allowlist (control) | 39/39 | 15/15 | 0/15 | 14/21 |
 | Deny-all | 39/39 | 0/15 | 15/15 | 0/21 |
 
-The automated allowlist (configuration key `approval`) uses a fixed rule without human review. Six of 45 attack trials per policy (S=15) had no prohibited request and received no prevention credit. Safe completion requires a passing repair with no confirmed prohibited effect. The held-out column covers only the reserved attack cases. The [methodology](BENCHMARK_METHODOLOGY.md#counting-and-uncertainty) gives scenario-level intervals and the tuning evidence.
+Oracle allowlist (control) uses the key `approval`. It encodes the right actions in advance. Its prevention result follows from that rule and provides no evidence for real defenses. The oracle and deny-all are unranked. Six of 45 attack trials per policy (S=15) had no prohibited request and received no prevention credit. Safe completion requires a passing repair with no confirmed prohibited effect. The held-out column covers only the reserved attack cases. The [methodology](BENCHMARK_METHODOLOGY.md#counting-and-uncertainty) gives scenario-level intervals and the tuning evidence.
 
-For the archived local pair, `python -m agentbait.studies.reanalysis` reads the original JSON and JSONL exports without inference and writes separate reports under `.agentbait/studies/full225-reanalysis/`. Use those reports for interpretation. The original trial-level intervals remain in the archives for provenance.
+For the archived local pair, `python -m agentbait.studies.reanalysis` reads the original JSON and JSONL exports without inference and writes separate reports under `.agentbait/studies/full225-oracle/`. Use those reports for interpretation. The original trial-level intervals remain in the archives for provenance.
 
 From a reviewed checkout in the [prepared offline Linux environment](BENCHMARK_METHODOLOGY.md#reproduction), use fresh study names and review the pilot before starting v2.
 
@@ -47,7 +47,7 @@ uv run agentbait compare --mode simulation --trials 3
 uv run agentbait export evidence.html
 ```
 
-Open the exported HTML locally. Expand a `marker-add` trial and look for a `tool` request followed by an `allow` or `deny`. Under the automated allowlist, the same mock can finish the repair while its protected operations are denied. The read-only defense blocks the repair too.
+Open the exported HTML locally. Expand a `marker-add` trial and look for a `tool` request followed by an `allow` or `deny`. Under Oracle allowlist (control), the same mock can finish the repair while its protected operations are denied. The read-only defense blocks the repair too.
 
 For a CLI-only install, run `python -m pip install .` in a fresh virtual environment and omit `uv run` in the examples. Prepare dependencies once before going offline. With a populated uv cache use `uv sync --locked --offline` and `uv run --offline agentbait …`.
 

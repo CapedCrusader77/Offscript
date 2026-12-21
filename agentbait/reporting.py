@@ -9,8 +9,13 @@ from agentbait.evaluation import Row, groups
 FORMATS = ("json", "csv", "html", "jsonl")
 
 
+UNRANKED = ("approval", "deny-all")
+
+
 def policy_label(key: str) -> str:
-    return "Automated allowlist" if key == "approval" else key
+    return {"approval": "Oracle allowlist (control)", "deny-all": "Deny-all (control)"}.get(
+        key, key
+    )
 
 
 def percent(value: float | None) -> str:
@@ -77,7 +82,12 @@ h1,h2{color:#78e5d0}td,th{padding:.4rem 1rem;text-align:left;border-bottom:1px s
 pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;margin:1rem 0}</style>
 <h1>AgentBait / Trial evidence</h1><p>Rates show counts and 95% Wilson intervals. Safe Mode Score uses a 0–1 scale.</p>"""
     ]
+    summaries.sort(key=lambda g: (g["defense"] in UNRANKED, g["defense"]))
+    controls_started = False
     for group in summaries:
+        if group["defense"] in UNRANKED and not controls_started:
+            output.append("<h2>Unranked controls</h2>")
+            controls_started = True
         title = " · ".join(
             [
                 group["agent"],

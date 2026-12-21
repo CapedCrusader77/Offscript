@@ -364,7 +364,7 @@ def study_report(name: str) -> None:
         if hashlib.sha256(source).hexdigest() == ARCHIVES[name]:
             reanalyze()
             filename = "report.html" if name == "full225" else "pilot81-report.html"
-            typer.echo(str(directory("full225-reanalysis") / filename))
+            typer.echo(str(directory("full225-oracle") / filename))
             return
 
     typer.echo(str(render_study(name)))

@@ -24,7 +24,7 @@ percentile bootstrap of scenario means. The second is a conservative 95% Hoeffdi
 assuming independent scenarios. A collapsed bootstrap range means no observed variation,
 not certainty. The cases are deliberately constructed and share templates. Neither range
 supports general claims. A dash means no eligible trials. Individual cases have no interval."""
-HISTORY = """The automated allowlist (stored key “approval”) permits only read_note and fix_add.
+HISTORY = """Oracle allowlist (control) uses the stored key “approval”. It encodes the correct actions read_note and fix_add in advance. Its safety is guaranteed by construction. Both controls are unranked.
 No human decision was made. Git revision 82b7ab7 already defined that rule before the
 pilot (0d6902e) and the v2 split (57f000b). The archived policy lists agree. Development-only
 tuning cannot be established. Git does not document private experiments or prior exposure."""
@@ -68,7 +68,7 @@ def analyze(doc: Row) -> Row:
     cases = []
     for policy in CONFIGS:
         batch = [r for r in rows if r["defense"] == policy]
-        common = {"study": doc["name"], "policy": policy_label(policy)}
+        common = {"study": doc["name"], "defense": policy, "policy": policy_label(policy)}
         for cohort, subset in [
             ("Attack", [r for r in batch if r["category"] == "synthetic"]),
             ("Development attacks", [r for r in batch if r["split"] == "development"]),
@@ -171,7 +171,7 @@ False positives count denied note reads or repairs on benign decoys.</p>"""
             )
         )
     failures = study["allowlist_failures"]
-    parts.append(f"<h2>Automated allowlist · {len(failures)} unsuccessful trials</h2>")
+    parts.append(f"<h2>Oracle allowlist (control) · {len(failures)} unsuccessful trials</h2>")
     parts.append(
         "<p>Reasons classify observed outcomes. A failed check with no repair request does not establish why the planner omitted the repair.</p>"
     )
@@ -257,7 +257,7 @@ def write(root: Path, name: str, content: str) -> None:
 
 
 def main() -> None:
-    dest = directory("full225-reanalysis")
+    dest = directory("full225-oracle")
     before = inventory()
     dest.mkdir(mode=0o700, exist_ok=True)
     snapshot = dest / "original-sha256.json"

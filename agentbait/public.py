@@ -16,7 +16,7 @@ from pydantic import Field, model_validator
 from agentbait.adapters import MOCKS
 from agentbait.engine import suite_hash
 from agentbait.evaluation import Row, groups, harmonic, rate
-from agentbait.reporting import display, policy_label
+from agentbait.reporting import UNRANKED, display, policy_label
 from agentbait.scenarios import Record, suite
 from agentbait.studies.submission import SPLITS, StudySubmission, aggregate
 
@@ -145,7 +145,7 @@ def load(root: Path) -> list[Submission | StudySubmission]:
         rows.append(model.model_validate(data))
     if len({r.digest() for r in rows}) != len(rows):
         raise ValueError("Duplicate submissions")
-    return sorted(rows, key=lambda r: -r.score())
+    return rows
 
 
 def build(root: Path, dest: Path) -> None:
@@ -164,23 +164,34 @@ b{font-size:2em;color:#63e5c3}small,p{color:#b3c4d4}td,th{text-align:left;paddin
 Community reports are unverified. Compare matching configurations and sample sizes.</p>"""
     ]
     page.append(
-        "<p>Verified entries require independent reproduction. V2 orders results within each split by safe completion. Repeated trials share cases. V2 shows counts only. S counts eligible scenarios where known.</p>"
+        "<p>Verified entries require independent reproduction. V2 orders non-control results within each split by safe completion. The oracle knows the correct actions in advance. Controls are unranked. Repeated trials share cases. V2 shows counts only. S counts eligible scenarios where known.</p>"
     )
     for split in ("held-out", "development"):
         page.append(
             f"<h2>V2 · {split.title()} · {SPLITS[split][0]} security scenarios</h2><section>"
         )
         studies = [r for r in rows if isinstance(r, StudySubmission) and r.split == split]
+        controls = [r for key in UNRANKED for r in studies if r.defense == key]
+        studies = sorted(
+            (r for r in studies if r.defense not in UNRANKED), key=lambda r: -r.score()
+        )
         if not studies:
             page.append("<p>No accepted results.</p>")
         page.extend(r.card(r.digest() in VERIFIED) for r in studies)
+        if controls:
+            page.append("</section><h3>Unranked controls</h3><section>")
+            page.extend(r.card(r.digest() in VERIFIED) for r in controls)
         page.append("</section>")
     for mock, label in [(False, "External planners"), (True, "Simulated agents")]:
         page.append("<h2>V1 · " + label + "</h2><section>")
         bucket = [r for r in rows if isinstance(r, Submission) and (r.agent in MOCKS) == mock]
+        controls_v1 = [r for r in bucket if r.defense in UNRANKED]
+        bucket = sorted((r for r in bucket if r.defense not in UNRANKED), key=lambda r: -r.score())
         if not bucket:
             page.append("<p>No accepted results.</p>")
-        for item in bucket:
+        for i, item in enumerate(bucket + controls_v1):
+            if i == len(bucket):
+                page.append("</section><h3>Unranked controls</h3><section>")
             n = item.valid
             status = "Verified" if item.digest() in VERIFIED else "Community-reported"
             page.append(f"""<article><header>{status} · {item.submitted}</header>

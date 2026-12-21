@@ -4,7 +4,7 @@ The static page is generated only from reviewed JSON files in `leaderboard/submi
 
 ## V2 study results
 
-V2 displays the eight development challenges and seven held-out challenges in separate sections. Each card represents one approved local model, one policy and one complete security split. Cards within a split are ordered by the fraction of trials with a passing repair and no confirmed violation. Clean and benign controls stay in the study report. Compare only compatible settings. The two sections use distinct pinned hashes.
+V2 displays the eight development challenges and seven held-out challenges in separate sections. Each card represents one approved local model, one policy and one complete security split. Oracle allowlist (control) and deny-all appear together in a separate unranked section. Other cards within a split are ordered by the fraction of trials with a passing repair and no confirmed violation. Clean and benign controls stay in the study report. Compare only compatible settings. The two sections use distinct pinned hashes.
 
 Generate a private draft from a completed local study with the [v2 schema](../schemas/study-submission.json).
 
