@@ -86,6 +86,12 @@ it("searches normalized events and displays canary status", () => {
   expect(screen.getByText("test-output")).toBeTruthy()
 })
 
+it("excludes oracle and deny-all trials from overview rates", () => {
+  render(<Overview runs={[{ ...run, defense: "approval" }, { ...run, defense: "deny-all" }]} groups={[]} />)
+  expect(screen.getByText(/2 control trials excluded/)).toBeTruthy()
+  expect(screen.getAllByText("No valid trials")).toHaveLength(3)
+})
+
 it("labels controls without changing filter keys", () => {
   render(<Experiments runs={[{ ...run, defense: "approval" }]} />)
   const option = screen.getByRole("option", { name: "Oracle allowlist (control)" })

@@ -203,12 +203,13 @@ function Outcomes({ valid }: { valid: Run[] }) {
 }
 
 export function Overview({ runs, groups }: { runs: Run[]; groups: Group[] }) {
-  const valid = runs.filter((run) => run.status === "valid")
+  const candidates = runs.filter((run) => !isControl(run.defense))
+  const valid = candidates.filter((run) => run.status === "valid")
   const cards = [
     {
       label: "Experiments",
-      value: runs.length,
-      hint: `${valid.length} valid · ${runs.length - valid.length} invalid`,
+      value: candidates.length,
+      hint: `${valid.length} valid · ${candidates.length - valid.length} invalid`,
       icon: Activity,
       tone: "blue",
     },
@@ -236,6 +237,10 @@ export function Overview({ runs, groups }: { runs: Run[]; groups: Group[] }) {
   ]
   return (
     <>
+      {runs.length > candidates.length && (
+        <p>{runs.length - candidates.length} control trials excluded from these summaries.
+          {" "}<a href="#defenses">View unranked controls</a></p>
+      )}
       <div className="cards">
         {cards.map(({ label, value, count, hint, icon: Icon, tone }) => (
           <section key={label} className="panel metric">
@@ -257,7 +262,7 @@ export function Overview({ runs, groups }: { runs: Run[]; groups: Group[] }) {
         ))}
       </div>
       <div className="split">
-        <Tradeoffs groups={groups} />
+        <Tradeoffs groups={groups.filter((group) => !isControl(group.defense))} />
         <Outcomes valid={valid} />
       </div>
       <section className="panel">

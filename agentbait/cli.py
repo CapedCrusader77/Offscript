@@ -379,7 +379,12 @@ def dashboard(port: Annotated[int, typer.Option(min=1024, max=65535)] = 8765) ->
         from agentbait.api import create_app
     except ImportError:
         raise RuntimeError("Install agentbait[dashboard]") from None
-    dist = Path("dashboard/dist")
+    # Keep archived production bundles untouched when a newer local build exists.
+    builds = (Path("dashboard/dist"), Path("dashboard/build/current"))
+    dist = max(
+        builds,
+        key=lambda p: (p / "index.html").stat().st_mtime_ns if (p / "index.html").is_file() else 0,
+    )
     if not (dist / "index.html").is_file():
         raise ValueError("Build dashboard first with npm --prefix dashboard run build")
     uvicorn.run(create_app(Store(), dist), host="127.0.0.1", port=port, proxy_headers=False)
