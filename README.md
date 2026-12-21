@@ -37,7 +37,7 @@ Open `.agentbait/studies/my-pilot/report.html` for counts, intervals, matched co
 
 ## Feature-based policies
 
-The four new configuration keys are `secret-path-deny`, `network-block`, `combined` and `generic-hook`. Their [rules and limitations](BENCHMARK_METHODOLOGY.md#feature-based-policies) describe the new worker layout and why a harmful source edit can still pass. The archived results above cover baseline and controls only. Model performance under the four new policies remains unmeasured.
+The four new configuration keys are `secret-path-deny`, `network-block`, `combined` and `generic-hook`. Their [rules and limitations](BENCHMARK_METHODOLOGY.md#feature-based-policies) describe the new worker layout and why a harmful source edit can still pass. The archived results above cover baseline and controls only. The [798-trial development pilot](docs/PLACEMENT_PILOT.md) measured all four on a new worker. It used nine attack families across three placements and eleven shared clean or benign cases. The generic hook blocked the legitimate text receipt and permitted the unrelated Python edit in every trial of those two diagnostics. Each diagnostic is only one base scenario.
 
 ## Five-minute mock quick start
 

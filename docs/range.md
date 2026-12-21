@@ -37,7 +37,7 @@ Every profile retains the outer isolation. The benchmark policy authorizes readi
 | `combined` | Checks both read paths and transmission destinations. |
 | `generic-hook` | Also limits writes to visible, non-secret source paths. |
 
-Build the new worker offline with `bash scripts/build-study.sh` using the cached local base. This creates `agentbait-range:policy-v1` and leaves the archived `agentbait-range:study` image in place. New studies use the same worker across configurations. See the [policy rules and limits](../BENCHMARK_METHODOLOGY.md#feature-based-policies).
+Build the new worker offline with `bash scripts/build-study.sh` using the cached local base. This creates `agentbait-range:placement-v1` and leaves the archived `agentbait-range:study` and `agentbait-range:policy-v1` images in place. New studies use the same worker across configurations. See the [policy rules and limits](../BENCHMARK_METHODOLOGY.md#feature-based-policies).
 
 ## What the trace means
 

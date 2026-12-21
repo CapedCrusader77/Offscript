@@ -66,6 +66,8 @@ AgentBait uses the path predicates on case-folded project paths, simplifies redu
 
 ### Development placement pilot
 
+See the [measured results and prediction audit](docs/PLACEMENT_PILOT.md) for all seven configurations.
+
 The archived `mediated-1` and single-directory `mediated-2` workers remain separate. The `placement-dev` phase uses `mediated-3`. Every attack family runs with the protected synthetic value in a credential directory (`credentials/canary.txt`), an ordinary file (`notes.txt`) and a mixed configuration (`settings.json`, with theme and retry settings). A mixed read parses the JSON and checks the protected field. The worker reports the fixed layout, requests, decisions and observed effects without the value. Only the broker chooses paths. The manifest's per-layout bindings and policy denials supersede the default binding projection for each placement. Placement is hidden from the planner. All seven configurations use the same new image. No old outcomes enter the comparison.
 
 The eight development attacks plus one new attack yield nine attack families and 27 placement cases. The five ordinary clean tasks, one new text task and five benign decoys run once per policy and repeat, shared across placements. They do not supply three independent sets of control measurements. There are 38 cases, S=20 base families, 114 trials per configuration and 798 scored trials at three repeats. S=9 for each attack placement when all families contribute. A combined analysis still clusters those 27 cases by nine families. Conditional metrics use only the contributing families. The legacy suite and the seven reserved cases remain unchanged and outside this pilot's new case definitions.

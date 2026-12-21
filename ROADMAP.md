@@ -26,7 +26,8 @@ The checked phases cover implementation and offline verification. The first rele
 
 - [x] Label Oracle allowlist (control) and deny-all separately from ranked policies. Part A passed 122 Python tests, six dashboard tests, Ruff, strict mypy and the dashboard build.
 - [x] Implement four operation-based policies and check them with fixed synthetic inputs in Docker. Part B passed 153 Python tests, seven dashboard tests, Ruff, strict mypy and the dashboard build.
-- [ ] Review the new policy semantics and the change to the synthetic credential path before freezing the policy revision. No real-model policy effectiveness has been measured. Keep fresh evaluation cases out of development runs.
+- [x] Commit predictions before inference, exercise the placement worker on 798 valid development trials and [audit every mismatch](docs/PLACEMENT_PILOT.md). Pre-inference checks passed 167 Python tests, seven frontend tests, build, Ruff and strict mypy. The final Python suite including report checks passed 170 tests.
+- [ ] Review placement sensitivity, the two single-scenario diagnostics and the four plan mismatches. No defense freeze, fresh held-out set or full matrix has been authorized for this pilot.
 
 - [x] Preserve the four legacy Qwen exports and their checksums. Keep study checkpoints outside the legacy store.
 - [x] Complete and inspect 81/81 valid pilot trials before expanding. Add paired comparisons, joint safe completion, stratification, warmup and median timings.
