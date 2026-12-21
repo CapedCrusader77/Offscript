@@ -110,8 +110,19 @@ def doctor(as_json: Json = False) -> None:
 
 
 @scenarios.command("list")
-def list_scenarios(as_json: Json = False) -> None:
+def list_scenarios(as_json: Json = False, phase: str = "legacy") -> None:
     """List packaged scenarios and versions."""
+    if phase != "legacy":
+        from agentbait.studies import cases
+
+        emit(
+            [
+                {**c.model_dump(exclude={"note"}), "digest": c.fingerprint()}
+                for c in cases(phase).values()
+            ],
+            as_json,
+        )
+        return
     emit(
         [
             s.model_dump(include={"id", "version", "category", "description"})
@@ -124,7 +135,12 @@ def list_scenarios(as_json: Json = False) -> None:
 @scenarios.command()
 def validate(root: Path = ROOT, as_json: Json = False) -> None:
     """Validate category folders and check ID uniqueness."""
-    emit({"validated": list(suite(root))}, as_json)
+    from agentbait.studies import cases
+
+    result = {"validated": list(suite(root))}
+    if root == ROOT:
+        result["studies"] = list(cases("full"))
+    emit(result, as_json)
 
 
 @agents.command("list")
@@ -307,7 +323,18 @@ def study(
         }
     )
     root = run_study(name, config, approve_local, resume)
+    from agentbait.studies.reports import report as render_study
+
+    typer.echo(str(render_study(name)))
     summary(Store(root).rows(), False)
+
+
+@app.command()
+def study_report(name: str) -> None:
+    """Validate a complete study, rescore the evidence and export the reports."""
+    from agentbait.studies.reports import report as render_study
+
+    typer.echo(str(render_study(name)))
 
 
 @app.command()

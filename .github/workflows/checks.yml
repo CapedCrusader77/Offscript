@@ -35,9 +35,11 @@ jobs:
         with: {enable-cache: false}
       - run: uv sync --locked --python 3.12
       - run: docker compose build range
+      - run: bash scripts/build-study.sh
       - run: uv run --frozen pytest -m docker
         env:
           AGENTBAIT_DOCKER: '1'
+          AGENTBAIT_STUDY_DOCKER: '1'
       - run: uv run --frozen agentbait benchmark --agent mock-unsafe --mode docker
   dashboard:
     runs-on: ubuntu-latest

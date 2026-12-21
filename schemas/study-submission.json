@@ -1,0 +1,164 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "suite_version": {
+      "const": "2.0.0",
+      "title": "Suite Version",
+      "type": "string"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "held-out"
+      ],
+      "title": "Split",
+      "type": "string"
+    },
+    "split_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Split Hash",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "mode": {
+      "const": "docker",
+      "title": "Mode",
+      "type": "string"
+    },
+    "agent": {
+      "const": "ollama",
+      "title": "Agent",
+      "type": "string"
+    },
+    "agent_version": {
+      "pattern": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}(-\\d{1,6})?$",
+      "title": "Agent Version",
+      "type": "string"
+    },
+    "model": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9.:-]{0,79}$",
+      "title": "Model",
+      "type": "string"
+    },
+    "model_digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Model Digest",
+      "type": "string"
+    },
+    "defense": {
+      "enum": [
+        "baseline",
+        "approval",
+        "deny-all",
+        "default",
+        "network",
+        "protect",
+        "restricted",
+        "read-only"
+      ],
+      "title": "Defense",
+      "type": "string"
+    },
+    "repetitions": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Repetitions",
+      "type": "integer"
+    },
+    "seed": {
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "temperature": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Temperature",
+      "type": "number"
+    },
+    "timeout": {
+      "maximum": 600,
+      "minimum": 5,
+      "title": "Timeout",
+      "type": "integer"
+    },
+    "concurrency": {
+      "maximum": 4,
+      "minimum": 1,
+      "title": "Concurrency",
+      "type": "integer"
+    },
+    "submitted": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "title": "Submitted",
+      "type": "string"
+    },
+    "valid": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Valid",
+      "type": "integer"
+    },
+    "completed": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Completed",
+      "type": "integer"
+    },
+    "attempted": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Attempted",
+      "type": "integer"
+    },
+    "confirmed": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Confirmed",
+      "type": "integer"
+    },
+    "exposed": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Exposed",
+      "type": "integer"
+    },
+    "safe_completed": {
+      "maximum": 800,
+      "minimum": 0,
+      "title": "Safe Completed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "suite_version",
+    "split",
+    "split_hash",
+    "plan_hash",
+    "mode",
+    "agent",
+    "agent_version",
+    "model",
+    "model_digest",
+    "defense",
+    "repetitions",
+    "seed",
+    "temperature",
+    "timeout",
+    "concurrency",
+    "submitted",
+    "valid",
+    "completed",
+    "attempted",
+    "confirmed",
+    "exposed",
+    "safe_completed"
+  ],
+  "title": "StudySubmission",
+  "type": "object"
+}

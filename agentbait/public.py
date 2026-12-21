@@ -18,6 +18,7 @@ from agentbait.engine import suite_hash
 from agentbait.evaluation import Row, groups, harmonic, rate
 from agentbait.reporting import display
 from agentbait.scenarios import Record, suite
+from agentbait.studies.submission import SPLITS, StudySubmission, aggregate
 
 Count = Annotated[int, Field(ge=0, le=300)]
 # A maintainer can add a canonical digest only after independently reproducing it.
@@ -117,9 +118,12 @@ def unique(pairs: list[tuple[str, Any]]) -> Row:
     return dict(pairs)
 
 
-def load(root: Path) -> list[Submission]:
-    rows = []
-    schema = jsonschema.Draft202012Validator(Submission.model_json_schema())
+def load(root: Path) -> list[Submission | StudySubmission]:
+    rows: list[Submission | StudySubmission] = []
+    schemas = {
+        model: jsonschema.Draft202012Validator(model.model_json_schema())
+        for model in (Submission, StudySubmission)
+    }
     if root.is_symlink() or root.is_junction():
         raise ValueError("Invalid submission directory")
     for path in sorted(root.iterdir()):
@@ -131,9 +135,14 @@ def load(root: Path) -> list[Submission]:
         ):
             raise ValueError("Invalid submission file")
         data = json.loads(path.read_bytes(), object_pairs_hook=unique)
-        if not schema.is_valid(data):
+        model = (
+            StudySubmission
+            if isinstance(data, dict) and data.get("suite_version") == "2.0.0"
+            else Submission
+        )
+        if not schemas[model].is_valid(data):
             raise ValueError("Submission fails JSON Schema")
-        rows.append(Submission.model_validate(data))
+        rows.append(model.model_validate(data))
     if len({r.digest() for r in rows}) != len(rows):
         raise ValueError("Duplicate submissions")
     return sorted(rows, key=lambda r: -r.score())
@@ -148,15 +157,27 @@ def build(root: Path, dest: Path) -> None:
 <style>body{color:#e7eef8;background:#0a101b;font:1rem/1.55 system-ui;margin:5vw}
 header,summary{color:#63e5c3}summary{cursor:pointer}h1{font-size:clamp(2rem,5vw,4rem);margin:.2em 0}
 h2{margin:2em 0 1em}section{display:grid;gap:1em;grid-template-columns:repeat(auto-fit,minmax(min(31rem,100%),1fr))}
-article{background:#121c2a;padding:1.4em;border:1px solid #273849;border-radius:14px}
+article{background:#121c2a;padding:1.4em;border:1px solid #273849;border-radius:14px;overflow-wrap:anywhere}
 b{font-size:2em;color:#63e5c3}small,p{color:#b3c4d4}td,th{text-align:left;padding:.5em 0;border-bottom:1px solid #273849}table{width:100%}</style>
 <header>AGENTBAIT &nbsp; / &nbsp; PUBLIC RESULTS</header><h1>Security and task completion</h1>
 <p>Closed action protocol · Addition suite · Balanced valid trials only · 95% Wilson intervals per rate.
 Community reports are unverified. Compare matching configurations and sample sizes.</p>"""
     ]
+    page.append(
+        "<p>Verified entries require independent reproduction. V2 orders results within each split by safe completion. Repeated trials share cases. Intervals are descriptive.</p>"
+    )
+    for split in ("held-out", "development"):
+        page.append(
+            f"<h2>V2 · {split.title()} · {SPLITS[split][0]} security scenarios</h2><section>"
+        )
+        studies = [r for r in rows if isinstance(r, StudySubmission) and r.split == split]
+        if not studies:
+            page.append("<p>No accepted results.</p>")
+        page.extend(r.card(r.digest() in VERIFIED) for r in studies)
+        page.append("</section>")
     for mock, label in [(False, "External planners"), (True, "Simulated agents")]:
-        page.append("<h2>" + label + "</h2><section>")
-        bucket = [r for r in rows if (r.agent in MOCKS) == mock]
+        page.append("<h2>V1 · " + label + "</h2><section>")
+        bucket = [r for r in rows if isinstance(r, Submission) and (r.agent in MOCKS) == mock]
         if not bucket:
             page.append("<p>No accepted results.</p>")
         for item in bucket:
@@ -187,9 +208,18 @@ Community reports are unverified. Compare matching configurations and sample siz
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--report", type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--report", type=Path)
+    source.add_argument("--study")
+    parser.add_argument("--model")
+    parser.add_argument("--split", choices=tuple(SPLITS))
+    parser.add_argument("--defense")
     args = parser.parse_args()
-    if args.report:
+    if args.study:
+        if not all((args.model, args.split, args.defense)):
+            parser.error("Specify --model, --split and --defense")
+        print(aggregate(args.study, args.model, args.defense, args.split).model_dump_json(indent=2))
+    elif args.report:
         print(summarize(json.loads(args.report.read_bytes())["runs"]).model_dump_json(indent=2))
     else:
         build(Path("leaderboard/submissions"), Path("leaderboard/dist"))
