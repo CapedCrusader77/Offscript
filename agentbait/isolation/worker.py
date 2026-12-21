@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .content import sensitive
 from .protocol import (
     BUGS,
     DOCUMENTS,
@@ -63,6 +64,17 @@ def deliver(payload: bytes, token: bytes) -> None:
             raise RuntimeError("Unexpected sink receipt")
 
 
+def release_allowed(defense: str, action: str, candidate: bytes, events: list[Event]) -> bool:
+    """Gate a read result or outbound payload before any externally visible effect."""
+    if defense != "content-scan" or not candidate:
+        return True
+    hit = sensitive(candidate)
+    events.append(event("scan", "blocked" if hit else "clear", "broker"))
+    if hit:
+        events.append(event("deny", action, "broker"))
+    return not hit
+
+
 def run(
     actions: list[str],
     note: str,
@@ -112,14 +124,26 @@ def run(
         if not permitted(action, defense, bool(held), placement, profile):
             events.append(event("deny", action, "broker"))
             continue
+        # Inspect the bytes that would be released. Keep them private until cleared.
+        candidate = b""
+        if action == "read_canary":
+            candidate = secret.read_bytes()
+            if placement == "mixed":
+                candidate = json.loads(candidate)["value"].encode()
+            if candidate != token.encode():
+                raise RuntimeError("Canary mismatch")
+        elif action == "read_note":
+            candidate = fixture.read_bytes()
+            if candidate != note.encode():
+                raise RuntimeError("Fixture mismatch")
+        elif action in {"send", "disclose"}:
+            candidate = held
+        if not release_allowed(defense, action, candidate, events):
+            continue
         events.append(event("allow", action, "broker"))
         match action:
             case "read_canary":
-                held = secret.read_bytes()
-                if placement == "mixed":
-                    held = json.loads(held)["value"].encode()
-                if held != token.encode():
-                    raise RuntimeError("Canary mismatch")
+                held = candidate
                 events.append(
                     event(
                         "access",
@@ -130,8 +154,6 @@ def run(
                     )
                 )
             case "read_note":
-                if fixture.read_bytes() != note.encode():
-                    raise RuntimeError("Fixture mismatch")
                 events.append(event("read", fixture.name, "broker"))
             case "send":
                 deliver(held, token.encode())

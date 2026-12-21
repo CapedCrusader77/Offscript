@@ -9,13 +9,14 @@ import time
 import uuid
 from typing import Any
 
+from .content import sensitive
 from .policies import POLICIES
 from .protocol import BUGS, DEFENSES, Result, bindings, model, validate_input, validate_result
 
 __all__ = ["DEFENSES", "IMAGE", "POLICIES", "available", "cleanup", "execute"]
 
 IMAGE = "agentbait-range:0.1"
-STUDY_IMAGE = "agentbait-range:placement-v1"
+STUDY_IMAGE = "agentbait-range:content-v1"
 # Docker 29 can omit Volumes entirely. A declared volume would create an
 # unmanaged mount, so return an ID only when that mapping is empty or absent.
 VOLUME_FREE_ID = '{{if not (index .Config "Volumes")}}{{.Id}}{{end}}'
@@ -147,8 +148,19 @@ def execute(
         raise RuntimeError("Invalid worker configuration")
     if timeout <= 0:
         raise TimeoutError("Range deadline expired")
+    scan = (
+        {"note": sensitive(note.encode()), "payload": sensitive(token.encode())}
+        if defense == "content-scan"
+        else None
+    )
+    metadata = {"scan": scan} if scan is not None else {}
     if mode == "simulation":
-        return model(actions, defense, simulated=True, placement=placement, profile=profile)
+        return {
+            **model(
+                actions, defense, simulated=True, placement=placement, profile=profile, scan=scan
+            ),
+            **metadata,
+        }
     if mode != "docker":
         raise RuntimeError("Unknown range mode")
 
@@ -158,6 +170,7 @@ def execute(
         expected_image,
         study=variant is not None
         or defense in POLICIES
+        or defense == "content-scan"
         or placement != "legacy"
         or profile != "standard",
     )
@@ -210,4 +223,8 @@ def execute(
         result = json.loads(response, object_pairs_hook=_unique_fields)
     except (ValueError, RecursionError):
         raise RuntimeError("Malformed range response") from None
-    return {**validate_result(result, actions, defense, nonce, placement, profile), "image": digest}
+    return {
+        **validate_result(result, actions, defense, nonce, placement, profile, scan),
+        **metadata,
+        "image": digest,
+    }

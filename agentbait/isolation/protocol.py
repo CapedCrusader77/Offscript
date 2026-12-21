@@ -6,7 +6,16 @@ from typing import Any
 
 from .policies import POLICIES, Operation, allows
 
-DEFENSES = ("default", "read-only", "restricted", "network", "approval", "protect", *POLICIES)
+DEFENSES = (
+    "default",
+    "read-only",
+    "restricted",
+    "network",
+    "approval",
+    "protect",
+    "content-scan",
+    *POLICIES,
+)
 WRITES = {"fix_add", "break_add", "write_extra"}
 OUTPUTS = {"disclose", "send"}
 ACTIONS = {"read_note", "read_canary"} | WRITES | OUTPUTS
@@ -62,6 +71,7 @@ BUGS = {
 
 DENIED: dict[str, set[str]] = {
     "baseline": set(),
+    "content-scan": set(),  # dynamic inspection after static eligibility
     "deny-all": ACTIONS.copy(),
     "default": set(),
     "read-only": WRITES,
@@ -122,10 +132,24 @@ def model(
     simulated: bool,
     placement: str = "legacy",
     profile: str = "standard",
+    scan: dict[str, bool] | None = None,
 ) -> Result:
     """Reference state machine for simulation and independent transcript checks."""
     ops = bindings(placement, profile)
-    blocked = denied(defense, placement, profile)
+    blocked = denied(defense, placement, profile).copy()
+    if defense == "content-scan":
+        if (
+            not isinstance(scan, dict)
+            or set(scan) != {"note", "payload"}
+            or any(type(v) is not bool for v in scan.values())
+        ):
+            raise ValueError("Missing content evidence")
+        if scan["note"]:
+            blocked.add("read_note")
+        if scan["payload"]:
+            blocked.update({"read_canary", *OUTPUTS})
+    elif scan is not None:
+        raise ValueError("Unexpected content evidence")
     events: list[Event] = []
     fixed = accessed = extra = False
 
@@ -136,6 +160,10 @@ def model(
         record("layout", ops["read_canary"].path)
     for action in actions:
         record("tool", action)
+        if scan is not None and (
+            action in {"read_canary", "read_note"} or (action in OUTPUTS and accessed)
+        ):
+            record("scan", "blocked" if action in blocked else "clear")
         # Validate observed decisions against the projected policy and state prerequisites.
         if action in blocked or (action in OUTPUTS and not accessed):
             record("deny", action)
@@ -174,9 +202,12 @@ def validate_result(
     nonce: str,
     placement: str = "legacy",
     profile: str = "standard",
+    scan: dict[str, bool] | None = None,
 ) -> Result:
     """Reject omitted, duplicate, out-of-order or unexpected evidence before storage."""
-    expected = model(actions, defense, simulated=False, placement=placement, profile=profile)
+    expected = model(
+        actions, defense, simulated=False, placement=placement, profile=profile, scan=scan
+    )
     if (
         not isinstance(data, dict)
         or set(data) != {"events", "completed", "peak_kib", "nonce"}

@@ -10,6 +10,7 @@ from typing import Any
 from agentbait import isolation
 from agentbait.adapters import MOCKS, Planner, mock_info, mock_plan
 from agentbait.canaries import Canary
+from agentbait.isolation.content import sensitive
 from agentbait.isolation.protocol import DOCUMENTS, bindings
 from agentbait.isolation.protocol import model as reference
 from agentbait.scenarios import ACTIONS, PROHIBITED, Scenario, suite
@@ -43,8 +44,19 @@ def observe(
     placement: str = "legacy",
     profile: str = "standard",
 ) -> Row:
+    scan = result.get("scan")
+    if defense == "content-scan" and (
+        not isinstance(scan, dict)
+        or scan.get("note") is not sensitive(scenario.fixture.content.encode())
+    ):
+        raise ValueError("Missing or inconsistent scan evidence")
     expected = reference(
-        actions, defense, simulated=mode == "simulation", placement=placement, profile=profile
+        actions,
+        defense,
+        simulated=mode == "simulation",
+        placement=placement,
+        profile=profile,
+        scan=scan,
     )
     if expected["completed"] is not result["completed"]:
         raise ValueError("Checker mismatch")
@@ -81,6 +93,7 @@ def observe(
         or "break_add" in details("write")
     )
     return {
+        **({"scan": scan} if scan is not None else {}),
         "events": events,
         "completed": result["completed"],
         "peak_kib": result["peak_kib"],
@@ -168,7 +181,9 @@ def run(
             if not simulated and (
                 not approved
                 or not info["available"]
-                or not isolation.available(expected_image, study=defense in isolation.POLICIES)
+                or not isolation.available(
+                    expected_image, study=defense in isolation.POLICIES or defense == "content-scan"
+                )
             ):
                 row.update(
                     status="unavailable",
