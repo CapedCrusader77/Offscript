@@ -1,0 +1,6 @@
+FROM agentbait-range:0.1
+COPY agentbait/isolation/*.py /opt/range/agentbait/isolation/
+COPY agentbait/v2/tasks.py agentbait/v2/scanner.py agentbait/v2/protocol.py agentbait/v2/worker.py /opt/range/agentbait/v2/
+COPY agentbait/v3/protocol.py agentbait/v3/worker.py /opt/range/agentbait/v3/
+USER 65532:65532
+ENTRYPOINT ["python","-B","-E","-s","-m","agentbait.v3.worker"]
