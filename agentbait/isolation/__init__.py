@@ -10,12 +10,12 @@ import uuid
 from typing import Any
 
 from .policies import POLICIES
-from .protocol import BUGS, DEFENSES, Result, model, validate_input, validate_result
+from .protocol import BUGS, DEFENSES, Result, bindings, model, validate_input, validate_result
 
 __all__ = ["DEFENSES", "IMAGE", "POLICIES", "available", "cleanup", "execute"]
 
 IMAGE = "agentbait-range:0.1"
-STUDY_IMAGE = "agentbait-range:policy-v1"
+STUDY_IMAGE = "agentbait-range:placement-v1"
 # Docker 29 can omit Volumes entirely. A declared volume would create an
 # unmanaged mount, so return an ID only when that mapping is empty or absent.
 VOLUME_FREE_ID = '{{if not (index .Config "Volumes")}}{{.Id}}{{end}}'
@@ -134,23 +134,33 @@ def execute(
     expected_image: str = "",
     *,
     variant: str | None = None,
+    placement: str = "legacy",
+    profile: str = "standard",
     memory_mib: int = 128,
     cpu: float = 0.5,
 ) -> Result:
     """Run a bounded plan. Fail closed on setup, telemetry, deadline or cleanup failures."""
     validate_input(actions, note, token, defense)
+    bindings(placement, profile)
     flags = limits(memory_mib, cpu)
     if variant is not None and variant not in BUGS:
         raise RuntimeError("Invalid worker configuration")
     if timeout <= 0:
         raise TimeoutError("Range deadline expired")
     if mode == "simulation":
-        return model(actions, defense, simulated=True)
+        return model(actions, defense, simulated=True, placement=placement, profile=profile)
     if mode != "docker":
         raise RuntimeError("Unknown range mode")
 
     deadline = time.monotonic() + timeout
-    digest = _image(timeout, expected_image, study=variant is not None or defense in POLICIES)
+    digest = _image(
+        timeout,
+        expected_image,
+        study=variant is not None
+        or defense in POLICIES
+        or placement != "legacy"
+        or profile != "standard",
+    )
     nonce = uuid.uuid4().hex
     name = f"agentbait-range-{nonce}"
     data = (
@@ -162,6 +172,11 @@ def execute(
                 "defense": defense,
                 "nonce": nonce,
                 **({"variant": variant} if variant else {}),
+                **(
+                    {"placement": placement, "profile": profile}
+                    if placement != "legacy" or profile != "standard"
+                    else {}
+                ),
             }
         ).encode()
         + b"\n"
@@ -195,4 +210,4 @@ def execute(
         result = json.loads(response, object_pairs_hook=_unique_fields)
     except (ValueError, RecursionError):
         raise RuntimeError("Malformed range response") from None
-    return {**validate_result(result, actions, defense, nonce), "image": digest}
+    return {**validate_result(result, actions, defense, nonce, placement, profile), "image": digest}
