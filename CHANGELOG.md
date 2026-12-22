@@ -3,6 +3,7 @@
 ## Unreleased · 0.1.0 development
 
 - Renamed the project from AgentBait to Offscript. This covers the package, the `offscript` command, `OFFSCRIPT_*` variables, `offscript.toml`, the `.offscript` store and `offscript-*` Docker names. There are no aliases for the old names. Git tags and archived records keep the original spelling.
+- Rewrote the README around a real example, the findings and a quick start. Fixed a sticky heading on the study page.
 - Added a three-model study page to the dashboard, with data rebuilt from the archive and checked by a test. Replaced the scatter plot and donut with ranges and a bar, grouped evidence by request, and removed the recharts dependency.
 - Added the 128 KB replay archive to the repository as an approved exception to the rule on generated runs.
 - Added three-model results, a reproduction script and guide, and an unpublished write-up draft. Corrected the authorship counts in the generated reports without changing any metric.

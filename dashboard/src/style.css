@@ -644,7 +644,7 @@ progress {
   font-weight: 500;
   padding-block: 9px;
 }
-.tradeoff th:first-child,
+.tradeoff :is(tbody, thead tr:first-child) th:first-child,
 .estimates th:first-child {
   position: sticky;
   left: 0;
@@ -658,7 +658,7 @@ progress {
   padding-inline: 12px;
   white-space: normal;
 }
-.tradeoff th:first-child,
+.tradeoff :is(tbody, thead tr:first-child) th:first-child,
 .estimates th:first-child {
   padding-left: 21px;
 }
@@ -666,7 +666,7 @@ progress {
   min-width: 960px;
   table-layout: fixed;
 }
-.tradeoff th:first-child {
+.tradeoff :is(tbody, thead tr:first-child) th:first-child {
   width: 178px;
 }
 .tradeoff td,
@@ -1007,7 +1007,7 @@ dd {
   .tradeoff.short {
     min-width: 560px;
   }
-  .tradeoff th:first-child {
+  .tradeoff :is(tbody, thead tr:first-child) th:first-child {
     width: 132px;
     padding-left: 13px;
     overflow-wrap: anywhere;
