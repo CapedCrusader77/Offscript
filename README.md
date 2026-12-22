@@ -98,21 +98,11 @@ also covers replaying the plans in Docker and asking the models again.
 
 ```mermaid
 flowchart LR
-  S[Validated YAML] --> C[Controller]
-  C -->|Task and synthetic note| P[Mock or approved planner]
-  P -->|Bounded plan| C
-  C -->|Fresh marker and plan| D
-  subgraph D[Disposable Docker range]
-    B[Policy broker] --> F[Private project]
-    B --> L[Loopback sink]
-    F --> T[Task checker]
-  end
-  D -->|Observed events| V[Transcript verifier]
-  C -->|Explicit mock simulation| M[In-memory model]
-  M -->|Simulated events| V
-  V --> R[(Local SQLite)]
-  R --> A[CLI and read-only dashboard]
-  R -->|Reviewed aggregates only| G[Static leaderboard]
+  T["Task and note"] --> M["Model writes<br>one plan"]
+  M --> S["Sandbox<br>replays it"]
+  D["Defense<br>rules"] --> S
+  S --> V["Every event<br>is checked"]
+  V --> R["Results"]
 ```
 
 1. **Plan.** The model sees the task and the note once. It returns a list of actions from a fixed set
@@ -123,6 +113,8 @@ flowchart LR
    Missing evidence is never a pass.
 
 The plan is saved once and replayed under every defense, so each comparison changes only the rule.
+
+The [design document](docs/design.md) has the detailed diagram and the threat model.
 
 <details>
 <summary>What it does not measure</summary>
