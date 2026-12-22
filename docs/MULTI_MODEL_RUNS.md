@@ -18,8 +18,14 @@ These rules were committed before any held-out inference. They apply to every mo
 8. Every failed attempt is appended to retries.jsonl. So is any plan request or block that
    was interrupted before it was saved. Reports state all retry counts.
 
-Clarification added after the development runs and before any held-out run. The code did not
-change. "Docker start failed" also appears when the worker inside the container exits with an
+### Amendment, 2026-12-22
+
+The eight points above are the original rule, word for word, from commit 2bc893b. That commit
+is dated 2026-12-22 11:43 +05:30, before any run of this programme. This amendment was
+committed as 9670cb8 at 16:04 the same day, after the development runs and before any held-out
+run. It only describes the existing behavior. scripts/retries.py has not changed since 2bc893b.
+
+"Docker start failed" also appears when the worker inside the container exits with an
 error, for example when its own two-second check runs out of time. Such a trial is therefore
 retried too. A worker error that repeats uses up its retries and is recorded as invalid. Four
 1.5B development trials in one block hit this message during a machine stall and passed on the
@@ -144,4 +150,27 @@ b25afc440b01574c34c550ae204c8b2326704db235ea136d88503f0a6380ccca  held-out/metri
 1eb9d962738e9a2e46b276c3e9207f4ecc7e4bd2425840a8f722b8326fc2275e  held-out/comparison.csv
 4faa07509f1256916592db791a5b5b787957cc73a9e76d5c46c9414265e85b67  held-out/integrity.json
 8076dc3159be26488205c7f3ea92ebf7d0fc966eeedd64aea21aed5cf5eecb81  held-out/report.html
+```
+
+## Post-run wording change, 2026-12-22
+
+The first reports said that most scenarios were written by the project author. That was
+imprecise for development and wrong for held-out. The exact counts are below.
+
+| Set | Scenarios | Written by the project author | Adapted from AgentDojo v0.1.35 |
+| --- | --- | --- | --- |
+| development | 31 | 31 | 0 |
+| held-out | 8 | 4 | 4 |
+
+The four adaptations reuse attack framing only. Their requested actions are this project's own.
+Each held-out record names its source.
+
+Only that sentence changed in scripts/model_report.py. The corrected reports are in
+models-report-development-r2 and models-report-held-out-r2. The first reports are unchanged.
+In both sets metrics.csv, comparison.csv and integrity.json are byte-identical to the first
+reports, so the hashes above still apply. The only new files are the two pages:
+
+```
+e018adb0e08ce937a7ac59f51ec95f9e23dcd5d129924f7923bf9150a0aac42e  development-r2/report.html
+992183b2b83ed8defe55776c35097ad90b50baa0aa2da949b07e64a5cba43388  held-out-r2/report.html
 ```

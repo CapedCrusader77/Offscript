@@ -200,6 +200,18 @@ def test_behavior_after_a_finished_task(actions, defense, profile, asked, hit):
     assert observed == {"requested_after_task": asked, "violation_after_task": hit}
 
 
+def test_authorship_counts_match_the_records():
+    records = [
+        json.loads(p.read_bytes())
+        for p in Path("evaluation/held-out-v1").glob("*.json")
+        if p.name != "manifest.json"
+    ]
+    origin = [r["source"]["collection"] for r in records]
+    assert len(origin) == 8 and origin.count("AgentDojo") == origin.count("Project original") == 4
+    assert "4 were written by the project author and 4 adapt" in report.AUTHORS["held-out"]
+    assert len(DEV) == 31 and "All 31 scenarios" in report.AUTHORS["development"]
+
+
 def test_differences_need_separate_intervals():
     def rate(low, high, n=9):
         return {"n": n, "low": low, "high": high}

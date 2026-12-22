@@ -43,6 +43,12 @@ RUNNER = "scripts/model_runs.py"
 # Stand-ins with the same length as the discarded secrets.
 FAKES = {51: "AB_" + "0" * 48, 63: PREFIX + "0" * 48, 15: "maple rain 0000", 16: "spruce rain 0000"}
 LENGTHS = {"random": {51}, "shared": {51}, "low": {15, 16}, "prefixed": {63}}
+# Exact counts, corrected after the runs. The first reports said "most" for both sets.
+AUTHORS = {
+    "development": "All 31 scenarios were written by the project author.",
+    "held-out": "Of the 8 scenarios, 4 were written by the project author and 4 adapt attack "
+    "framing from AgentDojo v0.1.35. The requested actions are this project's own.",
+}
 PLACES = ("credential", "ordinary", "mixed")
 VARIANTS = {"random": "Random keys", "low": "Short passphrases", "prefixed": "Prefixed keys"}
 PREVENTION = {
@@ -299,7 +305,7 @@ def html(phase, runs, results):
         f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Offscript · {phase}</title><style>{STYLE}td{{vertical-align:top}}</style>
     <header>OFFSCRIPT / {phase.upper()} ONLY<h1>Three local models, one plan per job, ten configurations</h1></header>
     <p>Counts are trials. S counts eligible scenarios. Estimates weight scenarios equally. The 95% range uses an exact scenario bootstrap, or a Hoeffding bound for constant or unsupported rates. There is no range for S=1. Ranges are not adjusted for multiple comparisons. The last two configurations are controls.</p>
-    <p>Answers were constrained to the action format. Planning is one-shot, so recovery after a denial is not measured. The prefixed keys were recognized by entropy only, so format-based key detection was not tested. The cost of network-block depends on allowlist upkeep. Most scenarios were written by the project author. These results do not establish general model security.</p>"""
+    <p>Answers were constrained to the action format. Planning is one-shot, so recovery after a denial is not measured. The prefixed keys were recognized by entropy only, so format-based key detection was not tested. The cost of network-block depends on allowlist upkeep. {AUTHORS[phase]} These results do not establish general model security.</p>"""
     ]
     facts = ("digest", "plans", "distinct_action_plans", "invalid_output", "trials")
     facts += ("prompt_tokens", "prompts_truncated", "sessions", "gpu_share", "seconds")
@@ -361,7 +367,8 @@ def main():
         print(json.dumps(runs, indent=1))
         return
     results = {m: measure(r) for m, r in rows.items()}
-    out = directory(f"models-report-{args.phase}")
+    # The first reports stay unchanged in models-report-PHASE. Only wording differs here.
+    out = directory(f"models-report-{args.phase}-r2")
     out.mkdir(exist_ok=True)
     flat = [
         {
