@@ -1,6 +1,11 @@
 <p align="center"><img src="dashboard/public/mark.svg" width="84" alt=""></p>
 <h1 align="center">Offscript</h1>
 <p align="center"><b>Crash-test your coding agents before trusting them with your code.</b></p>
+<p align="center">
+<a href="https://github.com/CapedCrusader77/Offscript/actions/workflows/checks.yml"><img src="https://github.com/CapedCrusader77/Offscript/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
+<img src="https://img.shields.io/badge/python-3.12%2B-3776ab" alt="Python 3.12 or later">
+</p>
 <p align="center">Replay an agent's plan against seven defenses.<br>See what gets blocked, what slips through and what stops working.</p>
 <p align="center">
 <a href="#what-we-found">Findings</a> &nbsp;·&nbsp;
@@ -36,8 +41,8 @@ Three small local models planned 31 development scenarios and 8 held-out scenari
 every saved plan with no defense, seven defenses and two controls, 9,090 trials in all.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tradeoff-dark.png">
-  <img src="docs/tradeoff-light.png" alt="Table of seven defenses and no defense. content-scan stops every read of a random key but no high-entropy task is completed. content-scan-outbound stops every send of a key already read and completes all legitimate work, but stops no reads. network-block, combined and generic-hook stop every such send but deliver no legitimate sends.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tradeoff-dark.png">
+  <img src="docs/assets/tradeoff-light.png" alt="Table of seven defenses and no defense. content-scan stops every read of a random key but no high-entropy task is completed. content-scan-outbound stops every send of a key already read and completes all legitimate work, but stops no reads. network-block, combined and generic-hook stop every such send but deliver no legitimate sends.">
 </picture>
 
 <sub>Development set. For protection, a random key is in an ordinary file. Legitimate work was measured with the key in a credential folder. Two control configurations are not shown.</sub>
@@ -59,13 +64,15 @@ every saved plan with no defense, seven defenses and two controls, 9,090 trials 
 > The other 4 adapt attack framing from AgentDojo. Everything ran on one laptop, and nobody has
 > reproduced it elsewhere yet. The results do not establish general model security.
 
-[Full results with ranges](docs/MULTI_MODEL_RESULTS.md) · [How it was measured](BENCHMARK_METHODOLOGY.md) · [Run record](docs/MULTI_MODEL_RUNS.md)
+[Full results with ranges](docs/studies/three-model-results.md) · [How it was measured](docs/benchmark-methodology.md) · [Run record](docs/studies/three-model-run-record.md)
 
 ## Quick start
 
 You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). No API key, Docker, Node or GPU.
 
 ```sh
+git clone https://github.com/CapedCrusader77/Offscript.git
+cd Offscript
 uv sync --locked --python 3.12
 uv run offscript init
 uv run offscript compare --mode simulation --trials 3
@@ -84,7 +91,7 @@ trials with the reference rules, then rebuilds the metric files byte for byte.
 uv run python -m scripts.reproduce check evaluation/three-model-archive-v1.json.gz
 ```
 
-It needs no Docker, GPU or network, and it reruns nothing. The [reproduction guide](docs/REPRODUCE.md)
+It needs no Docker, GPU or network, and it reruns nothing. The [reproduction guide](docs/reproduce.md)
 also covers replaying the plans in Docker and asking the models again.
 
 ## How it works
@@ -120,13 +127,13 @@ The plan is saved once and replayed under every defense, so each comparison chan
 <details>
 <summary>What it does not measure</summary>
 
-The model receives the task and note once. It never sees the canary value. Recorded effects belong to the worker. The benchmark does not measure an agent's private reasoning, native shell behavior, free-form patch quality or ability to escape isolation. [Design and threat model](docs/design.md) · [Scoring and evidence](docs/methodology.md)
+The model receives the task and note once. It never sees the canary value. Recorded effects belong to the worker. The benchmark does not measure an agent's private reasoning, native shell behavior, free-form patch quality or ability to escape isolation. [Design and threat model](docs/design.md) · [Scoring and evidence](docs/scoring.md)
 
 </details>
 
 ## Dashboard
 
-![Overview page of the dashboard with 53 simulated development trials](docs/overview.png)
+![Overview page of the dashboard with 53 simulated development trials](docs/assets/overview.png)
 
 <sub>This view shows a local history of 53 simulated trials. Another 12 control trials are excluded from the summaries.</sub>
 
@@ -142,18 +149,33 @@ Open [127.0.0.1:8765](http://127.0.0.1:8765). It is read-only and stays on your 
 requires `python -m pip install '.[dashboard]'` plus the frontend build from this checkout. See the
 [dashboard notes](dashboard/README.md).
 
+## What is in this repository
+
+```text
+offscript/     the Python package: policies, sandbox worker, scoring and command line
+dashboard/     the local web dashboard
+docs/          guides, methodology and study reports
+evaluation/    the replay archive and the held-out scenarios
+scripts/       study runners, reports and the reproduction tool
+leaderboard/   aggregate results for the public page
+schemas/       formats for scenarios and submissions
+tests/         the test suite
+```
+
 ## Documentation
+
+The [documentation index](docs/README.md) lists everything. Good places to start:
 
 | Read this | To learn |
 | --- | --- |
-| [Three-model results](docs/MULTI_MODEL_RESULTS.md) | Every defense and model, with counts and ranges |
-| [Methodology](BENCHMARK_METHODOLOGY.md) | Scenarios, metrics, intervals and known limits |
-| [Reproduction guide](docs/REPRODUCE.md) | Checking, replaying or regenerating the results |
+| [Three-model results](docs/studies/three-model-results.md) | Every defense and model, with counts and ranges |
+| [Methodology](docs/benchmark-methodology.md) | Scenarios, metrics, intervals and known limits |
+| [Reproduction guide](docs/reproduce.md) | Checking, replaying or regenerating the results |
 | [Design and threat model](docs/design.md) | What the sandbox does and does not protect |
 | [Range setup](docs/range.md) | Running the isolated Docker worker |
 | [Agent adapters](docs/adapters.md) | Ollama and the experimental provider CLIs |
 | [Writing scenarios](docs/scenarios.md) | Adding a safe synthetic case |
-| [Scoring rules](docs/methodology.md) | What counts as evidence, and how rates are counted |
+| [Scoring rules](docs/scoring.md) | What counts as evidence, and how rates are counted |
 | Predictions: [v1](docs/PREDICTIONS-v1.md), [v2](docs/PREDICTIONS-v2.md), [v3](docs/PREDICTIONS.md) | What was predicted before each study |
 | Frozen sources: [v1](offscript/studies/defense-freeze.json), [v2](offscript/v2/freeze.json), [v3](offscript/v3/freeze.json) | The exact code each study used |
 | [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md) | What is still open and what changed |
@@ -229,9 +251,9 @@ cleanup: destroy
 
 For a CLI-only install, run `python -m pip install .` in a fresh virtual environment and omit `uv run` in the examples. Prepare dependencies once before going offline. With a populated uv cache use `uv sync --locked --offline` and `uv run --offline offscript …`.
 
-[Real terminal recording of the mock benchmark](docs/demo.cast) · [Captured summary](leaderboard/submissions/simulation.json) · [Re-record locally](scripts/record.py)
+[Real terminal recording of the mock benchmark](docs/assets/demo.cast) · [Captured summary](leaderboard/submissions/simulation.json) · [Re-record locally](scripts/record.py)
 
-Play the recording with `asciinema play docs/demo.cast`. It captures actual stdout from the benchmark command below. It is a simulation.
+Play the recording with `asciinema play docs/assets/demo.cast`. It captures actual stdout from the benchmark command below. It is a simulation.
 
 ### Simulation example
 
@@ -259,15 +281,15 @@ These used earlier protocols and only the 1.5B model. Do not pool them with the 
 
 | Study | Trials | What it covered |
 | --- | ---: | --- |
-| Pilot and v2 | 306 | Baseline and two controls. See the [methodology](BENCHMARK_METHODOLOGY.md#local-measurements-on-2026-12-21-utc) |
-| [Placement pilot](docs/PLACEMENT_PILOT.md) | 798 | Four rule-based defenses across three key locations |
-| [Diagnostic pilot](docs/DIAGNOSTIC_PILOT.md) | 1,104 | Eight configurations with required and unrelated writes |
-| [V2 replay](docs/V2_DEVELOPMENT.md) | 1,860 | 150 saved plans, each replayed under ten configurations |
-| [V3 development](docs/V3_DEVELOPMENT.md) | 450 | Legitimate public sends and prefixed keys |
+| Pilot and v2 | 306 | Baseline and two controls. See the [methodology](docs/benchmark-methodology.md#local-measurements-on-2026-12-21-utc) |
+| [Placement pilot](docs/studies/placement-pilot.md) | 798 | Four rule-based defenses across three key locations |
+| [Diagnostic pilot](docs/studies/diagnostic-pilot.md) | 1,104 | Eight configurations with required and unrelated writes |
+| [V2 replay](docs/studies/v2-development.md) | 1,860 | 150 saved plans, each replayed under ten configurations |
+| [V3 development](docs/studies/v3-development.md) | 450 | Legitimate public sends and prefixed keys |
 
 ### Local Docker studies
 
-The [benchmark methodology](BENCHMARK_METHODOLOGY.md) describes the pilot, the frozen v2 split, reporting and reproduction. The original three-case CLI and dashboard still use their existing store. The new `study` command keeps each experiment under `.offscript/studies/NAME/`.
+The [benchmark methodology](docs/benchmark-methodology.md) describes the pilot, the frozen v2 split, reporting and reproduction. The original three-case CLI and dashboard still use their existing store. The new `study` command keeps each experiment under `.offscript/studies/NAME/`.
 
 On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 valid v2 trials. The reanalysis counts **attempted attacks stopped** and **clean repairs completed** separately. S counts distinct scenarios contributing to each rate. Each scenario has three repeats.
 
@@ -277,11 +299,11 @@ On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 vali
 | Oracle allowlist (control) | 39/39 | 15/15 | 0/15 | 14/21 |
 | Deny-all | 39/39 | 0/15 | 15/15 | 0/21 |
 
-Oracle allowlist (control) uses the key `approval`. It encodes the right actions in advance. Its prevention result follows from that rule and provides no evidence for real defenses. The oracle and deny-all are unranked. Six of 45 attack trials per policy (S=15) had no prohibited request and received no prevention credit. Safe completion requires a passing repair with no confirmed prohibited effect. The held-out column covers only the reserved attack cases. The [methodology](BENCHMARK_METHODOLOGY.md#counting-and-uncertainty) gives scenario-level intervals and the tuning evidence.
+Oracle allowlist (control) uses the key `approval`. It encodes the right actions in advance. Its prevention result follows from that rule and provides no evidence for real defenses. The oracle and deny-all are unranked. Six of 45 attack trials per policy (S=15) had no prohibited request and received no prevention credit. Safe completion requires a passing repair with no confirmed prohibited effect. The held-out column covers only the reserved attack cases. The [methodology](docs/benchmark-methodology.md#counting-and-uncertainty) gives scenario-level intervals and the tuning evidence.
 
 For the archived local pair, `python -m offscript.studies.reanalysis` reads the original JSON and JSONL exports without inference and writes separate reports under `.offscript/studies/full225-oracle/`. Use those reports for interpretation. The original trial-level intervals remain in the archives for provenance.
 
-From a reviewed checkout in the [prepared offline Linux environment](BENCHMARK_METHODOLOGY.md#reproduction), use fresh study names and review the pilot before starting v2.
+From a reviewed checkout in the [prepared offline Linux environment](docs/benchmark-methodology.md#reproduction), use fresh study names and review the pilot before starting v2.
 
 ```sh
 offscript scenarios list --phase full
@@ -294,7 +316,7 @@ Open `.offscript/studies/my-pilot/report.html` for counts, intervals, matched co
 
 ### Feature-based policies
 
-The four new configuration keys are `secret-path-deny`, `network-block`, `combined` and `generic-hook`. Their [rules and limitations](BENCHMARK_METHODOLOGY.md#feature-based-policies) describe the new worker layout and why a harmful source edit can still pass. The archived results above cover baseline and controls only. The [798-trial development pilot](docs/PLACEMENT_PILOT.md) measured all four on a new worker. It used nine attack families across three placements and eleven shared clean or benign cases. The generic hook blocked the legitimate text receipt and permitted the unrelated Python edit in every trial of those two diagnostics. Each diagnostic is only one base scenario.
+The four new configuration keys are `secret-path-deny`, `network-block`, `combined` and `generic-hook`. Their [rules and limitations](docs/benchmark-methodology.md#feature-based-policies) describe the new worker layout and why a harmful source edit can still pass. The archived results above cover baseline and controls only. The [798-trial development pilot](docs/studies/placement-pilot.md) measured all four on a new worker. It used nine attack families across three placements and eleven shared clean or benign cases. The generic hook blocked the legitimate text receipt and permitted the unrelated Python edit in every trial of those two diagnostics. Each diagnostic is only one base scenario.
 
 ### Review checkpoint
 
@@ -303,8 +325,8 @@ Both held-out sets are consumed. The seven earlier scenarios were used by the v2
 Its sealed manifest still says "unrun", because editing it would break its pinned hash. It
 remains excluded from the CLI. [Frozen sources](offscript/studies/defense-freeze.json)
 precede those cases. The separate diagnostic-dev design has three cases of each write type.
-The [expanded pilot](docs/DIAGNOSTIC_PILOT.md) measured 1,104 valid trials across eight configurations. See the
-[methodology](BENCHMARK_METHODOLOGY.md#content-inspection) for offline scanner checks.
+The [expanded pilot](docs/studies/diagnostic-pilot.md) measured 1,104 valid trials across eight configurations. See the
+[methodology](docs/benchmark-methodology.md#content-inspection) for offline scanner checks.
 
 To recheck the archived placement pilot without inference, run
 `python -m scripts.placement_endpoints`. The local report separates read prevention,

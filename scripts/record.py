@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory() as tmp:
         "3",
     ]
     start = time.perf_counter()
-    with (root / "docs/demo.cast").open("w", encoding="utf8", newline="\n") as cast:
+    with (root / "docs/assets/demo.cast").open("w", encoding="utf8", newline="\n") as cast:
         print(
             json.dumps(
                 {

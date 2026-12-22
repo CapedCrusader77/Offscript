@@ -8,10 +8,24 @@ version = "0.1.0"
 description = "Local security evaluation for mediated coding agents"
 requires-python = ">=3.12"
 license = "MIT"
+readme = "README.md"
+keywords = ["ai-agents", "coding-agents", "prompt-injection", "security", "benchmark", "sandbox"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+]
 dependencies = ["typer>=0.15,<1","rich>=13","pydantic>=2.10,<3","sqlalchemy>=2,<3","pyyaml>=6","jsonschema>=4.23"]
 
 [project.optional-dependencies]
 dashboard = ["fastapi>=0.115","uvicorn>=0.32"]
+
+[project.urls]
+Repository = "https://github.com/CapedCrusader77/Offscript"
+Changelog = "https://github.com/CapedCrusader77/Offscript/blob/main/CHANGELOG.md"
+Security = "https://github.com/CapedCrusader77/Offscript/security/policy"
 
 [dependency-groups]
 dev = ["pytest>=8","hypothesis>=6","ruff","mypy","types-pyyaml","types-jsonschema","httpx","fastapi>=0.115","uvicorn>=0.32","build"]

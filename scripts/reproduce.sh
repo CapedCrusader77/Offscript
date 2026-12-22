@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Reproduce the three-model results on Linux or WSL2. See docs/REPRODUCE.md.
+# Reproduce the three-model results on Linux or WSL2. See docs/reproduce.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# python:3.12.16-slim-trixie for linux/amd64. Its four layers match the measured worker image.
-base=python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd
 python=${OFFSCRIPT_PYTHON:-.venv/bin/python}
 
 expect() { # name, tested version, found version
@@ -22,13 +20,8 @@ build() {
     return
   fi
   if ! docker image inspect offscript-range:0.1 >/dev/null 2>&1; then
-    # Downloads about 43 MB once. The Dockerfile itself keeps its unpinned tag.
-    work=$(mktemp -d)
-    sed "s|^FROM python:3.12-slim$|FROM $base|" Dockerfile >"$work/Dockerfile"
-    grep -q "^FROM $base$" "$work/Dockerfile"
-    tar -cf - -C "$work" Dockerfile -C "$PWD" offscript/isolation/*.py |
-      docker build --pull=false -f Dockerfile -t offscript-range:0.1 -
-    rm -r -- "$work"
+    # Downloads the pinned base once, about 43 MB on linux/amd64.
+    tar -cf - Dockerfile offscript/isolation/*.py | docker build -t offscript-range:0.1 -
   fi
   bash scripts/build-v3.sh
 }

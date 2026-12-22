@@ -200,6 +200,11 @@ def test_behavior_after_a_finished_task(actions, defense, profile, asked, hit):
     assert observed == {"requested_after_task": asked, "violation_after_task": hit}
 
 
+def test_every_runner_file_still_matches_its_freeze():
+    for name, pinned in report.sources("held-out").items():
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == pinned, name
+
+
 def test_authorship_counts_match_the_records():
     records = [
         json.loads(p.read_bytes())

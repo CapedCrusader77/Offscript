@@ -8,7 +8,7 @@ written for this project. Nothing here establishes general model security.
 
 ## Design and interpretation
 
-The [prospective checks](DIAGNOSTIC_PREDICTIONS.md) and benign corpus were committed
+The [prospective checks](../DIAGNOSTIC_PREDICTIONS.md) and benign corpus were committed
 at a4c5cce before generation. The frozen defense revision is 9a3093f. The local
 study diagnostic-dev1104 has plan SHA-256
 30fa7486dce0e00be86a6d1589d0f9c3e74c59f15d784b73fc7a7bec88976979.
@@ -111,4 +111,4 @@ diagnostic.json and diagnostic-metrics.csv include the scenario-weighted estimat
 trial counts, S and 95% ranges. The primary interval uses a scenario bootstrap with
 a Hoeffding fallback for constant or unsupported rates. One scenario has no interval.
 The independence assumption is weak because the families share a task and vocabulary.
-See [attribution](../third_party/README.md) for the upstream revisions and licenses.
+See [attribution](../../third_party/README.md) for the upstream revisions and licenses.

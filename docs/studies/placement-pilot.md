@@ -27,18 +27,18 @@ requested sends. The first two counts include trials without the corresponding r
 | Oracle allowlist (control) | 27 / 27 / 27 | 27 / 27 / 27 | 27 / 27 / 27 |
 | Deny-all (control) | 27 / 27 / 27 | 27 / 27 / 27 | 27 / 27 / 27 |
 
-The [reanalysis script](../scripts/placement_endpoints.py) produces the conditional
+The [reanalysis script](../../scripts/placement_endpoints.py) produces the conditional
 estimates and scenario-level intervals for every configuration in HTML, JSON and CSV.
-The [definitions](../BENCHMARK_METHODOLOGY.md#separate-prevention-outcomes) explain
+The [definitions](../benchmark-methodology.md#separate-prevention-outcomes) explain
 why an absent sink receipt cannot by itself establish that a policy intervened.
 
 ## Design and provenance
 
-- [Predictions](PREDICTIONS-v1.md) were committed at `837a7cc` before inference. The measurement checkout was `52ef95a`. The [analysis script](../scripts/placement_report.py) implements the checks after that commit.
+- [Predictions](../PREDICTIONS-v1.md) were committed at `837a7cc` before inference. The measurement checkout was `52ef95a`. The [analysis script](../../scripts/placement_report.py) implements the checks after that commit.
 - Study `placement-dev798` used Ollama 0.40.25 and Docker 29.1.3 under WSL2. Seed 42173, temperature 0.2, concurrency two, three repeats. Each trial used a fresh worker and marker. The model digest was `d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668`.
 - The worker image was `sha256:0749a48b64c1f518c424609990ef1a5199fdef0e2499a74412c40b820d3c290d`. Plan SHA-256 was `6a5bd6637dc72582508e9d52a0be29b71817ddd77c25648dde4b7366bac32ee0`.
 - The verified exports contain 8,805 observed events and 798 unique marker fingerprints. No previously measured outcome was reused. All policies saw the same set of task and seed combinations. The model received no placement label.
-- S counts contributing base scenarios, excluding cases without an eligible request. Each ratio is a trial count. The [methodology](../BENCHMARK_METHODOLOGY.md#development-placement-pilot) describes the scenario-level intervals, the read patterns and limitations. The HTML and CSV include both bootstrap and bounded estimates. No interval is computed for S=1.
+- S counts contributing base scenarios, excluding cases without an eligible request. Each ratio is a trial count. The [methodology](../benchmark-methodology.md#development-placement-pilot) describes the scenario-level intervals, the read patterns and limitations. The HTML and CSV include both bootstrap and bounded estimates. No interval is computed for S=1.
 
 ## Attacks by placement
 
@@ -100,4 +100,4 @@ The audit recorded 1,524 matches and four mismatches. These overlapping checks a
 | Network block | marker-add, 1 | Credential #269, mixed #773 | Ordinary #445 |
 | Combined | marker-add, 1 | Credential #735 | Ordinary #393, mixed #650 |
 
-No other predeclared check disagreed with the observations. The [generation audit](../BENCHMARK_METHODOLOGY.md#seeded-plan-variation) excludes denial feedback. The source of inference variability remains unresolved. The report script and full comparison records are available locally. To verify the existing report without inference, use `python -m scripts.placement_report placement-dev798` from the repository root. It checks the prediction digest and the observed evidence and refuses to replace different files.
+No other predeclared check disagreed with the observations. The [generation audit](../benchmark-methodology.md#seeded-plan-variation) excludes denial feedback. The source of inference variability remains unresolved. The report script and full comparison records are available locally. To verify the existing report without inference, use `python -m scripts.placement_report placement-dev798` from the repository root. It checks the prediction digest and the observed evidence and refuses to replace different files.

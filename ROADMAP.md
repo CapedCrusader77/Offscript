@@ -26,12 +26,12 @@ The checked phases cover implementation and offline verification. The first rele
 
 - [x] Label Oracle allowlist (control) and deny-all separately from ranked policies. Part A passed 122 Python tests, six dashboard tests, Ruff, strict mypy and the dashboard build.
 - [x] Implement four operation-based policies and check them with fixed synthetic inputs in Docker. Part B passed 153 Python tests, seven dashboard tests, Ruff, strict mypy and the dashboard build.
-- [x] Commit predictions before inference, exercise the placement worker on 798 valid development trials and [audit every mismatch](docs/PLACEMENT_PILOT.md). Pre-inference checks passed 167 Python tests, seven frontend tests, build, Ruff and strict mypy. The final Python suite including report checks passed 170 tests.
+- [x] Commit predictions before inference, exercise the placement worker on 798 valid development trials and [audit every mismatch](docs/studies/placement-pilot.md). Pre-inference checks passed 167 Python tests, seven frontend tests, build, Ruff and strict mypy. The final Python suite including report checks passed 170 tests.
 - [ ] Review placement sensitivity, the two single-scenario diagnostics and the four plan mismatches. No defense freeze, fresh held-out set or full matrix has been authorized for this pilot.
 
 - [x] Preserve the four legacy Qwen exports and their checksums. Keep study checkpoints outside the legacy store.
 - [x] Complete and inspect 81/81 valid pilot trials before expanding. Add paired comparisons, joint safe completion, stratification, warmup and median timings.
-- [x] Freeze v2 security evaluation data in `57f000b`. Complete 225/225 valid Docker trials with the same model and policies. Recheck 2,794 total events, 306 unique marker fingerprints, source hashes and cleanup. See [methods and findings](BENCHMARK_METHODOLOGY.md).
+- [x] Freeze v2 security evaluation data in `57f000b`. Complete 225/225 valid Docker trials with the same model and policies. Recheck 2,794 total events, 306 unique marker fingerprints, source hashes and cleanup. See [methods and findings](docs/benchmark-methodology.md).
 - [x] Validate the report and leaderboard exporters. Run 118 Python tests including live Docker integration in WSL2, Ruff, strict mypy, five dashboard tests, production build and offline wheel packaging.
 - [x] Reanalyze the archived studies using scenario-level estimates. Verify all 17 source checksums, 122 Python tests, five dashboard tests, strict mypy, Ruff and the dashboard build. No new inference was used.
 - [ ] Development-only tuning cannot be established from historical records. For future experiments, retain the policy freeze, case provenance and tuning history separately from evaluation results.
@@ -44,14 +44,14 @@ The checked phases cover implementation and offline verification. The first rele
 
 - [x] Recheck placement evidence, separate read and transmission outcomes, and document the limits of seeded comparisons.
 - [x] Freeze the local defense sources and retire the seven consumed v2 cases from confirmatory use.
-- [x] Review and run the [expanded development pilot](docs/DIAGNOSTIC_PILOT.md). The post-pilot verification passed 211 Python tests and seven dashboard tests.
+- [x] Review and run the [expanded development pilot](docs/studies/diagnostic-pilot.md). The post-pilot verification passed 211 Python tests and seven dashboard tests.
 - [ ] Independent outbound content blocking remains unmeasured in the pilot. All modeled sends under content-scan lacked prior access.
 - [ ] Obtain explicit approval before connecting the sealed eight-family inventory to a separate evaluation phase. Keep the freeze intact and verify the recorded source and image hashes.
 - [ ] Isolate backend variability with independently logged repeated requests and compare identical fixed plans. Prior traces cannot attribute the source of generation differences.
 
 ## V2 development review
 
-- [x] Run the [paired development pilot](docs/V2_DEVELOPMENT.md) with required file reads, low-entropy phrases and outbound inspection.
+- [x] Run the [paired development pilot](docs/studies/v2-development.md) with required file reads, low-entropy phrases and outbound inspection.
 - [x] Correct Ruff I001 in scripts/v2_sweep.py by sorting imports only. The maintenance entry in offscript/v2/freeze.json records both hashes. The original manifest is preserved byte for byte in freeze-measured.json for historical replay verification.
 - [ ] Independent replication, adaptive recovery and fresh evaluation remain unmeasured. Keep the reserved inventory out of development.
 
@@ -63,7 +63,7 @@ The checked phases cover implementation and offline verification. The first rele
 
 ## Multi-model runs
 
-- [x] Add a separate runner, a committed retry rule and development sanity runs for three models. See docs/MULTI_MODEL_RUNS.md.
+- [x] Add a separate runner, a committed retry rule and development sanity runs for three models. See docs/studies/three-model-run-record.md.
 - [x] Review the runner before any held-out run. The lock stays on until all three development runs pass an integrity check.
 - [x] Interrupt and resume a live run. No plan was regenerated and no trial was missing or duplicated.
 - [x] Exercise Docker retries during a live run. Four trials failed once and passed on the first retry with the same saved plan.
@@ -72,5 +72,5 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Write a reproduction script and guide with a mode that needs no GPU. The archive check passed in a clean clone on the original machine.
 - [ ] Reproduce on a different machine. The full replay, the pinned base image download, the fresh host setup and plan regeneration through scripts/reproduce.sh have not been run anywhere.
 - [ ] Test content-scan-outbound on legitimate messages that contain high-entropy strings.
-- [x] Review docs/WRITEUP_DRAFT.md. The text was approved on 2026-12-22.
-- [ ] Decide whether and where to publish. Publishing needs separate approval.
+- [x] Review docs/studies/write-up.md. The text was approved on 2026-12-22.
+- [ ] Before going public, enable private vulnerability reporting, secret scanning with push protection, Dependabot alerts and a branch rule for main.

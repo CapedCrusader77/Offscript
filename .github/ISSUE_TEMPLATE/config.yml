@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/CapedCrusader77/Offscript/security/advisories/new
+    about: Do not open a public issue for isolation failures, data exposure or unsafe CI behavior.

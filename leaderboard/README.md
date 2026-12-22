@@ -33,4 +33,4 @@ The validator rejects duplicate JSON fields, inconsistent counts, future dates, 
 
 ## Publication
 
-For a reviewed GitHub repository, enable GitHub Pages with GitHub Actions as the source and protect `main` and the `github-pages` environment. The Pages workflow builds from main and passes only the generated static directory to a separate deployment job. Only that job has Pages and OIDC write permissions. It never checks out contributor code. No publication is required for local use.
+For a reviewed GitHub repository, enable GitHub Pages with GitHub Actions as the source and protect `main` and the `github-pages` environment. The Pages workflow runs only when a maintainer starts it from the Actions tab. It builds from main and passes only the generated static directory to a separate deployment job. Only that job has Pages and OIDC write permissions. It never checks out contributor code. No publication is required for local use.

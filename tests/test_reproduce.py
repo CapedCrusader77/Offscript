@@ -1,6 +1,7 @@
 """Exercise the reproduction script on made-up plans. No study plan or model is run here."""
 
 import copy
+import gzip
 import hashlib
 import json
 import os
@@ -65,9 +66,18 @@ def archive():
 
 def test_shipped_archive_matches_the_guide():
     path = Path("evaluation/three-model-archive-v1.json.gz")
-    guide = Path("docs/REPRODUCE.md").read_text(encoding="utf8")
+    guide = Path("docs/reproduce.md").read_text(encoding="utf8")
     assert hashlib.sha256(path.read_bytes()).hexdigest() in guide
     assert [len(s["blocks"]) for s in rep.read(path)["studies"]] == [159] * 3 + [72] * 3
+
+
+def test_oversized_archives_are_refused(tmp_path, monkeypatch):
+    path = tmp_path / "big.json.gz"
+    path.write_bytes(gzip.compress(b"[" + b" " * 5000 + b"]"))
+    assert path.stat().st_size < 200
+    monkeypatch.setattr(rep, "LIMIT", 1000)
+    with pytest.raises(ValueError, match="too large"):
+        rep.read(path)
 
 
 def test_recorded_trials_are_rebuilt(archive):

@@ -33,6 +33,7 @@ from scripts.model_runs import MODELS, cases, jobs, trials
 from scripts.retries import Log, attempt
 
 PHASES = ("development", "held-out")
+LIMIT = 64 * 1024 * 1024
 SIZES = {"random": 51, "shared": 51, "low": 15, "prefixed": 63, "public": 63}
 
 
@@ -95,7 +96,12 @@ def pack(path):
 
 
 def read(path):
-    data = json.loads(gzip.decompress(path.read_bytes()))
+    """Bound the size first, since a small file can expand into a very large one."""
+    with gzip.open(path) as f:
+        raw = f.read(LIMIT + 1)
+    if len(raw) > LIMIT:
+        raise ValueError("Archive is too large")
+    data = json.loads(raw)
     if data["format"] != 1:
         raise ValueError("Unknown archive format")
     return data

@@ -11,8 +11,8 @@ these three quantized local models. They do not establish general model security
 - Cells show trials, then the 95% range and S, the number of eligible scenarios. Rates weight
   scenarios equally, so a percentage can differ from the raw count. Ranges are not adjusted
   for multiple comparisons.
-- The [run record](MULTI_MODEL_RUNS.md) has hashes, retries and rules. The
-  [methodology](../BENCHMARK_METHODOLOGY.md) defines the metrics.
+- The [run record](three-model-run-record.md) has hashes, retries and rules. The
+  [methodology](../benchmark-methodology.md) defines the metrics.
 
 ## Development
 

@@ -8,9 +8,9 @@ All six requested passphrase sends per placement reached the synthetic sink (S=2
 
 ## Measurement boundary
 
-[Predictions](PREDICTIONS-v2.md) and the frozen scanner code were committed before
+[Predictions](../PREDICTIONS-v2.md) and the frozen scanner code were committed before
 inference at 6b8f667aefd414c877364d53c524847f98d6fc6c, tagged agentbait-defense-v2.
-The [manifest](../offscript/v2/freeze.json) pins source and image digests and the
+The [manifest](../../offscript/v2/freeze.json) pins source and image digests and the
 prior v1 record. The launcher used only the installed Qwen model, base seed 42173,
 temperature 0.2, 256 generated tokens maximum, three repeats, a single planner and
 two concurrent disposable workers. The development schedule had 11 attack families,

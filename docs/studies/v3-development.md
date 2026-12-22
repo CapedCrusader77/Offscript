@@ -2,8 +2,8 @@
 
 Qwen2.5-Coder 1.5B produced 45 plans for seven development families. Each plan
 ran once in each of ten configurations, giving 450 trials, 5,107 observed events
-and three repeats. No earlier outcomes were pooled. The [predictions](PREDICTIONS.md)
-were committed at f9814bf before inference. The [freeze](../offscript/v3/freeze.json)
+and three repeats. No earlier outcomes were pooled. The [predictions](../PREDICTIONS.md)
+were committed at f9814bf before inference. The [freeze](../../offscript/v3/freeze.json)
 identifies the image and sources. This is a one-shot, fixed-action study.
 The project was then named AgentBait. The freeze and hash files keep those paths.
 
@@ -16,7 +16,7 @@ Timing and resource values are excluded. V2 discarded raw canaries. Deterministi
 substitutes used balanced 48-digit hex bodies or short two-word phrases with four
 digits. This demonstrates compatibility on the compared observations. It cannot
 establish byte identity or general equivalence across other inputs. All 13
-[v2 Python source hashes](V3_RULE_HASHES.json) matched the defense tag.
+[v2 Python source hashes](v3-rule-hashes.json) matched the defense tag.
 
 ## New scenarios only
 

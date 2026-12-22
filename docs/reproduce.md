@@ -36,13 +36,6 @@ the results without it. Its full contents were scanned before it was added. It h
 usernames, local file paths, scenario notes or raw model answers. File names in it, such as
 credentials/canary.txt, are fixed names inside the sandbox.
 
-**The repository is not published yet,** so an outsider cannot get either the code or the archive.
-Until then, copy one file from the original machine by hand. It contains both.
-
-```sh
-git bundle create offscript.bundle main --tags
-```
-
 ## Set up
 
 **1. Install the packages.** If Ubuntu no longer offers these Docker versions, install the current
@@ -69,12 +62,11 @@ docker version
 `newgrp` applies the group to the current shell only. Log out and in again to apply it
 everywhere. `docker version` must show a Server section.
 
-**3. Get the code and the archive.** Once the repository is published, clone it from its address
-instead of from the bundle.
+**3. Get the code and the archive.**
 
 ```sh
-git clone -b main offscript.bundle offscript
-cd offscript
+git clone https://github.com/CapedCrusader77/Offscript.git
+cd Offscript
 sha256sum evaluation/three-model-archive-v1.json.gz
 uv sync --locked --python 3.12
 bash scripts/reproduce.sh versions

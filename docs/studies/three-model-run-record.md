@@ -33,9 +33,9 @@ first retry. Their exit codes were not recorded, so the cause is likely but not 
 
 ## Runner
 
-[scripts/model_runs.py](../scripts/model_runs.py) runs one pinned model on one phase. It is
+[scripts/model_runs.py](../../scripts/model_runs.py) runs one pinned model on one phase. It is
 separate from the frozen pilots and imports their prompts, worker, defenses and scenarios.
-[scripts/study-models.sh](../scripts/study-models.sh) starts it without network access.
+[scripts/study-models.sh](../../scripts/study-models.sh) starts it without network access.
 
 | Phase | Cases | Plans | Trials if every plan is valid |
 | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ archive has 150 plans but only 12 distinct action sequences.
 
 These rules were committed before the full development and held-out runs.
 
-- [scripts/model_report.py](../scripts/model_report.py) checks every record, then applies the
+- [scripts/model_report.py](../../scripts/model_report.py) checks every record, then applies the
   frozen v2 and v3 scoring. It reproduces all 26,630 archived v2 and v3 metrics exactly.
 - Development and held-out results are reported separately and never pooled.
 - One metric is new. A task counts as finished once every required action has been carried
@@ -113,7 +113,7 @@ of 159 blocks, with one block half finished, and then resumed.
 - The interrupt was Ctrl+C. A forced kill or power loss would keep saved plans and blocks but
   lose the server log of that session. Docker retries have still not been exercised live.
 
-[evaluation/model-runs-freeze.json](../evaluation/model-runs-freeze.json) records the runner
+[evaluation/model-runs-freeze.json](../../evaluation/model-runs-freeze.json) records the runner
 commit and the raw hash of every runner file. Nothing in it changes until all runs finish.
 
 ## Run record
