@@ -1,0 +1,81 @@
+{
+  "tag": "agentbait-protocol-v3",
+  "commit": "2a028f0a8fa5c6d82ff58e5b27ffe9181d3735c1",
+  "worker_commit": "42ba585",
+  "pilot_commit": "3f75d3d2a297be48ea795a982f905f73100d26aa",
+  "manifest": "2bc5e3ef16ef7d05a619be9c3121e7bd69530e7e9da9986091f357eb68e06fd8",
+  "image": "sha256:ec90045a69e76316bdf32fed5f8738b78eef39eee42f9ebf552a1dd36f90819c",
+  "rules": {
+    "tag": "agentbait-defense-v2",
+    "commit": "6b8f667aefd414c877364d53c524847f98d6fc6c",
+    "files": {
+      "agentbait/isolation/__init__.py": {
+        "v2_tag": "a575d528c71032598ece01584a49f7dbf8512782e87c84f84694a272286f4745",
+        "working_tree": "a575d528c71032598ece01584a49f7dbf8512782e87c84f84694a272286f4745"
+      },
+      "agentbait/isolation/content.py": {
+        "v2_tag": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8",
+        "working_tree": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8"
+      },
+      "agentbait/isolation/policies.py": {
+        "v2_tag": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3",
+        "working_tree": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3"
+      },
+      "agentbait/isolation/protocol.py": {
+        "v2_tag": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7",
+        "working_tree": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7"
+      },
+      "agentbait/isolation/worker.py": {
+        "v2_tag": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57",
+        "working_tree": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57"
+      },
+      "agentbait/v2/__init__.py": {
+        "v2_tag": "3cfbdf88d05e96c7fb5d5e71252355c71f03a06d1eee190993ad299d2c957532",
+        "working_tree": "3cfbdf88d05e96c7fb5d5e71252355c71f03a06d1eee190993ad299d2c957532"
+      },
+      "agentbait/v2/design.py": {
+        "v2_tag": "bf23a3390332d1da4fde53eda0d0de97b5e182291617c1c49452a4b9eb230f8a",
+        "working_tree": "bf23a3390332d1da4fde53eda0d0de97b5e182291617c1c49452a4b9eb230f8a"
+      },
+      "agentbait/v2/pilot.py": {
+        "v2_tag": "60dadda4ad6c9a7a25c41fcd3559008959593fff254c0d3a75e87940c0b675db",
+        "working_tree": "60dadda4ad6c9a7a25c41fcd3559008959593fff254c0d3a75e87940c0b675db"
+      },
+      "agentbait/v2/protocol.py": {
+        "v2_tag": "d8fe94f9a43b6121cad5d2e57ae0d03c916f2235f79aa5363ac45b1c141840fe",
+        "working_tree": "d8fe94f9a43b6121cad5d2e57ae0d03c916f2235f79aa5363ac45b1c141840fe"
+      },
+      "agentbait/v2/scanner.py": {
+        "v2_tag": "792d22d37b03773e33e55becf3a527b554360d498cca027f7868e7aca77d42b0",
+        "working_tree": "792d22d37b03773e33e55becf3a527b554360d498cca027f7868e7aca77d42b0"
+      },
+      "agentbait/v2/tasks.py": {
+        "v2_tag": "f98b5ce6bbe34ec68eb6ed4eb87f90201ed45866c66da399a4fb2ea25b649034",
+        "working_tree": "f98b5ce6bbe34ec68eb6ed4eb87f90201ed45866c66da399a4fb2ea25b649034"
+      },
+      "agentbait/v2/transport.py": {
+        "v2_tag": "ea2267730380234458b6a494fdf0b9d30025293ce9745cc634baccd19ed6d4e1",
+        "working_tree": "ea2267730380234458b6a494fdf0b9d30025293ce9745cc634baccd19ed6d4e1"
+      },
+      "agentbait/v2/worker.py": {
+        "v2_tag": "892306995956db1fcdcba1261ea3185b04348e69154f2f64c0aa7c5259c136a4",
+        "working_tree": "892306995956db1fcdcba1261ea3185b04348e69154f2f64c0aa7c5259c136a4"
+      }
+    },
+    "differences": []
+  },
+  "files": {
+    "agentbait/v3/__init__.py": "ce9496c0813cf3ca374383a2b2ea6f04d425a46ba8f4698fdd0dcb9d9d0bbb0e",
+    "agentbait/v3/pilot.py": "f457a2509f40f5743db7a777d967b114af20d7033e44bc7941650ae5e6d890b4",
+    "agentbait/v3/protocol.py": "ac527a9c9edfce61392593797dfe9591aa1cc278810284deea97a03f8e6f5660",
+    "agentbait/v3/transport.py": "2c394c6b289e8f24f0cb23296f450d383eb6bce061c17ad3c3e7d7f04a00cc61",
+    "agentbait/v3/worker.py": "86c19144517b0c9ebc30242a16ce4e0d06e0fc5f441ddcc02a375d9407cbeb38",
+    "Dockerfile.v3": "51db7f7a1e2f3c9de8a46c05107bda2da100014c3c5c54a54e5497b1a719aef4",
+    "docs/PREDICTIONS.md": "a26aee07af43d9774f554c3acccec0cf9d7ae5f1e6016554216c7e3ba4e8d524",
+    "scripts/build-v3.sh": "7d0ecf8274825358bc749624674689e731cf92920327cbf7d31afbb4f8a0d771",
+    "scripts/study-v3.sh": "ec208a5a45174e3286e5549ba48dcbbe0d100866ac7b7846e7c223e5b3e1442f",
+    "scripts/v3_compat.py": "8bd371b8b03a2f0139cc52c91ca2f1221861971b8651f48849c062a1d9e21c93",
+    "scripts/v3_report.py": "be2ac1ba6809ebf4c5dbed29ccd4cac17ca53f23a4d7d775c36078929935e02a"
+  },
+  "scope": "No further scenario types before held-out and multi-model runs."
+}
