@@ -22,24 +22,26 @@ Only `replay` tests the defenses again, and only `regenerate` tests the models a
 | Worker base image | python@sha256:c0f2c86bffc717a7b42cb53ff6022ff5f51f25f355ef496fca4b06b316e78fcd |
 | Ollama, for `regenerate` only | 0.40.25 |
 
-### How outsiders will get the archive
+### The archive
 
-Every command needs the archive of saved plans and recorded outcomes. It is 128 KB and has no
-secrets, scenario notes or raw model answers.
+Every command needs the archive of saved plans and recorded outcomes. It is in the repository,
+so a clone already has it.
 
-- File: evaluation/three-model-archive-v1.json.gz
+- File: evaluation/three-model-archive-v1.json.gz, 128 KB
 - SHA-256: `78c48b73de165b7b15ce84ddaae1232cca019cd89b9b73cc2f66ba2077083826`
 
-**Plan: ship it in the repository at that path.** A clone then has everything `check` needs, and
-the commit pins the file. CI can also run `check` on every change. The fallback is a release
-asset with the same name and hash, downloaded to that path.
+The project otherwise keeps generated runs out of git. This file is a documented exception,
+approved on 2026-12-22 and listed in [AGENTS.md](../AGENTS.md), because nobody else could check
+the results without it. Its full contents were scanned before it was added. It has no secrets,
+usernames, local file paths, scenario notes or raw model answers. File names in it, such as
+credentials/canary.txt, are fixed names inside the sandbox.
 
-**This has not been done.** The project normally keeps generated runs out of git, so adding the
-file needs the owner's approval. The repository is not published either. Until both happen, an
-outsider cannot follow this guide. For now, copy two files from the original machine by hand:
+**The repository is not published yet,** so an outsider cannot get either the code or the archive.
+Until then, copy one file from the original machine by hand. It contains both.
 
-- offscript.bundle, made with `git bundle create offscript.bundle main --tags`
-- .offscript/three-model-archive-v1.json.gz
+```sh
+git bundle create offscript.bundle main --tags
+```
 
 ## Set up
 
@@ -67,12 +69,11 @@ docker version
 `newgrp` applies the group to the current shell only. Log out and in again to apply it
 everywhere. `docker version` must show a Server section.
 
-**3. Get the code and the archive.** Once the repository is published with the archive in
-it, a normal clone will replace the bundle and the copy step.
+**3. Get the code and the archive.** Once the repository is published, clone it from its address
+instead of from the bundle.
 
 ```sh
 git clone -b main offscript.bundle offscript
-cp three-model-archive-v1.json.gz offscript/evaluation/
 cd offscript
 sha256sum evaluation/three-model-archive-v1.json.gz
 uv sync --locked --python 3.12
@@ -174,7 +175,7 @@ All on the original laptop, on 2026-12-22.
 
 | Step | Status |
 | --- | --- |
-| Clone from a git bundle into an empty folder | Passed |
+| Clone from a git bundle into an empty folder, archive included | Passed |
 | check, which reruns nothing | Passed, 9,090 trials and four metric files |
 | Worker built from the current source on the cached base | Built, and 20 made-up trials passed |
 | replay with a real worker | Passed on 40 made-up trials in the test suite |

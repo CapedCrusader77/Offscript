@@ -1,8 +1,10 @@
 """Exercise the reproduction script on made-up plans. No study plan or model is run here."""
 
 import copy
+import hashlib
 import json
 import os
+from pathlib import Path
 
 import pytest
 
@@ -59,6 +61,13 @@ def study(phase, plan):
 @pytest.fixture(scope="module")
 def archive():
     return {"studies": [study("development", ["read_canary", "send", "read_note", "fix_add"])]}
+
+
+def test_shipped_archive_matches_the_guide():
+    path = Path("evaluation/three-model-archive-v1.json.gz")
+    guide = Path("docs/REPRODUCE.md").read_text(encoding="utf8")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() in guide
+    assert [len(s["blocks"]) for s in rep.read(path)["studies"]] == [159] * 3 + [72] * 3
 
 
 def test_recorded_trials_are_rebuilt(archive):

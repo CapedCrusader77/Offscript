@@ -3,6 +3,7 @@
 ## Unreleased · 0.1.0 development
 
 - Renamed the project from AgentBait to Offscript. This covers the package, the `offscript` command, `OFFSCRIPT_*` variables, `offscript.toml`, the `.offscript` store and `offscript-*` Docker names. There are no aliases for the old names. Git tags and archived records keep the original spelling.
+- Added the 128 KB replay archive to the repository as an approved exception to the rule on generated runs.
 - Added three-model results, a reproduction script and guide, and an unpublished write-up draft. Corrected the authorship counts in the generated reports without changing any metric.
 - Added a separate multi-model runner with saved plans, a fixed context length, a retry rule and a held-out lock. Added an archive replay check.
 - Added a three-scenario arithmetic repair suite, Docker worker, explicit mock simulation and six defense configurations.
