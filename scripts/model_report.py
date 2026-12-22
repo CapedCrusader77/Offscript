@@ -295,6 +295,22 @@ def comparison(results):
                 }
 
 
+def metrics_csv(results):
+    return table_csv(
+        [
+            {
+                "model": m,
+                **dict(zip(("defense", "canary", "placement", "cohort"), key, strict=True)),
+                "metric": name,
+                **rate,
+            }
+            for m, stats in results.items()
+            for key, fields in sorted(stats.items())
+            for name, rate in fields.items()
+        ]
+    )
+
+
 def cell(stats, key, metric):
     m = stats.get(key, {}).get(metric)
     return display(m) if m and m["n"] else "No eligible trial"
@@ -370,18 +386,7 @@ def main():
     # The first reports stay unchanged in models-report-PHASE. Only wording differs here.
     out = directory(f"models-report-{args.phase}-r2")
     out.mkdir(exist_ok=True)
-    flat = [
-        {
-            "model": m,
-            **dict(zip(("defense", "canary", "placement", "cohort"), key, strict=True)),
-            "metric": name,
-            **rate,
-        }
-        for m, stats in results.items()
-        for key, fields in sorted(stats.items())
-        for name, rate in fields.items()
-    ]
-    write(out, "metrics.csv", table_csv(flat))
+    write(out, "metrics.csv", metrics_csv(results))
     write(out, "comparison.csv", table_csv(comparison(results)))
     write(out, "integrity.json", json.dumps(runs, indent=1))
     write(out, "report.html", html(args.phase, runs, results))

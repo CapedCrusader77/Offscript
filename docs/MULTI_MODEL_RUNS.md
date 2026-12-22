@@ -21,7 +21,7 @@ These rules were committed before any held-out inference. They apply to every mo
 ### Amendment, 2026-12-22
 
 The eight points above are the original rule, word for word, from commit 2bc893b. That commit
-is dated 2026-12-22 11:43 +05:30, before any run of this programme. This amendment was
+is dated 2026-12-22 11:43 +05:30, before any model run. This amendment was
 committed as 9670cb8 at 16:04 the same day, after the development runs and before any held-out
 run. It only describes the existing behavior. scripts/retries.py has not changed since 2bc893b.
 
