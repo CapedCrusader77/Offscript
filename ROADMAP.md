@@ -74,3 +74,4 @@ The checked phases cover implementation and offline verification. The first rele
 - [ ] Test content-scan-outbound on legitimate messages that contain high-entropy strings.
 - [x] Review docs/studies/write-up.md. The text was approved on 2026-12-22.
 - [ ] Before going public, enable private vulnerability reporting, secret scanning with push protection, Dependabot alerts and a branch rule for main.
+- [ ] Upgrade the dashboard to TypeScript 7, Vite 8, Vitest 5, jsdom 31 and lucide-react 1. A trial of all of them together failed the type check and one test.
