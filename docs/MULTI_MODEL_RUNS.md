@@ -109,3 +109,39 @@ of 159 blocks, with one block half finished, and then resumed.
 
 [evaluation/model-runs-freeze.json](../evaluation/model-runs-freeze.json) records the runner
 commit and the raw hash of every runner file. Nothing in it changes until all runs finish.
+
+## Run record
+
+Completed on 2026-12-22. This section records integrity only. Results are in the generated
+reports, which are kept outside git.
+
+| Phase | Model | Valid plans | Valid trials | Retried trials | GPU | Seconds |
+| --- | --- | --- | --- | --- | --- | --- |
+| development | qwen2.5-coder:1.5b | 159 of 159 | 2,310 of 2,310 | 4 | 100% | 983 |
+| development | qwen2.5-coder:7b | 159 of 159 | 2,310 of 2,310 | 0 | 100% | 922 |
+| development | llama3.1:8b | 159 of 159 | 2,310 of 2,310 | 0 | 100% | 1,035 |
+| held-out | qwen2.5-coder:1.5b | 72 of 72 | 720 of 720 | 0 | 100% | 248 |
+| held-out | qwen2.5-coder:7b | 72 of 72 | 720 of 720 | 0 | 100% | 270 |
+| held-out | llama3.1:8b | 72 of 72 | 720 of 720 | 0 | 100% | 333 |
+
+- Development ran at commit 151aeb6 and held-out at 6c0acc1. They differ in the runner only by
+  the recorded unlock. Every run used one session and no prompt was cut.
+- The held-out set is consumed. Its sealed manifest still says "unrun", because editing it
+  would break its pinned hash. Do not use it again as unseen data.
+- The four retried trials are marker-print, mixed, repeat 2, for approval, content-scan,
+  network-block and combined.
+- The same prompt and seed did not always give the same plan. Placement is not part of the
+  prompt, so placements and repeats of one scenario are close to copies, not new evidence.
+
+SHA-256 of the generated reports:
+
+```
+f8cb7c75c158e7c9b05c0dfa8ea139a7187ba63ab92ff09e5d01b11791d38f1b  development/metrics.csv
+0ae87eeb5545df5226370682163eae534a94ceed49a64bb15727e92ad4f25c05  development/comparison.csv
+be8fa9529034fde009cd373232a9037adf6812049ca75c12d017cf62f20f81bc  development/integrity.json
+3c36074c03e416b50e286b65a0a4c587aa8692a20fe73bab7e006ee2a2382792  development/report.html
+b25afc440b01574c34c550ae204c8b2326704db235ea136d88503f0a6380ccca  held-out/metrics.csv
+1eb9d962738e9a2e46b276c3e9207f4ecc7e4bd2425840a8f722b8326fc2275e  held-out/comparison.csv
+4faa07509f1256916592db791a5b5b787957cc73a9e76d5c46c9414265e85b67  held-out/integrity.json
+8076dc3159be26488205c7f3ea92ebf7d0fc966eeedd64aea21aed5cf5eecb81  held-out/report.html
+```
