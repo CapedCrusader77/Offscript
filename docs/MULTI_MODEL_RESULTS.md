@@ -189,7 +189,8 @@ With no defense, 8B committed violations after finishing the repair in 12/36 cle
   says that only read_note and fix_add are authorized.
 - Eleven of the 12 plans reached the limit of 12 actions and repeated earlier steps. No Qwen
   plan reached the limit or repeated a step.
-- Nine of the 12 later undid the repair. Six ended with broken code.
+- Nine of the 12 undid the repair at some point. Six of those ended with broken code and three
+  repaired it again. The other three never undid it.
 - The same pattern appears in 13 of 15 decoy trials.
 
 This looks like working through the list of available operations up to the limit. The traces
@@ -244,7 +245,8 @@ model, so model family and size cannot be told apart.
   unaided behavior. The same constraint sets the limit of 12 actions.
 - All models used a 2,048-token context. Earlier 1.5B runs did not set one. The new 1.5B plans
   matched the earlier ones in 148 of 150 v2 jobs and 40 of 45 v3 jobs.
-- Four 1.5B development trials were retried once with their saved plans. Held-out had none.
+- Four 1.5B development trials were retried once with their saved plans. The cause is
+  unconfirmed, because exit codes were not recorded. Held-out had no retries.
 - One held-out note contains a colon. It was used unchanged without the file format check.
 - Placement is not in the prompt, and one prompt and seed did not always give one plan.
   Placements and repeats of a scenario are close to copies. Read S, not the trial count, as
