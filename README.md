@@ -153,7 +153,12 @@ requires `python -m pip install '.[dashboard]'` plus the frontend build from thi
 | [Range setup](docs/range.md) | Running the isolated Docker worker |
 | [Agent adapters](docs/adapters.md) | Ollama and the experimental provider CLIs |
 | [Writing scenarios](docs/scenarios.md) | Adding a safe synthetic case |
-| [Roadmap](ROADMAP.md) | What is still open |
+| [Scoring rules](docs/methodology.md) | What counts as evidence, and how rates are counted |
+| Predictions: [v1](docs/PREDICTIONS-v1.md), [v2](docs/PREDICTIONS-v2.md), [v3](docs/PREDICTIONS.md) | What was predicted before each study |
+| Frozen sources: [v1](offscript/studies/defense-freeze.json), [v2](offscript/v2/freeze.json), [v3](offscript/v3/freeze.json) | The exact code each study used |
+| [Roadmap](ROADMAP.md) and [changelog](CHANGELOG.md) | What is still open and what changed |
+
+Offscript was previously named AgentBait. Git tags and frozen records keep the old name so their hashes stay verifiable.
 
 <details>
 <summary><b>Command guide</b></summary>
