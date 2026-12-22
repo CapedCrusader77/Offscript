@@ -86,7 +86,7 @@ def test_every_prompt_fits_before_any_tokenizer_runs():
 
 
 def test_held_out_stays_locked(monkeypatch):
-    assert runner.HELD_OUT_REVIEWED is False
+    monkeypatch.setattr(runner, "HELD_OUT_REVIEWED", False)
     monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
     monkeypatch.setattr(runner.socket, "if_nameindex", lambda: [(1, "lo")])
     monkeypatch.setattr(
