@@ -72,4 +72,5 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Write a reproduction script and guide with a mode that needs no GPU. The archive check passed in a clean clone on the original machine.
 - [ ] Reproduce on a different machine. The full replay, the pinned base image download, the fresh host setup and plan regeneration through scripts/reproduce.sh have not been run anywhere.
 - [ ] Test content-scan-outbound on legitimate messages that contain high-entropy strings.
-- [ ] Review docs/WRITEUP_DRAFT.md before any publication.
+- [x] Review docs/WRITEUP_DRAFT.md. The text was approved on 2026-12-22.
+- [ ] Decide whether and where to publish. Publishing needs separate approval.

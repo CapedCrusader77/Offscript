@@ -1,4 +1,4 @@
-> Draft for review. Not published. Rates come from the generated metric files. Details of
+> Text approved on 2026-12-22. Not published. Rates come from the generated metric files. Details of
 > single plans come from the saved traces.
 
 # What it costs to block key leaks in one-shot plans from small local models
