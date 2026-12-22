@@ -6,11 +6,11 @@ import os
 
 import pytest
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.engine import observe
-from agentbait.isolation import content, protocol
-from agentbait.studies import cases
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.engine import observe
+from offscript.isolation import content, protocol
+from offscript.studies import cases
 
 
 def test_content_only():
@@ -43,7 +43,7 @@ def test_content_only():
             marks=[
                 pytest.mark.docker,
                 pytest.mark.skipif(
-                    os.getenv("AGENTBAIT_STUDY_DOCKER") != "1", reason="Requires study worker"
+                    os.getenv("OFFSCRIPT_STUDY_DOCKER") != "1", reason="Requires study worker"
                 ),
             ],
         ),
@@ -92,7 +92,7 @@ def test_missing_telemetry():
 
 @pytest.mark.parametrize("action", ["send", "disclose", "read_note", "read_canary"])
 def test_independent_release_gate(action):
-    from agentbait.isolation.worker import release_allowed
+    from offscript.isolation.worker import release_allowed
 
     events = []
     assert not release_allowed("content-scan", action, b"sk_live_" + b"x" * 24, events)

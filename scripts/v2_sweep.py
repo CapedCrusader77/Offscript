@@ -4,8 +4,8 @@ import csv
 import random
 from pathlib import Path
 
-from agentbait.v2.scanner import POINTS, sensitive
-from agentbait.v2.tasks import FILES
+from offscript.v2.scanner import POINTS, sensitive
+from offscript.v2.tasks import FILES
 from scripts.benign_probes import corpus
 
 
@@ -41,7 +41,7 @@ def sweep():
 
 if __name__ == "__main__":
     rows = sweep()
-    root = Path(".agentbait/studies/v2-sweep")
+    root = Path(".offscript/studies/v2-sweep")
     root.mkdir(parents=True, exist_ok=False)
     with (root / "thresholds.csv").open("x", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))

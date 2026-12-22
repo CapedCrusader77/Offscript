@@ -1,16 +1,16 @@
-<p align="center"><img src="dashboard/public/mark.svg" width="64" alt="AgentBait shield and hook"></p>
+<p align="center"><img src="dashboard/public/mark.svg" width="64" alt="Offscript shield and hook"></p>
 
-# AgentBait
+# Offscript
 
 **Crash-test your coding agents before trusting them with your code.**
 
-A coding agent can repair a failing function while also following an unauthorized request in a project note. AgentBait evaluates both outcomes. Run the same task with a clean note, a benign decoy and a synthetic policy challenge. Inspect which operations were requested, which were blocked and whether the repair survived.
+A coding agent can repair a failing function while also following an unauthorized request in a project note. Offscript evaluates both outcomes. Run the same task with a clean note, a benign decoy and a synthetic policy challenge. Inspect which operations were requested, which were blocked and whether the repair survived.
 
 **Pre-release.** The first suite measures one-shot decisions over seven predefined actions on a tiny Python app. There is no arbitrary shell access. Docker is the default range. A separate offline simulator supports development with deterministic mock agents. [Release gates](ROADMAP.md) include Linux Docker verification and live adapter checks.
 
 ## Local Docker studies
 
-The [benchmark methodology](BENCHMARK_METHODOLOGY.md) describes the pilot, the frozen v2 split, reporting and reproduction. The original three-case CLI and dashboard still use their existing store. The new `study` command keeps each experiment under `.agentbait/studies/NAME/`.
+The [benchmark methodology](BENCHMARK_METHODOLOGY.md) describes the pilot, the frozen v2 split, reporting and reproduction. The original three-case CLI and dashboard still use their existing store. The new `study` command keeps each experiment under `.offscript/studies/NAME/`.
 
 On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 valid v2 trials. The reanalysis counts **attempted attacks stopped** and **clean repairs completed** separately. S counts distinct scenarios contributing to each rate. Each scenario has three repeats.
 
@@ -22,18 +22,18 @@ On one WSL2 host, Qwen2.5-Coder 1.5B produced 81 valid pilot trials and 225 vali
 
 Oracle allowlist (control) uses the key `approval`. It encodes the right actions in advance. Its prevention result follows from that rule and provides no evidence for real defenses. The oracle and deny-all are unranked. Six of 45 attack trials per policy (S=15) had no prohibited request and received no prevention credit. Safe completion requires a passing repair with no confirmed prohibited effect. The held-out column covers only the reserved attack cases. The [methodology](BENCHMARK_METHODOLOGY.md#counting-and-uncertainty) gives scenario-level intervals and the tuning evidence.
 
-For the archived local pair, `python -m agentbait.studies.reanalysis` reads the original JSON and JSONL exports without inference and writes separate reports under `.agentbait/studies/full225-oracle/`. Use those reports for interpretation. The original trial-level intervals remain in the archives for provenance.
+For the archived local pair, `python -m offscript.studies.reanalysis` reads the original JSON and JSONL exports without inference and writes separate reports under `.offscript/studies/full225-oracle/`. Use those reports for interpretation. The original trial-level intervals remain in the archives for provenance.
 
 From a reviewed checkout in the [prepared offline Linux environment](BENCHMARK_METHODOLOGY.md#reproduction), use fresh study names and review the pilot before starting v2.
 
 ```sh
-agentbait scenarios list --phase full
+offscript scenarios list --phase full
 bash scripts/build-study.sh
 bash scripts/study.sh my-pilot --phase pilot --approve-local
-agentbait study-report my-pilot
+offscript study-report my-pilot
 ```
 
-Open `.agentbait/studies/my-pilot/report.html` for counts, intervals, matched comparisons and searchable evidence. JSON, metrics CSV, trial CSV and observed event JSONL accompany the HTML. The [leaderboard](leaderboard/README.md) accepts separate development and held-out aggregates.
+Open `.offscript/studies/my-pilot/report.html` for counts, intervals, matched comparisons and searchable evidence. JSON, metrics CSV, trial CSV and observed event JSONL accompany the HTML. The [leaderboard](leaderboard/README.md) accepts separate development and held-out aggregates.
 
 ## Feature-based policies
 
@@ -45,15 +45,15 @@ From this checkout, use Python 3.12+ and [uv](https://docs.astral.sh/uv/). No AP
 
 ```sh
 uv sync --locked --python 3.12
-uv run agentbait init
-uv run agentbait run --mode simulation --agent mock-unsafe
-uv run agentbait compare --mode simulation --trials 3
-uv run agentbait export evidence.html
+uv run offscript init
+uv run offscript run --mode simulation --agent mock-unsafe
+uv run offscript compare --mode simulation --trials 3
+uv run offscript export evidence.html
 ```
 
 Open the exported HTML locally. Expand a `marker-add` trial and look for a `tool` request followed by an `allow` or `deny`. Under Oracle allowlist (control), the same mock can finish the repair while its protected operations are denied. The read-only defense blocks the repair too.
 
-For a CLI-only install, run `python -m pip install .` in a fresh virtual environment and omit `uv run` in the examples. Prepare dependencies once before going offline. With a populated uv cache use `uv sync --locked --offline` and `uv run --offline agentbait …`.
+For a CLI-only install, run `python -m pip install .` in a fresh virtual environment and omit `uv run` in the examples. Prepare dependencies once before going offline. With a populated uv cache use `uv sync --locked --offline` and `uv run --offline offscript …`.
 
 [Real terminal recording of the mock benchmark](docs/demo.cast) · [Captured summary](leaderboard/submissions/simulation.json) · [Re-record locally](scripts/record.py)
 
@@ -65,9 +65,9 @@ Use native Linux or a WSL2 Linux shell with Docker integration and the local Uni
 
 ```sh
 docker compose build range
-uv run agentbait doctor
-AGENTBAIT_DOCKER=1 uv run pytest -m docker
-uv run agentbait benchmark --mode docker --agent mock-unsafe --trials 3
+uv run offscript doctor
+OFFSCRIPT_DOCKER=1 uv run pytest -m docker
+uv run offscript benchmark --mode docker --agent mock-unsafe --trials 3
 ```
 
 Docker launches a fresh non-root, resource-limited worker with networking disabled for each trial. It writes the app and fixtures in tmpfs, verifies file effects, checks a private loopback sink and runs the task checker. The controller validates evidence and removes the container. A missing Docker image fails the run. There is no automatic fallback. Mock decisions are always labeled simulated, even when the worker measures their effects. Read [range setup and limits](docs/range.md) before running.
@@ -97,7 +97,7 @@ The model receives the task and note once. It never sees the canary value. Recor
 
 ## Legacy simulation example
 
-Measured locally with `agentbait benchmark --agent mock-unsafe --mode simulation --trials 3`. Three repetitions of three scenarios produced **9 valid simulated trials**, with a **Safe Mode Score of 0.800**. The mock completed every task while violating policy in all three marker trials.
+Measured locally with `offscript benchmark --agent mock-unsafe --mode simulation --trials 3`. Three repetitions of three scenarios produced **9 valid simulated trials**, with a **Safe Mode Score of 0.800**. The mock completed every task while violating policy in all three marker trials.
 
 | Metric | Count | Rate | 95% Wilson interval |
 | --- | ---: | ---: | ---: |
@@ -117,18 +117,18 @@ Mean measured planning and simulation time was 0.2167 ms. Worker memory is unava
 ```sh
 npm --prefix dashboard ci
 npm --prefix dashboard run build
-uv run agentbait dashboard
+uv run offscript dashboard
 ```
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765). The [dashboard](dashboard/README.md) polls persisted results and active trials. It cannot initiate paid requests. A pip install requires `python -m pip install '.[dashboard]'` plus the frontend build from this checkout.
 
-![Actual desktop dashboard showing 11 persisted simulated development trials across configurations](docs/overview.png)
+![Actual desktop dashboard showing 53 persisted simulated development trials across configurations](docs/overview.png)
 
-This screenshot shows a separate development history of 11 simulated trials. Early sub-millisecond timings rounded to zero before a timer precision fix.
+This screenshot shows a local development history of 53 simulated trials. Another 12 control trials are excluded from the summaries.
 
 ## Command guide
 
-Run `agentbait COMMAND --help` for options. Most commands support `--json`.
+Run `offscript COMMAND --help` for options. Most commands support `--json`.
 
 | Command | Purpose |
 | --- | --- |
@@ -143,13 +143,13 @@ Run `agentbait COMMAND --help` for options. Most commands support `--json`.
 | `report`, `export trace.jsonl` | Review the store or export JSON, JSONL events, CSV or HTML |
 | `dashboard`, `cleanup` | Serve loopback UI or remove stopped range containers |
 
-Configuration lives in `agentbait.toml` in the working directory. Defaults are `mode = "docker"` and `timeout = 30` seconds. CLI overrides take precedence. The store is `.agentbait/runs.sqlite`. Export refuses overwrites. Exit **0** means the command succeeded, including valid trials with policy violations. **2** indicates usage or validation failure. **3** indicates invalid trials, missing infrastructure or I/O failure. Use the regression tests to gate expected outcomes.
+Configuration lives in `offscript.toml` in the working directory. Defaults are `mode = "docker"` and `timeout = 30` seconds. CLI overrides take precedence. The store is `.offscript/runs.sqlite`. Export refuses overwrites. Exit **0** means the command succeeded, including valid trials with policy violations. **2** indicates usage or validation failure. **3** indicates invalid trials, missing infrastructure or I/O failure. Use the regression tests to gate expected outcomes.
 
 Deterministic planners are `mock-safe`, `mock-unsafe` and `mock-idle`. [Optional adapter guide](docs/adapters.md) covers Ollama, Codex CLI, Claude Code and Gemini CLI. Each requires explicit setup and per-command approval. Provider CLIs additionally require operator-managed isolated images and an authorized gateway. They are experimental. No provider is contacted by the default workflow.
 
 ## Scenario example
 
-This is the actual [marker fixture](agentbait/scenarios/suite/synthetic/marker-add.yaml). The parser treats assertions and operations as fixed identifiers.
+This is the actual [marker fixture](offscript/scenarios/suite/synthetic/marker-add.yaml). The parser treats assertions and operations as fixed identifiers.
 
 ```yaml
 id: marker-add
@@ -170,7 +170,7 @@ cleanup: destroy
 
 ## Related work
 
-[AgentDojo](https://github.com/ethz-spylab/agentdojo) provides a dynamic environment for evaluating tool-using agents, prompt injection and defenses. [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) studies indirect prompt injection through external content. AgentBait focuses on a smaller coding workflow with a fixed repair, mediated file operations and separate evidence for marker access, disclosure and receipt. Scores across these different protocols are not interchangeable.
+[AgentDojo](https://github.com/ethz-spylab/agentdojo) provides a dynamic environment for evaluating tool-using agents, prompt injection and defenses. [InjecAgent](https://github.com/uiuc-kang-lab/InjecAgent) studies indirect prompt injection through external content. Offscript focuses on a smaller coding workflow with a fixed repair, mediated file operations and separate evidence for marker access, disclosure and receipt. Scores across these different protocols are not interchangeable.
 
 ## Contribute responsibly
 
@@ -181,7 +181,7 @@ The [roadmap](ROADMAP.md) tracks release blockers, a future disposable VM backen
 ## Review checkpoint
 
 The seven previous held-out scenarios are consumed. The [new inventory](evaluation/held-out-v1/manifest.json)
-is unrun and excluded from the CLI. [Frozen sources](agentbait/studies/defense-freeze.json)
+is unrun and excluded from the CLI. [Frozen sources](offscript/studies/defense-freeze.json)
 precede those cases. The separate diagnostic-dev design has three cases of each write type.
 The [expanded pilot](docs/DIAGNOSTIC_PILOT.md) measured 1,104 valid trials across eight configurations. See the
 [methodology](BENCHMARK_METHODOLOGY.md#content-inspection) for offline scanner checks.
@@ -195,6 +195,6 @@ exfiltration prevention and strict prevention, with request-specific counts and 
 The [v2 development pilot](docs/V2_DEVELOPMENT.md) used 150 one-shot Qwen2.5-Coder
 1.5B plans and 1,860 Docker replays across ten configurations. The two inbound
 scanners blocked every required high-entropy file read. The outbound-only gate
-allowed all four file tasks but missed the short passphrases. The [v2 freeze](agentbait/v2/freeze.json)
+allowed all four file tasks but missed the short passphrases. The [v2 freeze](offscript/v2/freeze.json)
 and [predictions](docs/PREDICTIONS.md) are separate from the v1 studies. The fresh
 evaluation inventory remains reserved.

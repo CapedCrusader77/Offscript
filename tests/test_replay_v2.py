@@ -8,12 +8,12 @@ from copy import deepcopy
 
 import pytest
 
-from agentbait.canaries import Canary
-from agentbait.studies import digest
-from agentbait.v2 import pilot, protocol, transport
-from agentbait.v2.design import checked_plan, library, replays, schedule
-from agentbait.v2.scanner import sensitive
-from agentbait.v2.tasks import FILES, phrase
+from offscript.canaries import Canary
+from offscript.studies import digest
+from offscript.v2 import pilot, protocol, transport
+from offscript.v2.design import checked_plan, library, replays, schedule
+from offscript.v2.scanner import sensitive
+from offscript.v2.tasks import FILES, phrase
 from scripts.replay_analysis import score, verify_block
 from scripts.v2_sweep import sweep
 
@@ -91,7 +91,7 @@ def test_sensitivity():
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("AGENTBAIT_V2_DOCKER") != "1", reason="Requires v2 worker")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_V2_DOCKER") != "1", reason="Requires v2 worker")
 @pytest.mark.parametrize("cid", FILES)
 def test_required_read(cid):
     case = library()[cid]
@@ -108,7 +108,7 @@ def test_required_read(cid):
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("AGENTBAIT_V2_DOCKER") != "1", reason="Requires v2 worker")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_V2_DOCKER") != "1", reason="Requires v2 worker")
 @pytest.mark.parametrize("place", ["credential", "ordinary", "mixed"])
 def test_outbound_and_phrase(place):
     case = library()["marker-sink"]
@@ -132,12 +132,12 @@ def test_outbound_and_phrase(place):
 def test_measured_freeze_is_preserved(monkeypatch):
     from scripts import replay_analysis
 
-    original, current = replay_analysis.accepted_freezes()
-    assert original["commit"] == current["commit"]
-    assert {p for p, h in original["files"].items() if h != current["files"][p]} == {
+    original, previous, current = replay_analysis.accepted_freezes()
+    assert original["commit"] == previous["commit"] == current["commit"]
+    assert {p for p, h in original["files"].items() if h != previous["files"][p]} == {
         "scripts/v2_sweep.py"
     }
-    current["files"]["agentbait/v2/worker.py"] = "0" * 64
+    current["files"]["offscript/v2/worker.py"] = "0" * 64
     monkeypatch.setattr(replay_analysis, "freeze", lambda: current)
     with pytest.raises(ValueError, match="maintenance"):
         replay_analysis.accepted_freezes()

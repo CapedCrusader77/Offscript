@@ -97,7 +97,7 @@ export function NoRuns() {
       <p className="my-3">
         Run a mock simulation from your project directory to populate this view.
       </p>
-      <code className="command">agentbait benchmark --mode simulation</code>
+      <code className="command">offscript benchmark --mode simulation</code>
     </section>
   )
 }

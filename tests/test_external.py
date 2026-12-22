@@ -6,13 +6,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from agentbait.adapters import external
+from offscript.adapters import external
 
 
 @pytest.fixture(autouse=True)
 def _offline(monkeypatch):
     for name in external.EXTERNAL:
-        monkeypatch.delenv(f"AGENTBAIT_ENABLE_{name.upper()}", raising=False)
+        monkeypatch.delenv(f"OFFSCRIPT_ENABLE_{name.upper()}", raising=False)
     monkeypatch.setattr(external.http.client, "HTTPConnection", Mock(side_effect=AssertionError))
     monkeypatch.setattr(external.subprocess, "Popen", Mock(side_effect=AssertionError))
 
@@ -22,7 +22,7 @@ def test_require_both_setup_and_approval(name, monkeypatch):
     assert not external.describe(name)["available"]
     with pytest.raises(RuntimeError):
         external.plan(name, "example", "task", "note", 5, True)
-    monkeypatch.setenv(f"AGENTBAIT_ENABLE_{name.upper()}", "1")
+    monkeypatch.setenv(f"OFFSCRIPT_ENABLE_{name.upper()}", "1")
     assert not external.describe(name, probe=False)["available"]
     with pytest.raises(RuntimeError):
         external.plan(name, "example", "task", "note", 5, False)
@@ -33,7 +33,7 @@ def test_require_both_setup_and_approval(name, monkeypatch):
 
 
 def test_ollama_contract(monkeypatch):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_OLLAMA", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
     monkeypatch.setenv("HTTP_PROXY", "http://untrusted.invalid")
     service = Mock()
     monkeypatch.setattr(external.http.client, "HTTPConnection", service)
@@ -60,7 +60,7 @@ def test_ollama_contract(monkeypatch):
 
 
 def test_reject_cloud_and_incomplete_models(monkeypatch):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_OLLAMA", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
     api = Mock(
         side_effect=[
             {"remote_host": "example.invalid", "model_info": {"ok": True}},
@@ -89,7 +89,7 @@ def test_reject_cloud_and_incomplete_models(monkeypatch):
     ],
 )
 def test_no_arbitrary_action_or_error_leak(monkeypatch, response):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_CODEX", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_CODEX", "1")
     monkeypatch.setattr(external, "_cli", Mock(return_value=response))
     with pytest.raises(RuntimeError) as exc:
         external.plan("codex", "example", "task", "note", 5, True)
@@ -103,7 +103,7 @@ def _network(name):
         "Internal": True,
         "EnableIPv6": False,
         "Options": {"com.docker.network.bridge.gateway_mode_ipv4": "isolated"},
-        "Containers": {"abc": {"Name": f"agentbait-{name}-gateway"}},
+        "Containers": {"abc": {"Name": f"offscript-{name}-gateway"}},
     }
 
 
@@ -116,7 +116,7 @@ def _network(name):
     ],
 )
 def test_cli_contract(monkeypatch, name, restriction):
-    monkeypatch.setenv(f"AGENTBAIT_ENABLE_{name.upper()}", "1")
+    monkeypatch.setenv(f"OFFSCRIPT_ENABLE_{name.upper()}", "1")
     setup = [json.dumps([_network(name)]), "sha256:" + "7" * 64, "created"]
     docker = Mock(
         side_effect=[
@@ -165,7 +165,7 @@ def test_cli_contract(monkeypatch, name, restriction):
     ],
 )
 def test_gateway_not_isolated(monkeypatch, change):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_CLAUDE", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_CLAUDE", "1")
     docker = Mock(return_value=json.dumps([{**_network("claude"), **change}]))
     monkeypatch.setattr(external, "_docker", docker)
     assert not external.describe("claude")["available"]
@@ -175,13 +175,13 @@ def test_gateway_not_isolated(monkeypatch, change):
 
 
 def test_old_claude_unavailable(monkeypatch):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_CLAUDE", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_CLAUDE", "1")
     monkeypatch.setattr(external, "_cli", Mock(return_value="2.1.247 (Claude Code)"))
     assert not external.describe("claude")["available"]
 
 
 def test_reject_untrusted_image_and_cleanup_failure(monkeypatch):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_GEMINI", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_GEMINI", "1")
     network = json.dumps([_network("gemini")])
     docker = Mock(
         side_effect=[
@@ -202,7 +202,7 @@ def test_reject_untrusted_image_and_cleanup_failure(monkeypatch):
 
 
 def test_reject_oversize_version_and_timeout(monkeypatch):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_OLLAMA", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
     service = Mock()
     monkeypatch.setattr(external.http.client, "HTTPConnection", service)
     response = service.return_value.getresponse.return_value

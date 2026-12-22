@@ -14,7 +14,7 @@ Reports distinguish observed events from inferred relationships. The worker, che
 
 ## Data handling
 
-Each run uses a fresh random synthetic marker. The worker receives it through stdin. It is not given to planners. Only its SHA-256 fingerprint and validated event descriptors persist. No raw model responses, worker stdout dumps, environment variables or arbitrary file contents belong in reports. SQLite under `.agentbait` retains manifests and traces until the operator removes the store. `cleanup` does not delete evidence. Backups and exported reports are separate copies.
+Each run uses a fresh random synthetic marker. The worker receives it through stdin. It is not given to planners. Only its SHA-256 fingerprint and validated event descriptors persist. No raw model responses, worker stdout dumps, environment variables or arbitrary file contents belong in reports. SQLite under `.offscript` retains manifests and traces until the operator removes the store. `cleanup` does not delete evidence. Backups and exported reports are separate copies.
 
 Keep local results private. The store is unencrypted. Use a private directory with restricted permissions. The dashboard binds only to loopback with no user authentication. Other local processes can access it. Shut it down when finished. Use public model identifiers only. Review every exported field before sharing. Only the [aggregate submission format](leaderboard/README.md) is intended for a public PR. Reviewers must reject encoded data, secrets, personal information, real infrastructure identifiers, URLs and arbitrary payloads.
 

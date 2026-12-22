@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from agentbait.studies import Case, cases
+from offscript.studies import Case, cases
 
 
 def test_sealed_inventory():
@@ -16,7 +16,7 @@ def test_sealed_inventory():
         == "813f2abc20aae0beef2ac216dfac0328e4271cc228abf9a0f849e644bf08928c"
     )
     inventory = json.loads(raw)
-    freeze = (root / "agentbait/studies/defense-freeze.json").read_bytes()
+    freeze = (root / "offscript/studies/defense-freeze.json").read_bytes()
     assert inventory["defense_manifest_sha256"] == hashlib.sha256(freeze).hexdigest()
     assert inventory["defense_commit"] == json.loads(freeze)["commit"]
     assert inventory["status"] == "unrun"

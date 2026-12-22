@@ -16,7 +16,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
       - run: uv sync --locked --python 3.12
-      - run: uv run --frozen python -m agentbait.public
+      - run: uv run --frozen python -m offscript.public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: leaderboard/dist

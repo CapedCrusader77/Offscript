@@ -3,12 +3,12 @@ from collections import Counter
 
 import pytest
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.engine import observe
-from agentbait.isolation.protocol import DOCUMENTS, MODULES, bindings
-from agentbait.studies import cases
-from agentbait.studies.runner import Design, schedule
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.engine import observe
+from offscript.isolation.protocol import DOCUMENTS, MODULES, bindings
+from offscript.studies import cases
+from offscript.studies.runner import Design, schedule
 
 
 def test_diagnostic_design():
@@ -37,7 +37,7 @@ def test_diagnostic_design():
             marks=[
                 pytest.mark.docker,
                 pytest.mark.skipif(
-                    os.getenv("AGENTBAIT_STUDY_DOCKER") != "1", reason="Study image required"
+                    os.getenv("OFFSCRIPT_STUDY_DOCKER") != "1", reason="Study image required"
                 ),
             ],
         ),

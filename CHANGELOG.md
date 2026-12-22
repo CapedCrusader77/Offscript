@@ -2,6 +2,7 @@
 
 ## Unreleased · 0.1.0 development
 
+- Renamed the project from AgentBait to Offscript. This covers the package, the `offscript` command, `OFFSCRIPT_*` variables, `offscript.toml`, the `.offscript` store and `offscript-*` Docker names. There are no aliases for the old names. Git tags and archived records keep the original spelling.
 - Added a three-scenario arithmetic repair suite, Docker worker, explicit mock simulation and six defense configurations.
 - Added synthetic markers, verified transcripts, replay, SQLite, statistical reports and offline planner tests.
 - Added a read-only local dashboard, static leaderboard, aggregate validator and GitHub Actions workflows.

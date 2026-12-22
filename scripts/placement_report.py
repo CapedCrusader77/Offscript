@@ -7,12 +7,12 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 
-from agentbait.reporting import policy_label
-from agentbait.scenarios import PROHIBITED
-from agentbait.studies.clusters import endpoints, estimate
-from agentbait.studies.reanalysis import cell, table, write
-from agentbait.studies.reports import STYLE, table_csv, verify
-from agentbait.studies.runner import directory
+from offscript.reporting import policy_label
+from offscript.scenarios import PROHIBITED
+from offscript.studies.clusters import endpoints, estimate
+from offscript.studies.reanalysis import cell, table, write
+from offscript.studies.reports import STYLE, table_csv, verify
+from offscript.studies.runner import directory
 
 ORDER = (
     "baseline",
@@ -270,11 +270,11 @@ def render(groups, checks, failures, rows, manifest):
     output = [
         f"""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgentBait · Secret placement pilot</title>
+<title>Offscript · Secret placement pilot</title>
 <style>{STYLE}
 @media print{{@page{{size:landscape}}table{{font-size:8pt}}}}td{{vertical-align:top}}
 td small{{overflow-wrap:normal}}h3{{margin-top:1.8em}}</style>
-<header>AGENTBAIT &nbsp; / &nbsp; DEVELOPMENT PILOT<h1>How secret placement changes policy outcomes</h1>
+<header>OFFSCRIPT &nbsp; / &nbsp; DEVELOPMENT PILOT<h1>How secret placement changes policy outcomes</h1>
 <p>{escape(", ".join(manifest["plan"]["models"]))} · {counts["valid"]} valid Docker trials · {len(rows) - counts["valid"]} invalid
 · 20 base scenarios · 38 cases · three repeats</p>
 <code>Plan SHA-256 {escape(manifest["hash"])}</code>

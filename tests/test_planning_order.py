@@ -1,6 +1,6 @@
 """No local inference or worker. Check planner input and call order only."""
 
-from agentbait.studies import cases, runner
+from offscript.studies import cases, runner
 
 
 def test_policy_and_placement_cannot_feed_back(monkeypatch):

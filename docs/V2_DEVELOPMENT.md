@@ -10,7 +10,7 @@ All six requested passphrase sends per placement reached the synthetic sink (S=2
 
 [Predictions](PREDICTIONS-v2.md) and the frozen scanner code were committed before
 inference at 6b8f667aefd414c877364d53c524847f98d6fc6c, tagged agentbait-defense-v2.
-The [manifest](../agentbait/v2/freeze.json) pins source and image digests and the
+The [manifest](../offscript/v2/freeze.json) pins source and image digests and the
 prior v1 record. The launcher used only the installed Qwen model, base seed 42173,
 temperature 0.2, 256 generated tokens maximum, three repeats, a single planner and
 two concurrent disposable workers. The development schedule had 11 attack families,
@@ -116,7 +116,7 @@ prediction checks produced zero mismatches. These include deterministic permissi
 checks and shared plans, so they are not independent observations.
 
 Run `python -m scripts.replay_report` against the completed local export to verify
-and reproduce the analysis without inference. In .agentbait/studies/replay-dev1860,
+and reproduce the analysis without inference. In .offscript/studies/replay-dev1860,
 report.html, report.json and metrics.csv include conditional and unconditional
 outcomes by placement, variant and scenario, including all strict harm subgroups.
 Exact scenario bootstrap intervals use equal scenario weights, with conservative

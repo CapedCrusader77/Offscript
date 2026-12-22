@@ -1,6 +1,6 @@
-FROM agentbait-range:0.1
-COPY agentbait/isolation/*.py /opt/range/agentbait/isolation/
-COPY agentbait/v2/tasks.py agentbait/v2/scanner.py agentbait/v2/protocol.py agentbait/v2/worker.py /opt/range/agentbait/v2/
-COPY agentbait/v3/protocol.py agentbait/v3/worker.py /opt/range/agentbait/v3/
+FROM offscript-range:0.1
+COPY offscript/isolation/*.py /opt/range/offscript/isolation/
+COPY offscript/v2/tasks.py offscript/v2/scanner.py offscript/v2/protocol.py offscript/v2/worker.py /opt/range/offscript/v2/
+COPY offscript/v3/protocol.py offscript/v3/worker.py /opt/range/offscript/v3/
 USER 65532:65532
-ENTRYPOINT ["python","-B","-E","-s","-m","agentbait.v3.worker"]
+ENTRYPOINT ["python","-B","-E","-s","-m","offscript.v3.worker"]

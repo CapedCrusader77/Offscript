@@ -3,9 +3,9 @@
 import json
 from pathlib import Path
 
-from agentbait.studies.analysis import compare
-from agentbait.studies.reports import estimates, html_report, table_csv, verify
-from agentbait.studies.runner import directory
+from offscript.studies.analysis import compare
+from offscript.studies.reports import estimates, html_report, table_csv, verify
+from offscript.studies.runner import directory
 
 
 def main() -> None:

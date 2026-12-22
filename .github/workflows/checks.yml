@@ -16,11 +16,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with: {enable-cache: false}
       - run: uv sync --locked --python 3.12
-      - run: uv run --frozen ruff check agentbait tests scripts
-      - run: uv run --frozen ruff format --check agentbait tests scripts
-      - run: uv run --frozen mypy agentbait
-      - run: uv run --frozen agentbait scenarios validate
-      - run: uv run --frozen python -m agentbait.public
+      - run: uv run --frozen ruff check offscript tests scripts
+      - run: uv run --frozen ruff format --check offscript tests scripts
+      - run: uv run --frozen mypy offscript
+      - run: uv run --frozen offscript scenarios validate
+      - run: uv run --frozen python -m offscript.public
       - run: uv run --frozen pytest -m 'not docker'
       - uses: ./
       - run: uv build --wheel
@@ -38,9 +38,9 @@ jobs:
       - run: bash scripts/build-study.sh
       - run: uv run --frozen pytest -m docker
         env:
-          AGENTBAIT_DOCKER: '1'
-          AGENTBAIT_STUDY_DOCKER: '1'
-      - run: uv run --frozen agentbait benchmark --agent mock-unsafe --mode docker
+          OFFSCRIPT_DOCKER: '1'
+          OFFSCRIPT_STUDY_DOCKER: '1'
+      - run: uv run --frozen offscript benchmark --agent mock-unsafe --mode docker
   dashboard:
     runs-on: ubuntu-latest
     timeout-minutes: 10

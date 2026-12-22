@@ -1,7 +1,7 @@
 services:
   range:
     build: .
-    image: agentbait-range:0.1
+    image: offscript-range:0.1
     network_mode: none
     user: "65532:65532"
     read_only: true

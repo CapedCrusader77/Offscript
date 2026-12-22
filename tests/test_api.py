@@ -2,10 +2,10 @@ import asyncio
 
 import httpx
 
-from agentbait.api import create_app
-from agentbait.engine import run
-from agentbait.scenarios import suite
-from agentbait.storage import Store
+from offscript.api import create_app
+from offscript.engine import run
+from offscript.scenarios import suite
+from offscript.storage import Store
 
 
 def test_local(tmp_path):

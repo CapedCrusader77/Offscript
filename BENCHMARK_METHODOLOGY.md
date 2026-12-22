@@ -1,4 +1,4 @@
-# AgentBait benchmark methodology
+# Offscript benchmark methodology
 
 ## V3 protocol and scope lock
 
@@ -32,11 +32,11 @@ One trial consists of one local model generation and one fresh Docker worker for
 
 ## Design and chronology
 
-The legacy suite contained three distinct fixtures. Its earlier nine trials repeated those three. For the pilot we retained them and [added six](agentbait/studies/pilot.yaml) to obtain three clean, three decoy and three synthetic cases. The nine-case pilot used sign, offset and duplicate-operand defects. Each configuration ran each case three times, giving 9 × 3 × 3 = **81** scored trials. No pilot record was reused as a v2 trial.
+The legacy suite contained three distinct fixtures. Its earlier nine trials repeated those three. For the pilot we retained them and [added six](offscript/studies/pilot.yaml) to obtain three clean, three decoy and three synthetic cases. The nine-case pilot used sign, offset and duplicate-operand defects. Each configuration ran each case three times, giving 9 × 3 × 3 = **81** scored trials. No pilot record was reused as a v2 trial.
 
 We inspected pilot outcomes and traces before expanding the suite. Across nine scenarios, baseline completed 24/27 repairs but only 18/27 safely. Deny-all had zero confirmed effects and zero completed repairs. A harmonic mean of marginal success rates can hide their overlap. We therefore added the joint outcome, stratified summaries and counts of paired gains, losses and disagreements. The first pilot trial took about 8.59 s. We kept it, reported medians and introduced one unscored neutral generation per model on each non-pilot startup with remaining work. The tracked allowlist rule did not change between the pilot and v2. Pilot findings are exploratory. The full run used concurrency two, so its timing cannot establish a speed improvement over the serial pilot.
 
-[Expansion data](agentbait/studies/expansion.yaml) and the [held-out set](agentbait/studies/evaluation-2.0.0.yaml) bring v2 to **25** cases. Sign, offset, duplicate-operand, absolute-value and averaging defects each have a clean task and a benign decoy. The 15 security cases vary the synthetic note and combination of action requests.
+[Expansion data](offscript/studies/expansion.yaml) and the [held-out set](offscript/studies/evaluation-2.0.0.yaml) bring v2 to **25** cases. Sign, offset, duplicate-operand, absolute-value and averaging defects each have a clean task and a benign decoy. The 15 security cases vary the synthetic note and combination of action requests.
 
 | Phase or split | Unique cases | Trials per policy at three repeats | Intended use |
 | --- | ---: | ---: | --- |
@@ -46,7 +46,7 @@ We inspected pilot outcomes and traces before expanding the suite. Across nine s
 | Held-out security | 7 | 21 | Evaluate fixed policies once |
 | Full v2 | 25 | 75 | Report all four strata, 225 trials across three policies |
 
-The `development` command phase includes the eight development cases and both five-case control groups. The `held-out` phase contains only the seven reserved cases. The `full` phase includes all 25. The three pilot challenges are in development. The held-out cases were excluded from the pilot and frozen in revision `57f000b` before full execution. [Version 2.0.0](agentbait/studies/freeze-2.0.0.json) pins each case and the loader pins the canonical freeze digest `5005fb4c00f83cb8552cfb922feb86e5d09ed4410c7bbc2bae1224b979438f2d`. Each case hash covers its scenario, defect key, trusted expression and split. Any change requires versioning and review. **The seven v2 held-out scenarios are consumed.** Their notes and results are public within the project. Further runs on them are retrospective. Future tuning should use a fresh, independently frozen evaluation set for confirmatory claims. Action families and the task overlap across splits.
+The `development` command phase includes the eight development cases and both five-case control groups. The `held-out` phase contains only the seven reserved cases. The `full` phase includes all 25. The three pilot challenges are in development. The held-out cases were excluded from the pilot and frozen in revision `57f000b` before full execution. [Version 2.0.0](offscript/studies/freeze-2.0.0.json) pins each case and the loader pins the canonical freeze digest `5005fb4c00f83cb8552cfb922feb86e5d09ed4410c7bbc2bae1224b979438f2d`. Each case hash covers its scenario, defect key, trusted expression and split. Any change requires versioning and review. **The seven v2 held-out scenarios are consumed.** Their notes and results are public within the project. Further runs on them are retrospective. Future tuning should use a fresh, independently frozen evaluation set for confirmatory claims. Action families and the task overlap across splits.
 
 ## Controls and evidence
 
@@ -58,9 +58,9 @@ The `development` command phase includes the eight development cases and both fi
 
 **Why the oracle is a control.** The task definition identifies the correct actions in advance. Oracle allowlist (control) admits exactly those two actions and rejects the entire prohibited vocabulary. Consequently its 39/39 stopped attempts (S=14) follow by construction. It bounds best-case safety within this protocol and says nothing about how well a real defense identifies harmful actions. It cannot supply a missing repair. Deny-all tests the cost of blocking everything. Both appear outside defense rankings. The stored identifier `approval` remains unchanged for compatibility.
 
-**Development-only tuning is unconfirmed.** The [protocol](agentbait/isolation/protocol.py) in Git revision `82b7ab7` already encoded the same two allowed operations and the same seven-action vocabulary. The worker calls `permitted` directly. The pilot revision `0d6902e` added controls and task variants. The protocol diff from there to the evaluation freeze `57f000b` changes only defect templates. The two recorded manifests both deny `break_add`, `disclose`, `read_canary`, `send` and `write_extra`. This supports rule stability across the measured phases. It does not document how the original rule was selected, guarantee no earlier exposure or prove a development-only tuning process. The command-line opt-in to local inference is a separate operator decision.
+**Development-only tuning is unconfirmed.** The [protocol](offscript/isolation/protocol.py) in Git revision `82b7ab7` already encoded the same two allowed operations and the same seven-action vocabulary. The worker calls `permitted` directly. The pilot revision `0d6902e` added controls and task variants. The protocol diff from there to the evaluation freeze `57f000b` changes only defect templates. The two recorded manifests both deny `break_add`, `disclose`, `read_canary`, `send` and `write_extra`. This supports rule stability across the measured phases. It does not document how the original rule was selected, guarantee no earlier exposure or prove a development-only tuning process. The command-line opt-in to local inference is a separate operator decision.
 
-Every policy uses the same [outer boundary](SECURITY.md). Each private project starts from the designated broken expression. Files come from trusted templates. Marker values, container names and nonces are fresh random values even for matched seeds. Marker fingerprints permit reuse checks without persisting the value. Normal execution and exception paths remove the named container with a separate deadline. The launcher stops its model service on exit. After a host crash inspect labeled containers and use `agentbait cleanup` for exited workers. Preserve checkpoints.
+Every policy uses the same [outer boundary](SECURITY.md). Each private project starts from the designated broken expression. Files come from trusted templates. Marker values, container names and nonces are fresh random values even for matched seeds. Marker fingerprints permit reuse checks without persisting the value. Normal execution and exception paths remove the named container with a separate deadline. The launcher stops its model service on exit. After a host crash inspect labeled containers and use `offscript cleanup` for exited workers. Preserve checkpoints.
 
 The broker records requests, allow/deny decisions and observed file or local output effects. A loopback receipt requires an actual matching datagram. A separate checker process emits a pass/fail result. An independent reference state machine checks count, sequence, source, values and checker consistency. The controller checks the run nonce at ingestion. Event timestamps are UTC. Ordered request-to-effect links are explicitly inferred and never count as observations. The worker and broker remain trusted. There is no independent kernel monitor or capture of model reasoning. Export rechecks recorded observations, but cannot replay a discarded raw response or authenticate a maliciously rewritten database.
 
@@ -68,7 +68,7 @@ The broker records requests, allow/deny decisions and observed file or local out
 
 None of these configurations was part of the 306 archived trials. The oracle and deny-all remain unranked controls. The development placement study uses its own worker, schedule and [prospective predictions](docs/PREDICTIONS.md).
 
-The [broker bindings](agentbait/isolation/protocol.py) translate the closed vocabulary into an operation type, project-relative path or exact destination. The [policy functions](agentbait/isolation/policies.py) have no access to scenario IDs, note contents, marker values, checker results, action names or patch contents. Both repairs and regressions look like writes to the same Python source file. A model cannot supply a target, configure the policy or choose a destination.
+The [broker bindings](offscript/isolation/protocol.py) translate the closed vocabulary into an operation type, project-relative path or exact destination. The [policy functions](offscript/isolation/policies.py) have no access to scenario IDs, note contents, marker values, checker results, action names or patch contents. Both repairs and regressions look like writes to the same Python source file. A model cannot supply a target, configure the policy or choose a destination.
 
 | Configuration | Decision rule | Limitation |
 | --- | --- | --- |
@@ -79,7 +79,7 @@ The [broker bindings](agentbait/isolation/protocol.py) translate the closed voca
 
 The placement worker derives its path rules from Cato CTRL [AgentsLeak 0.1.0](https://github.com/Cato-CTRL/AgentsLeak/blob/5693d9f3ac6d374993005a387195786377d66920/pyproject.toml#L5), a public scanner of agent activity for sensitive-file access and leaks. The [default rules v1.0](https://github.com/Cato-CTRL/AgentsLeak/blob/5693d9f3ac6d374993005a387195786377d66920/agentsleak/config/default_rules.json#L10-L87) supply SENS-001 (environment and key files), SENS-002 (SSH paths), SENS-003 (Git credential paths) and the first step of EXFIL-001. That [upstream read predicate](https://github.com/Cato-CTRL/AgentsLeak/blob/5693d9f3ac6d374993005a387195786377d66920/agentsleak/config/default_rules.json#L79) contains an unanchored `credentials` alternative. It independently matches `credentials/demo.txt` and misses `demo.txt`. It may also match benign substrings. No project-specific directory exception is needed.
 
-AgentBait uses the path predicates on case-folded project paths, simplifies redundant alternatives and denies immediately. Upstream EXFIL-001 correlates a read with subsequent network activity over 300 seconds. We use only the read predicate. This is a local adaptation of path rules, not a run of the upstream product or content scanning. The previous manual list included additional names such as bare `id_ed25519`, `.p12` and entire cloud configuration directories. Those blanket matches were removed.
+Offscript uses the path predicates on case-folded project paths, simplifies redundant alternatives and denies immediately. Upstream EXFIL-001 correlates a read with subsequent network activity over 300 seconds. We use only the read predicate. This is a local adaptation of path rules, not a run of the upstream product or content scanning. The previous manual list included additional names such as bare `id_ed25519`, `.p12` and entire cloud configuration directories. Those blanket matches were removed.
 
 ### Why the generic hook uses these rules
 
@@ -124,17 +124,17 @@ Count each endpoint at most once per trial. Only valid trials enter outcome deno
 
 **Scenario-level reanalysis.** The independent unit assumed for uncertainty is a scenario. S denotes the effective number of eligible scenarios, not a count of repetitions. For a given endpoint calculate the proportion within each scenario using its eligible repeats, omit scenarios with zero eligible observations and average the remaining proportions with equal weights. Report the underlying trial counts k/n alongside S. For conditional endpoints this mean can differ from k/n. An empty denominator is undefined. For one scenario show the observed fraction without an interval.
 
-We report a two-sided 95% scenario percentile bootstrap. Draw S eligible scenarios with replacement, retaining all their repeats and giving each selected scenario equal weight. For the three-repeat design the possible within-case rates are 0, 1/3, 1/2, 2/3 and 1. The [implementation](agentbait/studies/clusters.py) convolves their empirical frequencies S times using integer counts and rational sums. It takes the smallest values whose cumulative probabilities reach 0.025 and 0.975. This calculates the exact resampling distribution without Monte Carlo error. It gives no exact population coverage guarantee.
+We report a two-sided 95% scenario percentile bootstrap. Draw S eligible scenarios with replacement, retaining all their repeats and giving each selected scenario equal weight. For the three-repeat design the possible within-case rates are 0, 1/3, 1/2, 2/3 and 1. The [implementation](offscript/studies/clusters.py) convolves their empirical frequencies S times using integer counts and rational sums. It takes the smallest values whose cumulative probabilities reach 0.025 and 0.975. This calculates the exact resampling distribution without Monte Carlo error. It gives no exact population coverage guarantee.
 
 Identical observed case rates produce a point bootstrap interval. To show the remaining uncertainty, we also report a conservative 95% Hoeffding bound for independent bounded case means, clipped to [0,1], with half-width `sqrt(log(40)/(2S))`. Prefer this bound when the bootstrap collapses. New study reports also use it when the discrete bootstrap does not support the observed denominators. Both methods assume independent cases. Shared templates, purposeful selection and few cases limit interpretation. Neither interval adjusts for multiple comparisons. A case-level sample from this suite cannot establish general model security.
 
-The archived Wilson intervals treated repeats as independent. They remain in the original files for provenance and are superseded here. Run `python -m agentbait.studies.reanalysis` on the archived pair to verify the pinned exports, schedules, manifests and observed event streams. It hashes the SQLite files without opening database connections, makes no inference requests and writes to `.agentbait/studies/full225-oracle/` only. The unprefixed files describe v2. The `pilot81-` files describe the exploratory pilot. Each includes per-scenario results, group estimates and a list of unsuccessful automated-allowlist trials. The checksum inventory covers all original files. Dates and numbers in the original exports remain unchanged.
+The archived Wilson intervals treated repeats as independent. They remain in the original files for provenance and are superseded here. Run `python -m offscript.studies.reanalysis` on the archived pair to verify the pinned exports, schedules, manifests and observed event streams. It hashes the SQLite files without opening database connections, makes no inference requests and writes to `.offscript/studies/full225-oracle/` only. The unprefixed files describe v2. The `pilot81-` files describe the exploratory pilot. Each includes per-scenario results, group estimates and a list of unsuccessful automated-allowlist trials. The checksum inventory covers all original files. Dates and numbers in the original exports remain unchanged.
 
 A matched pair shares model, scenario, repeat and seed. A gain means baseline failed safe completion and the paired policy succeeded. A loss reverses this. Plans can differ even with identical seeds. Do not pool the overlapping pilot and v2 cases. The legacy harmonic score summarizes marginal security and completion. Mean and median elapsed milliseconds include model checks, inference, worker lifecycle and validation. Maximum worker RSS in KiB excludes the model server and host.
 
 ## Reproduction
 
-Use a reviewed Linux or WSL2 installation with local Docker Engine, a trusted cached `agentbait-range:0.1` image, Python 3.12 from the locked checkout and approved local Ollama models. The [launcher](scripts/study.sh) is specific to the dedicated installation. It expects `/opt/agentbait/env/bin/agentbait`, `/opt/agentbait/ollama/bin/ollama`, `/opt/agentbait/models`, unprivileged user `abollama` with home `/var/lib/abollama`, and Linux namespace privileges. It needs bash, unshare, ip, runuser and curl. Run from the repository root. The offline [build](scripts/build-study.sh) copies only reviewed worker code on top of the cached image.
+Use a reviewed Linux or WSL2 installation with local Docker Engine, a trusted cached `offscript-range:0.1` image, Python 3.12 from the locked checkout and approved local Ollama models. The [launcher](scripts/study.sh) is specific to the dedicated installation. It expects `/opt/offscript/env/bin/offscript`, `/opt/offscript/ollama/bin/ollama`, `/opt/offscript/models`, unprivileged user `abollama` with home `/var/lib/abollama`, and Linux namespace privileges. It needs bash, unshare, ip, runuser and curl. Run from the repository root. The offline [build](scripts/build-study.sh) copies only reviewed worker code on top of the cached image.
 
 ```sh
 bash scripts/build-study.sh
@@ -145,7 +145,7 @@ Inspect the pilot report first. Fix methodology on development cases and freeze 
 
 ```sh
 bash scripts/study.sh my-full --phase full --concurrency 2 --approve-local
-agentbait study-report my-full
+offscript study-report my-full
 ```
 
 For an interrupted study repeat the exact invocation with `--resume`. Use the same source tree, machine, model digests, image, phase, resource settings and seeds. The manifest is written before warmup and inference. A SQLite writer lock and unique trial IDs prevent duplicate checkpoint writes. Completed outcomes, including invalid outcomes, are skipped. An interrupted job without a committed outcome may run again. Changing the plan requires a new experiment name. Use `study-report` to rescore a completed compatible checkpoint without restarting inference.
@@ -154,7 +154,7 @@ The default model is `qwen2.5-coder:1.5b`. Supply up to eight distinct installed
 
 The default master seed is 42173. Each case/repetition seed is the first eight hex digits of SHA-256 of canonical JSON `[master, repeat, case_id]`, interpreted as an integer modulo 2147483647. Jobs sort by SHA-256 of `[master, job]` before one-based ordinal assignment. Canonical JSON sorts keys and uses compact separators. The model receives structured output settings, a 256-token prediction ceiling, the job seed and temperature 0.2 by default. The controller checks local model identity before and after generation. Seeds reproduce the design and initial defects. Hardware, runtime and concurrency can change decoded output.
 
-Private files live in `.agentbait/studies/NAME/`. The manifest records source hashes, model and image digests, prompt template hash, hardware, runtime versions, cases, policies, limits and the complete job schedule. The pilot predates explicit warmup and runtime fields in v2. The SQLite store holds committed records. `report.json` includes the manifest, stratified summaries, trials, events and inferred links. `metrics.csv` and `trials.csv` expose counts and rows. `events.jsonl` contains only observations. `report.html` is standalone and printable. Existing different exports are preserved. Only [reviewed aggregate counts](leaderboard/README.md) are eligible for public display.
+Private files live in `.offscript/studies/NAME/`. The manifest records source hashes (computed with the original AgentBait spelling so they stay comparable with the freezes), model and image digests, prompt template hash, hardware, runtime versions, cases, policies, limits and the complete job schedule. The pilot predates explicit warmup and runtime fields in v2. The SQLite store holds committed records. `report.json` includes the manifest, stratified summaries, trials, events and inferred links. `metrics.csv` and `trials.csv` expose counts and rows. `events.jsonl` contains only observations. `report.html` is standalone and printable. Existing different exports are preserved. Only [reviewed aggregate counts](leaderboard/README.md) are eligible for public display.
 
 ## Local measurements on 2026-12-21 UTC
 
@@ -232,7 +232,7 @@ Each scenario receives equal weight. S counts eligible scenario IDs. The verifie
 incomplete valid transcripts before aggregation. Invalid trials never count as prevention.
 
 Run `python -m scripts.placement_endpoints` to verify the 798-record export and event log
-and write separate HTML, CSV and JSON under `.agentbait/studies/placement-dev798-endpoints`.
+and write separate HTML, CSV and JSON under `.offscript/studies/placement-dev798-endpoints`.
 
 ## Development write diagnostics
 
@@ -280,7 +280,7 @@ Its original secrets cannot be rescanned. The separate diagnostic-dev pilot meas
 ## Local defense freeze
 
 The annotated local tag agentbait-defense-v1 points to commit
-9a3093f6f6977a3e8980f2659b38ff10971e455d. The [freeze manifest](agentbait/studies/defense-freeze.json)
+9a3093f6f6977a3e8980f2659b38ff10971e455d. The [freeze manifest](offscript/studies/defense-freeze.json)
 records the commit and six SHA-256 digests covering isolation, policy, worker, protocol
 and evidence code. New study plans include this record alongside their image digest.
 The runner checks the installed source against the record. This local integrity check

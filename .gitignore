@@ -6,11 +6,11 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 .coverage
-.agentbait/
-.agentbait-private.json
+.offscript/
+.offscript-private.json
 evidence.html
 trace.jsonl
-agentbait.toml
+offscript.toml
 dist/
 build/
 node_modules/

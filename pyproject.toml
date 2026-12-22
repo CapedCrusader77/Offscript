@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agentbait"
+name = "offscript"
 version = "0.1.0"
 description = "Local security evaluation for mediated coding agents"
 requires-python = ">=3.12"
@@ -17,17 +17,17 @@ dashboard = ["fastapi>=0.115","uvicorn>=0.32"]
 dev = ["pytest>=8","hypothesis>=6","ruff","mypy","types-pyyaml","types-jsonschema","httpx","fastapi>=0.115","uvicorn>=0.32","build"]
 
 [project.scripts]
-agentbait = "agentbait.cli:app"
+offscript = "offscript.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["agentbait"]
+packages = ["offscript"]
 
 [tool.mypy]
 strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["docker: requires local Docker and the AgentBait image"]
+markers = ["docker: requires local Docker and the Offscript image"]
 
 [tool.ruff]
 line-length = 100

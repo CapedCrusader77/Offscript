@@ -7,13 +7,13 @@ import tempfile
 import time
 from pathlib import Path
 
-from agentbait.public import summarize
+from offscript.public import summarize
 
 root = Path.cwd()
 with tempfile.TemporaryDirectory() as tmp:
     env = {**os.environ, "PYTHONUTF8": "1", "COLUMNS": "100", "NO_COLOR": "1"}
     cmd = [
-        "agentbait",
+        "offscript",
         "benchmark",
         "--agent",
         "mock-unsafe",
@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory() as tmp:
                     "width": 100,
                     "height": 34,
                     "timestamp": int(time.time()),
-                    "title": "AgentBait | simulated benchmark",
+                    "title": "Offscript | simulated benchmark",
                     "command": " ".join(cmd),
                 }
             ),
@@ -50,7 +50,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 )
         if proc.returncode:
             raise RuntimeError("Recording failed")
-    subprocess.run(["agentbait", "export", "results.json"], cwd=tmp, env=env, check=True)
+    subprocess.run(["offscript", "export", "results.json"], cwd=tmp, env=env, check=True)
     data = json.loads((Path(tmp) / "results.json").read_bytes())
     public = summarize(data["runs"])
     dest = root / "leaderboard/submissions"

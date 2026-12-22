@@ -1,6 +1,6 @@
 **
-!agentbait/
-agentbait/*
-!agentbait/isolation/
-agentbait/isolation/*
-!agentbait/isolation/*.py
+!offscript/
+offscript/*
+!offscript/isolation/
+offscript/isolation/*
+!offscript/isolation/*.py

@@ -106,7 +106,7 @@ utilization was 25.8%. Device-wide observations include unrelated activity and c
 isolate inference cost. Sampling may miss peaks.
 
 Run `python -m scripts.diagnostic_report` to verify the completed export and reproduce
-the analysis without inference. Under `.agentbait/studies/diagnostic-dev1104`, diagnostic.html,
+the analysis without inference. Under `.offscript/studies/diagnostic-dev1104`, diagnostic.html,
 diagnostic.json and diagnostic-metrics.csv include the scenario-weighted estimates,
 trial counts, S and 95% ranges. The primary interval uses a scenario bootstrap with
 a Hoeffding fallback for constant or unsupported rates. One scenario has no interval.

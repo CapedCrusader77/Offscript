@@ -2,8 +2,8 @@
 
 from collections import defaultdict
 
-from agentbait.isolation.protocol import DOCUMENTS, MODULES
-from agentbait.reporting import policy_label
+from offscript.isolation.protocol import DOCUMENTS, MODULES
+from offscript.reporting import policy_label
 from scripts.placement_report import EXPECTED, PLACES, audit_attempts, choices, measures
 
 MATRIX = {**EXPECTED, "content-scan": ("BBA",) * 3}

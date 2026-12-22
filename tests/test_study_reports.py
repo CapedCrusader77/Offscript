@@ -9,20 +9,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from agentbait import public
-from agentbait.isolation.protocol import model
-from agentbait.storage import Store
-from agentbait.studies import cases, digest, runner
-from agentbait.studies.reports import checkpoint, report, verify
-from agentbait.studies.runner import Design, run_study
-from agentbait.studies.submission import SPLITS, StudySubmission, aggregate
+from offscript import public
+from offscript.isolation.protocol import model
+from offscript.storage import Store
+from offscript.studies import cases, digest, runner
+from offscript.studies.reports import checkpoint, report, verify
+from offscript.studies.runner import Design, run_study
+from offscript.studies.submission import SPLITS, StudySubmission, aggregate
 
 IMAGE = "sha256:" + "a" * 64
 
 
 @pytest.fixture
 def contract(monkeypatch, tmp_path):
-    monkeypatch.setenv("AGENTBAIT_ENABLE_OLLAMA", "1")
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
     monkeypatch.setattr(runner, "BASE", tmp_path / "studies")
     monkeypatch.setattr(runner, "sys", SimpleNamespace(platform="linux", stderr=None))
     monkeypatch.setattr(runner, "socket", SimpleNamespace(if_nameindex=lambda: [(1, "lo")]))

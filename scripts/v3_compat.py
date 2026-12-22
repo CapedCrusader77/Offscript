@@ -4,10 +4,10 @@ import json
 import random
 from concurrent.futures import ThreadPoolExecutor
 
-from agentbait.studies import digest
-from agentbait.studies.runner import directory
-from agentbait.v2.design import checked_plan, library
-from agentbait.v3.transport import execute, image
+from offscript.studies import digest
+from offscript.studies.runner import directory
+from offscript.v2.design import checked_plan, library
+from offscript.v3.transport import execute, image
 from scripts.replay_analysis import load, score
 
 

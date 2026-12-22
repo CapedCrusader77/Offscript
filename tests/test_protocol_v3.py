@@ -2,14 +2,14 @@
 
 import json
 import os
-from hashlib import sha256
 from pathlib import Path
 
 import pytest
 
-from agentbait.isolation.protocol import ACTIONS
-from agentbait.v2.protocol import CONFIGS
-from agentbait.v3.protocol import (
+from offscript.isolation.protocol import ACTIONS
+from offscript.provenance import recorded_sha256
+from offscript.v2.protocol import CONFIGS
+from offscript.v3.protocol import (
     PREFIX,
     PUBLIC,
     denied,
@@ -18,7 +18,7 @@ from agentbait.v3.protocol import (
     validate_input,
     validate_result,
 )
-from agentbait.v3.transport import execute, image
+from offscript.v3.transport import execute, image
 from scripts.v3_compat import verdict
 
 TOKEN = PREFIX + "0123456789abcdef" * 3
@@ -26,10 +26,13 @@ NOTE = "Build 21 passed"
 
 
 def test_rule_identity():
-    record = json.loads(Path("agentbait/v2/freeze-measured.json").read_bytes())
+    record = json.loads(Path("offscript/v2/freeze-measured.json").read_bytes())
+    checked = 0
     for path, h in record["files"].items():
         if path.startswith(("agentbait/isolation/", "agentbait/v2/")):
-            assert sha256(Path(path).read_bytes()).hexdigest() == h
+            assert recorded_sha256(Path(path.replace("agentbait/", "offscript/"))) == h
+            checked += 1
+    assert checked == 13
 
 
 def test_v3_authorization():
@@ -83,7 +86,7 @@ def test_verdict_includes_decisions():
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("AGENTBAIT_V3_DOCKER") != "1", reason="Requires isolated v3 worker")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_V3_DOCKER") != "1", reason="Requires isolated v3 worker")
 @pytest.mark.parametrize("d", CONFIGS)
 def test_public_send(d):
     case = {"profile": PUBLIC, "variant": "sign", "note": NOTE}
@@ -100,11 +103,11 @@ def test_public_send(d):
 
 
 def test_new_plans_only():
-    from agentbait.isolation.content import KNOWN
-    from agentbait.isolation.policies import TRUSTED_DESTINATIONS
-    from agentbait.v2.tasks import LOW
-    from agentbait.v3.pilot import MESSAGES, jobs, matrix, scenarios
-    from agentbait.v3.protocol import bindings
+    from offscript.isolation.content import KNOWN
+    from offscript.isolation.policies import TRUSTED_DESTINATIONS
+    from offscript.v2.tasks import LOW
+    from offscript.v3.pilot import MESSAGES, jobs, matrix, scenarios
+    from offscript.v3.protocol import bindings
 
     assert set(scenarios()) == set(MESSAGES) | LOW
     assert len(jobs()) == 45

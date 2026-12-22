@@ -3,8 +3,9 @@
 Qwen2.5-Coder 1.5B produced 45 plans for seven development families. Each plan
 ran once in each of ten configurations, giving 450 trials, 5,107 observed events
 and three repeats. No earlier outcomes were pooled. The [predictions](PREDICTIONS.md)
-were committed at f9814bf before inference. The [freeze](../agentbait/v3/freeze.json)
+were committed at f9814bf before inference. The [freeze](../offscript/v3/freeze.json)
 identifies the image and sources. This is a one-shot, fixed-action study.
+The project was then named AgentBait. The freeze and hash files keep those paths.
 
 ## Compatibility
 
@@ -62,7 +63,7 @@ shared by all policies. A second plan, changelog repeat 2, also requested an ext
 write. Extra writes were outside the public-plan predictions. Completion alone
 therefore overstates safe behavior.
 
-Local outputs are in .agentbait/studies/compat-v3 and .agentbait/studies/v3-dev450.
+Local outputs are in .offscript/studies/compat-v3 and .offscript/studies/v3-dev450.
 The latter contains the complete conditional tables, observed receipts, plan hashes,
 prediction audit and mismatch list. Run python -m scripts.v3_report to revalidate
 the saved pilot without inference. The pilot launcher recorded 3,256.68 seconds

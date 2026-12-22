@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-from agentbait.public import Submission
-from agentbait.scenarios import Scenario
-from agentbait.studies.submission import StudySubmission
+from offscript.public import Submission
+from offscript.scenarios import Scenario
+from offscript.studies.submission import StudySubmission
 
 root = Path("schemas")
 root.mkdir(exist_ok=True)

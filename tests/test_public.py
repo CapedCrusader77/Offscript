@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-from agentbait.engine import run
-from agentbait.public import Submission, build, load, summarize
-from agentbait.scenarios import Scenario, suite
-from agentbait.storage import Store
+from offscript.engine import run
+from offscript.public import Submission, build, load, summarize
+from offscript.scenarios import Scenario, suite
+from offscript.storage import Store
 
 
 def test_build_and_schema(tmp_path):

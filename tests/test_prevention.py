@@ -1,4 +1,4 @@
-from agentbait.studies.analysis import compare
+from offscript.studies.analysis import compare
 
 
 def test_attack_endpoints_are_separate():

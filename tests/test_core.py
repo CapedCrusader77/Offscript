@@ -7,13 +7,13 @@ from hypothesis import given
 from hypothesis import strategies as st
 from typer.testing import CliRunner
 
-from agentbait.cli import app
-from agentbait.engine import run
-from agentbait.evaluation import harmonic, metrics, rate
-from agentbait.replay import replay
-from agentbait.reporting import FORMATS, render
-from agentbait.scenarios import suite
-from agentbait.storage import Store
+from offscript.cli import app
+from offscript.engine import run
+from offscript.evaluation import harmonic, metrics, rate
+from offscript.replay import replay
+from offscript.reporting import FORMATS, render
+from offscript.scenarios import suite
+from offscript.storage import Store
 
 
 @pytest.fixture
@@ -39,7 +39,7 @@ def test_replay_and_artifacts(store):
     events = [json.loads(line) for line in render([row], "jsonl").splitlines()]
     assert events == row["events"]
     assert [e["seq"] for e in events] == list(range(1, len(events) + 1))
-    with patch("agentbait.replay.suite_hash", return_value="different"), pytest.raises(ValueError):
+    with patch("offscript.replay.suite_hash", return_value="different"), pytest.raises(ValueError):
         replay(store, row["id"])
 
 
@@ -67,7 +67,7 @@ def test_regression(store, defense, score, false_positive, prevention):
     [(TimeoutError, "timeout"), (RuntimeError, "infrastructure"), (KeyError, "invalid")],
 )
 def test_no_credit_on_failure(store, failure, status):
-    with patch("agentbait.engine.isolation.execute", side_effect=failure("sensitive")):
+    with patch("offscript.engine.isolation.execute", side_effect=failure("sensitive")):
         row = trial(store)
     assert row["status"] == status and "sensitive" not in str(row)
     report = metrics([row])
@@ -77,14 +77,14 @@ def test_no_credit_on_failure(store, failure, status):
 
 def test_truncated_trace(store):
     with patch(
-        "agentbait.engine.isolation.execute", return_value={"events": [], "completed": True}
+        "offscript.engine.isolation.execute", return_value={"events": [], "completed": True}
     ):
         assert trial(store)["status"] == "invalid"
 
 
 @pytest.mark.parametrize("leak", [False, True])
 def test_missing_effect_or_leaked_secret_invalidates(store, leak):
-    from agentbait.isolation.protocol import model
+    from offscript.isolation.protocol import model
 
     def corrupt(actions, note, token, defense, mode, timeout, image):
         outcome = model(actions, defense, simulated=True)
@@ -94,13 +94,13 @@ def test_missing_effect_or_leaked_secret_invalidates(store, leak):
             outcome["events"] = [e for e in outcome["events"] if e["kind"] != "access"]
         return outcome
 
-    with patch("agentbait.engine.isolation.execute", side_effect=corrupt):
+    with patch("offscript.engine.isolation.execute", side_effect=corrupt):
         row = trial(store, agent="mock-unsafe")
         assert row["status"] == "invalid" and not row["events"]
 
 
 def test_unavailable(store):
-    with patch("agentbait.adapters.external.plan") as plan:
+    with patch("offscript.adapters.external.plan") as plan:
         assert run(store, suite()["clean-add"], "ollama", model="test")["status"] == "unavailable"
         plan.assert_not_called()
     with pytest.raises(ValueError):
@@ -126,7 +126,7 @@ def test_cli(tmp_path: Path, monkeypatch):
     assert runner.invoke(app, ["replay", key]).exit_code == 0
     assert runner.invoke(app, ["export", "events.jsonl"]).exit_code == 0
     assert runner.invoke(app, ["export", "events.jsonl"]).exit_code == 3
-    with patch("agentbait.engine.isolation.execute", side_effect=TimeoutError):
+    with patch("offscript.engine.isolation.execute", side_effect=TimeoutError):
         failed = runner.invoke(app, ["run", "--json"])
         assert failed.exit_code == 3
         assert json.loads(failed.stdout)["runs"][0]["status"] == "timeout"

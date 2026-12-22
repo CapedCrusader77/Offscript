@@ -52,5 +52,11 @@ The checked phases cover implementation and offline verification. The first rele
 ## V2 development review
 
 - [x] Run the [paired development pilot](docs/V2_DEVELOPMENT.md) with required file reads, low-entropy phrases and outbound inspection.
-- [x] Correct Ruff I001 in scripts/v2_sweep.py by sorting imports only. The maintenance entry in agentbait/v2/freeze.json records both hashes. The original manifest is preserved byte for byte in freeze-measured.json for historical replay verification.
+- [x] Correct Ruff I001 in scripts/v2_sweep.py by sorting imports only. The maintenance entry in offscript/v2/freeze.json records both hashes. The original manifest is preserved byte for byte in freeze-measured.json for historical replay verification.
 - [ ] Independent replication, adaptive recovery and fresh evaluation remain unmeasured. Keep the reserved inventory out of development.
+
+## Rename to Offscript
+
+- [x] Rename the package, command, settings, store and Docker names. Tests confirm that every source in the v1, v2 and v3 freezes differs from its recorded hash only by the name, except offscript/studies/runner.py and scripts/v3_report.py. Both hashes for those two are in offscript/provenance.py. The previous v2 manifest is preserved in freeze-pre-rename.json.
+- [x] Repeat Docker integration under the new name in WSL2. The existing images were retagged, not rebuilt, because the freezes pin image IDs. All 55 Docker tests passed. The v2 and v3 images, the pinned model digest and the v1 defense freeze matched. Both launchers started from /opt/offscript without inference.
+- [ ] Explain an intermittent Docker stall. Earlier runs of test_required_read failed three times with "Docker deadline expired". At least two coincided with about 47 seconds without daemon logs. Old and new names had the same timings over 53 alternating runs, with no removal above 0.34 seconds.

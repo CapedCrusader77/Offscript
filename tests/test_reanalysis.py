@@ -4,9 +4,9 @@ from math import ceil
 
 import pytest
 
-from agentbait.studies.analysis import clustered
-from agentbait.studies.clusters import bootstrap, endpoints, estimate, failure
-from agentbait.studies.reanalysis import write
+from offscript.studies.analysis import clustered
+from offscript.studies.clusters import bootstrap, endpoints, estimate, failure
+from offscript.studies.reanalysis import write
 
 
 def test_scenario_bootstrap_matches_exhaustive_resampling():

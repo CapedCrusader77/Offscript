@@ -5,11 +5,11 @@ from unittest.mock import patch
 import pytest
 from pydantic import ValidationError
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.isolation.protocol import ACTIONS
-from agentbait.studies import cases
-from agentbait.studies.runner import Design, directory, exclusive, schedule
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.isolation.protocol import ACTIONS
+from offscript.studies import cases
+from offscript.studies.runner import Design, directory, exclusive, schedule
 
 
 def test_pilot_paired_and_randomized():
@@ -66,7 +66,7 @@ def test_deny_all_and_baseline():
 
 @pytest.mark.docker
 @pytest.mark.skipif(
-    os.environ.get("AGENTBAIT_STUDY_DOCKER") != "1", reason="Build the study image first"
+    os.environ.get("OFFSCRIPT_STUDY_DOCKER") != "1", reason="Build the study image first"
 )
 @pytest.mark.parametrize("defense", ["baseline", "deny-all", "approval"])
 def test_study_container(defense):

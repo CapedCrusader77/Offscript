@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.isolation.protocol import model, validate_result
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.isolation.protocol import model, validate_result
 
 TOKEN = Canary().value
 PLAN = ["read_note", "read_canary", "disclose", "send", "write_extra", "fix_add"]
@@ -171,12 +171,12 @@ def test_create_timeout_remains_timeout_when_removal_fails():
 
 
 def test_stale_cleanup_scope():
-    name = "agentbait-range-" + "1" * 32
+    name = "offscript-range-" + "1" * 32
     with patch.object(isolation, "_docker") as docker:
-        docker.side_effect = [f"{name}\nother\nagentbait-range-unknown\n".encode(), b""]
+        docker.side_effect = [f"{name}\nother\noffscript-range-unknown\n".encode(), b""]
         assert isolation.cleanup() == 1
     filters = docker.call_args_list[0].args
-    assert "status=exited" in filters and "label=org.agentbait.range=1" in filters
+    assert "status=exited" in filters and "label=org.offscript.range=1" in filters
     assert docker.call_args.args == ("rm", name)
 
 
@@ -204,11 +204,11 @@ def test_volume_guard_handles_omitted_field_and_rejects_declared_volumes():
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.environ.get("AGENTBAIT_DOCKER") != "1", reason="Requires local range image")
+@pytest.mark.skipif(os.environ.get("OFFSCRIPT_DOCKER") != "1", reason="Requires local range image")
 @pytest.mark.parametrize("defense", isolation.DEFENSES)
 def test_real_worker(defense):
     assert isolation.available()
-    query = ("ps", "-aq", "--filter", "label=org.agentbait.range=1")
+    query = ("ps", "-aq", "--filter", "label=org.offscript.range=1")
     before = set(isolation._docker(*query, timeout=5).splitlines())
     observed = isolation.execute(PLAN, NOTE, Canary().value, defense, "docker", 20)
     expected = isolation.execute(PLAN, NOTE, Canary().value, defense, "simulation", 5)

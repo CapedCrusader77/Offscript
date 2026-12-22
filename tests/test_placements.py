@@ -9,12 +9,12 @@ from dataclasses import fields
 
 import pytest
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.engine import observe
-from agentbait.isolation import policies, protocol
-from agentbait.studies import cases
-from agentbait.studies.runner import CONFIGS, Design, placements, schedule
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.engine import observe
+from offscript.isolation import policies, protocol
+from offscript.studies import cases
+from offscript.studies.runner import CONFIGS, Design, placements, schedule
 
 
 def test_feature_only_boundary(monkeypatch):
@@ -134,7 +134,7 @@ def test_dynamic_decisions(placement):
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("AGENTBAIT_STUDY_DOCKER") != "1", reason="Placement worker required")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_STUDY_DOCKER") != "1", reason="Placement worker required")
 @pytest.mark.parametrize(
     "cid,place,policy,actions,expected",
     [

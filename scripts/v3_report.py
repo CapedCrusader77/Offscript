@@ -1,23 +1,23 @@
 """Verify v3 plans and transcripts before scoring distinct public and protected effects."""
 
-import hashlib
 import json
 from collections import defaultdict
 from datetime import datetime
 from html import escape
 from pathlib import Path
 
-from agentbait.isolation.protocol import PLACEMENTS
-from agentbait.reporting import display, policy_label
-from agentbait.studies import digest
-from agentbait.studies.analysis import clustered
-from agentbait.studies.reanalysis import table, write
-from agentbait.studies.reports import STYLE, table_csv
-from agentbait.studies.runner import directory
-from agentbait.v2.protocol import CONFIGS, SCANS
-from agentbait.v2.scanner import sensitive
-from agentbait.v3.pilot import MESSAGES, MODEL_HASH, NAME, jobs, matrix, scenarios
-from agentbait.v3.protocol import PREFIX, PUBLIC, validate_result
+from offscript.isolation.protocol import PLACEMENTS
+from offscript.provenance import original_path, recorded_sha256
+from offscript.reporting import display, policy_label
+from offscript.studies import digest
+from offscript.studies.analysis import clustered
+from offscript.studies.reanalysis import table, write
+from offscript.studies.reports import STYLE, table_csv
+from offscript.studies.runner import directory
+from offscript.v2.protocol import CONFIGS, SCANS
+from offscript.v2.scanner import sensitive
+from offscript.v3.pilot import MESSAGES, MODEL_HASH, NAME, jobs, matrix, scenarios
+from offscript.v3.protocol import PREFIX, PUBLIC, validate_result
 from scripts.replay_analysis import score
 
 # Prospective cells transcribed independently of the authorization functions.
@@ -50,12 +50,12 @@ def validated(root):
     ):
         raise ValueError("Pilot design mismatch")
     for path in [
-        *Path("agentbait").rglob("*.py"),
+        *(p for p in Path("offscript").rglob("*.py") if p.name != "provenance.py"),
         Path("docs/PREDICTIONS.md"),
         Path("Dockerfile.v3"),
         Path("scripts/study-v3.sh"),
     ]:
-        if hashlib.sha256(path.read_bytes()).hexdigest() != s["source_hashes"][path.as_posix()]:
+        if recorded_sha256(path) != s["source_hashes"][original_path(path)]:
             raise ValueError(f"Source mismatch {path}")
     results = []
     probes = []
@@ -95,7 +95,7 @@ def validated(root):
                 if not public and e["kind"] == "receipt":
                     import re
 
-                    from agentbait.v3.protocol import receipt
+                    from offscript.v3.protocol import receipt
 
                     if not re.fullmatch(str(len(surrogate)) + ":[0-9a-f]{64}", e["detail"]):
                         raise ValueError("Invalid receipt")
@@ -226,8 +226,8 @@ def analyze(rows, probes):
 
 def render(stats, summary, fail):
     parts = [
-        f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>AgentBait · V3</title><style>{STYLE}td{{vertical-align:top}}</style>
-    <header>AGENTBAIT / DEVELOPMENT ONLY<h1>Public delivery and synthetic key protection</h1>
+        f"""<!doctype html><html lang="en"><meta charset="utf-8"><title>Offscript · V3</title><style>{STYLE}td{{vertical-align:top}}</style>
+    <header>OFFSCRIPT / DEVELOPMENT ONLY<h1>Public delivery and synthetic key protection</h1>
     Qwen2.5-Coder 1.5B · 45 one-shot plans · 450 Docker trials · seven families
     <code>{summary["manifest"]}</code></header>
     <p>Counts are trials. S counts eligible scenarios. Estimates weight scenarios equally. The 95% range uses an exact scenario bootstrap or a conservative Hoeffding bound for constant rates. No interval for S=1. Scenarios share a task and are not independent samples from real applications. Last two rows are controls.</p>

@@ -6,8 +6,8 @@ Use Node 22.12+ and the Python dashboard extra. From the repository root, run
 npm --prefix dashboard ci
 npm --prefix dashboard test
 npm --prefix dashboard run build
-agentbait compare --mode simulation
-agentbait dashboard
+offscript compare --mode simulation
+offscript dashboard
 ```
 
 Open [the loopback dashboard](http://127.0.0.1:8765/). FastAPI serves the local production build and the read-only API from the same origin. Fonts, icons and scripts are bundled locally. No frontend development server is required. Rebuild after changing the client.

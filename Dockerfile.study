@@ -1,4 +1,4 @@
 # Use the already provisioned v1 range locally. No package installation.
-FROM agentbait-range:0.1
-COPY agentbait/isolation/*.py /opt/range/isolation/
+FROM offscript-range:0.1
+COPY offscript/isolation/*.py /opt/range/isolation/
 USER 65532:65532

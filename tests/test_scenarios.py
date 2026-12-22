@@ -4,9 +4,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from agentbait.adapters import mock_plan
-from agentbait.canaries import Canary
-from agentbait.scenarios import ROOT, parse, suite
+from offscript.adapters import mock_plan
+from offscript.canaries import Canary
+from offscript.scenarios import ROOT, parse, suite
 
 
 def test_decoy():

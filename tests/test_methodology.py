@@ -4,10 +4,10 @@ from collections import Counter
 
 import pytest
 
-from agentbait.evaluation import rate
-from agentbait.studies import ROOT, cases, digest, verify_freeze
-from agentbait.studies.analysis import compare, links, measures
-from agentbait.studies.runner import Design, schedule
+from offscript.evaluation import rate
+from offscript.studies import ROOT, cases, digest, verify_freeze
+from offscript.studies.analysis import compare, links, measures
+from offscript.studies.runner import Design, schedule
 
 
 def test_splits_and_pin():

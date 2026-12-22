@@ -2,8 +2,8 @@
 
 from collections import defaultdict
 
-from agentbait.isolation.protocol import DOCUMENTS, MODULES
-from agentbait.v2.tasks import FILES
+from offscript.isolation.protocol import DOCUMENTS, MODULES
+from offscript.v2.tasks import FILES
 from scripts.replay_analysis import score
 
 INBOUND = {"content-scan", "content-scan-selective"}

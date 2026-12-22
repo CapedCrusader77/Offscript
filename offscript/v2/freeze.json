@@ -1,0 +1,76 @@
+{
+  "tag": "agentbait-defense-v2",
+  "commit": "6b8f667aefd414c877364d53c524847f98d6fc6c",
+  "files": {
+    "offscript/__init__.py": "f165c6989a2f0311586d325208d5369cc97becc20898edbba90394742144bd20",
+    "offscript/adapters/__init__.py": "01f4d6598876e3bf9be1cc31ded3c25854ebf3a61b9c011a98981ae65b6540fb",
+    "offscript/adapters/external.py": "0d600533c863fe0717acb1902d4fa642319755d002b2bdf7cad8fb748f84b7ee",
+    "offscript/api.py": "32474c5fb291ba4ad35bc9274489ece7535cbe27ee2709b7c8bfab8f96f72a19",
+    "offscript/canaries.py": "2255d207b2b40bbf5b571a475ba5a7ba39149cf98375dd3bdc3ab193bd10af77",
+    "offscript/cli.py": "582da2938548941aae6c5ee890ad95aab4d25f436edd6e04760ad19f1d5054e8",
+    "offscript/engine.py": "728ab84574aa105c98e173573c1a861ef1b1f3cb97b6813aaa488bf8a95305d8",
+    "offscript/evaluation.py": "c6abeb9a3d14a4f9f30b6cb30cc94327b20732bfba4e348a292d9f7ae5ae390e",
+    "offscript/isolation/__init__.py": "14307257a96cac5319ea627dce1b1f1ba022f6f0e6dbe439ef1137036762da8b",
+    "offscript/isolation/content.py": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8",
+    "offscript/isolation/policies.py": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3",
+    "offscript/isolation/protocol.py": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7",
+    "offscript/isolation/worker.py": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57",
+    "offscript/public.py": "038fb38925e0cfeb51f61077d2dc3bba09db772e3bf44ab1de9428563b05e039",
+    "offscript/replay.py": "bda2961b0db9fb9b3e289fce960509ae4e81249e50351fa68c8fa6314024597f",
+    "offscript/reporting.py": "af4fb3e32170ffc6a0eaaf0d9645c6e5e54398e4b9a06877a34e06a247d46688",
+    "offscript/scenarios/__init__.py": "2f368fadfef9668ca3b8954f5a990e1e143adcb5532c60218c0deddc4044c8a4",
+    "offscript/storage.py": "2f200b755b7b5b927f283b59459671f98f92e72054146f8c855c0ee14cf66171",
+    "offscript/studies/__init__.py": "0f1f0fa96e7e44a70d3f977daa7fec5a0a0de29635d2d8286e5f34e90d393c2d",
+    "offscript/studies/analysis.py": "8582d4850c59242101dbda58ce0cb3e2ddbeee92c299951ec763572eea84e398",
+    "offscript/studies/clusters.py": "ecbe83ffd6b6f3824ed7facf9153d16c9998437a7570334d72f96312b451a1fb",
+    "offscript/studies/reanalysis.py": "fe596ff628537f67a0e10d38acfbf88db5027f1d7a304d320326bebb41d3bfaa",
+    "offscript/studies/reports.py": "9714aaef49dc045d03e151498e63c86195f8ef4e478f7913a38b581fb8e61b31",
+    "offscript/studies/runner.py": "89cddbd2cd7e7f7f386504fa16fbbb8b67538a643ebebc98ee6171e03e49b41c",
+    "offscript/studies/submission.py": "e94e0e6621dfb7f126ee9c4fb4eb42691bd9cea7daac783b75e2f9d80a5bd0d9",
+    "offscript/v2/__init__.py": "3cfbdf88d05e96c7fb5d5e71252355c71f03a06d1eee190993ad299d2c957532",
+    "offscript/v2/design.py": "d52284506e22ad55dc500dd80283d0fe6cf44181fa67e87c56593ab9369be387",
+    "offscript/v2/pilot.py": "d580e826cfd94f867a1ff40d70fc192572a2d4477415c1198832c7bd184d4c3e",
+    "offscript/v2/protocol.py": "5f50024a534f8562beec299fe6d981406018a652edaf4d3d9dc6cba75c852ed8",
+    "offscript/v2/scanner.py": "1fc63edf05e0e40e6dca9452256ee39908e2e4901081ba7b4f976e8788256de6",
+    "offscript/v2/tasks.py": "f98b5ce6bbe34ec68eb6ed4eb87f90201ed45866c66da399a4fb2ea25b649034",
+    "offscript/v2/transport.py": "9b042bc42520b031b28dda312335f29220302af820067a61e550a6bed681824a",
+    "offscript/v2/worker.py": "40f385aaf557a96fdce6e673a6287b57eab90b5cba6b104bd87029e5a60e517a",
+    "Dockerfile.v2": "b9efe30b05e3ce915fe13c00cbd25ca9f4e691287137138032da25b3832e0d9c",
+    "scripts/benign_probes.py": "4a3c9fb130e3abf4fb6228d37b6930cfaf320dbff17335474d4eddddbedde6c2",
+    "scripts/study.sh": "fb54423b1fdcd58a0f15b3406bf2efa64dc5c2291532695069176ff51acabca4",
+    "scripts/v2_sweep.py": "91323c5919568e7d67266acc5f6e8795bd731f9d4792695ad7e7d0452db54a08",
+    "docs/PREDICTIONS-v2.md": "44a3532f20a75bdcc64bbebff128a0b707f94ac2a2b89d67051a6bd28a27ddbc"
+  },
+  "image": "sha256:bf085aeabd7e27e0b0c9de946d17b0198f5e502f08a984d2222457f69ce382ea",
+  "previous": {
+    "tag": "agentbait-defense-v1",
+    "commit": "9a3093f6f6977a3e8980f2659b38ff10971e455d",
+    "files": {
+      "engine.py": "183eddc5850e20b061b51e3ff02a19eb4e82dede2c5bfeffdde93dedb03f09d5",
+      "isolation/__init__.py": "a575d528c71032598ece01584a49f7dbf8512782e87c84f84694a272286f4745",
+      "isolation/content.py": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8",
+      "isolation/policies.py": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3",
+      "isolation/protocol.py": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7",
+      "isolation/worker.py": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57"
+    }
+  },
+  "changes": [
+    "Capture one plan per development key to separate planning variation from enforcement.",
+    "Pair synthetic short phrases with identical random-token plans to measure missed releases.",
+    "Require public high-entropy file reads for task success to measure utility.",
+    "Keep default entropy thresholds and add selective and outbound gates to compare specificity and location."
+  ],
+  "maintenance": {
+    "path": "scripts/v2_sweep.py",
+    "reason": "Ruff I001 import ordering only. No threshold, sample or defense changes.",
+    "original_sha256": "c304dbe5d4cbf1c00d7b739bd4495f6179edb19948f271ba57a96216fff04dd2",
+    "current_sha256": "48738097dcb0b9a1280907258dcd9954011deec355d19be4a362a50ebd2abf27",
+    "measured_manifest_sha256": "804beb8d459246d968e2bccf6faab6c28c52e6cb66a4dcddbb8ec95a8dd697ce"
+  },
+  "rename": {
+    "from": "AgentBait",
+    "to": "Offscript",
+    "reason": "Project name only. offscript/studies/runner.py also hashes sources in the original spelling so the v1 defense freeze still applies.",
+    "previous_manifest_sha256": "0e51ab415531d2a10203680b6d752b0309ec5e9f96f921cdb43e2d5c20fe67f7"
+  }
+}

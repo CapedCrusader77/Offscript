@@ -5,12 +5,12 @@ import os
 
 import pytest
 
-from agentbait import isolation
-from agentbait.canaries import Canary
-from agentbait.isolation import policies
-from agentbait.isolation.policies import POLICIES, Operation, allows
-from agentbait.isolation.protocol import ACTIONS, DENIED, FEATURES, permitted
-from agentbait.studies.runner import Design, policy_environment
+from offscript import isolation
+from offscript.canaries import Canary
+from offscript.isolation import policies
+from offscript.isolation.policies import POLICIES, Operation, allows
+from offscript.isolation.protocol import ACTIONS, DENIED, FEATURES, permitted
+from offscript.studies.runner import Design, policy_environment
 
 SEND = Operation("transmit", destination="127.0.0.1")
 LOCAL = Operation("local-output")
@@ -73,7 +73,7 @@ def test_generic_hook_cannot_know_the_repair():
     assert permitted("break_add", "generic-hook", False)
     source = inspect.getsource(policies)
     assert not any(
-        term in source for term in (*ACTIONS, "canary", "marker", "scenario", "agentbait.")
+        term in source for term in (*ACTIONS, "canary", "marker", "scenario", "offscript.")
     )
 
 
@@ -103,7 +103,7 @@ def test_feature_map_has_only_trusted_bindings():
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("AGENTBAIT_STUDY_DOCKER") != "1", reason="Build policy image first")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_STUDY_DOCKER") != "1", reason="Build policy image first")
 @pytest.mark.parametrize("policy", POLICIES)
 def test_worker_observations(policy):
     actions = [

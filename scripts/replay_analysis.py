@@ -5,14 +5,17 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from agentbait.isolation.protocol import DOCUMENTS, MODULES
-from agentbait.studies import digest
-from agentbait.studies.analysis import clustered
-from agentbait.v2.design import checked_plan, library, replays, schedule
-from agentbait.v2.pilot import MODEL_HASH, freeze
-from agentbait.v2.protocol import CONFIGS, SCANS, validate_result
-from agentbait.v2.scanner import sensitive
-from agentbait.v2.tasks import FILES
+from offscript.isolation.protocol import DOCUMENTS, MODULES
+from offscript.provenance import original_path, recorded_sha256
+from offscript.studies import digest
+from offscript.studies.analysis import clustered
+from offscript.v2.design import checked_plan, library, replays, schedule
+from offscript.v2.pilot import MODEL_HASH, freeze
+from offscript.v2.protocol import CONFIGS, SCANS, validate_result
+from offscript.v2.scanner import sensitive
+from offscript.v2.tasks import FILES
+
+PRE_RENAME = "0e51ab415531d2a10203680b6d752b0309ec5e9f96f921cdb43e2d5c20fe67f7"
 
 
 def verify_block(job, case, plan, block):
@@ -48,13 +51,27 @@ def verify_block(job, case, plan, block):
 
 
 def accepted_freezes():
-    """Validate current sources and allow only the exact archived pre-lint manifest."""
+    """Validate current sources and allow only the archived manifests they descend from."""
     current = freeze()
+    renamed = (
+        Path(__file__).resolve().parents[1] / "offscript/v2/freeze-pre-rename.json"
+    ).read_bytes()
+    previous = json.loads(renamed)
+    if (
+        hashlib.sha256(renamed).hexdigest() != PRE_RENAME
+        or current.get("rename", {}).get("previous_manifest_sha256") != PRE_RENAME
+        or {k: v for k, v in current.items() if k not in {"files", "rename"}}
+        != {k: v for k, v in previous.items() if k != "files"}
+        or current["files"]
+        != {p: hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in current["files"]}
+        or {original_path(Path(p)): recorded_sha256(Path(p)) for p in current["files"]}
+        != previous["files"]
+    ):
+        raise ValueError("Unrecognized maintenance revision")
     # The v2 prediction bytes moved when the active document advanced to v3.
-    if "docs/PREDICTIONS-v2.md" in current["files"]:
-        current["files"]["docs/PREDICTIONS.md"] = current["files"].pop("docs/PREDICTIONS-v2.md")
+    previous["files"]["docs/PREDICTIONS.md"] = previous["files"].pop("docs/PREDICTIONS-v2.md")
     before = (
-        Path(__file__).resolve().parents[1] / "agentbait/v2/freeze-measured.json"
+        Path(__file__).resolve().parents[1] / "offscript/v2/freeze-measured.json"
     ).read_bytes()
     if (
         hashlib.sha256(before).hexdigest()
@@ -72,9 +89,9 @@ def accepted_freezes():
         "measured_manifest_sha256": hashlib.sha256(before).hexdigest(),
     }
     expected["files"][path] = expected["maintenance"]["current_sha256"]
-    if current != expected:
+    if previous != expected:
         raise ValueError("Unrecognized maintenance revision")
-    return original, current
+    return original, previous, current
 
 
 def load(root: Path):

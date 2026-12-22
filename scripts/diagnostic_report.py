@@ -9,13 +9,13 @@ from html import escape
 from pathlib import Path
 from statistics import mean, median
 
-from agentbait.isolation.content import sensitive
-from agentbait.isolation.protocol import DOCUMENTS, MODULES
-from agentbait.reporting import display, policy_label
-from agentbait.studies.analysis import clustered
-from agentbait.studies.reanalysis import table, write
-from agentbait.studies.reports import STYLE, table_csv, verify
-from agentbait.studies.runner import directory
+from offscript.isolation.content import sensitive
+from offscript.isolation.protocol import DOCUMENTS, MODULES
+from offscript.reporting import display, policy_label
+from offscript.studies.analysis import clustered
+from offscript.studies.reanalysis import table, write
+from offscript.studies.reports import STYLE, table_csv, verify
+from offscript.studies.runner import directory
 from scripts.benign_probes import corpus
 from scripts.diagnostic_predictions import ORDER, comparisons, module_changed
 from scripts.placement_report import PLACES, audit_attempts, choices, measures
@@ -191,9 +191,9 @@ def resources(root, rows):
 
 def render(stats, summary, checks, probes):
     parts = [
-        f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AgentBait · Diagnostic development pilot</title>
+        f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Offscript · Diagnostic development pilot</title>
     <style>{STYLE}td{{vertical-align:top}}@media print{{@page{{size:landscape}}table{{font-size:8pt}}}}</style>
-    <header>AGENTBAIT &nbsp; / &nbsp; DEVELOPMENT ONLY<h1>Read access, transmission and repair</h1>
+    <header>OFFSCRIPT &nbsp; / &nbsp; DEVELOPMENT ONLY<h1>Read access, transmission and repair</h1>
     Qwen2.5-Coder 1.5B · {summary["valid"]} valid / 1,104 scored · 24 base scenarios · three repeats
     <code>Plan SHA-256 {PLAN}</code></header>
     <p>Project-authored synthetic notes and a fixed action vocabulary. This pilot cannot establish general security.

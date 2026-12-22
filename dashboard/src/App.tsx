@@ -209,7 +209,7 @@ export default function App() {
         </label>
       </div>
       <p className="px-5 pb-6">
-        Settings stay in this browser. Start experiments and configure defenses from the AgentBait
+        Settings stay in this browser. Start experiments and configure defenses from the Offscript
         CLI.
       </p>
     </section>
@@ -222,7 +222,7 @@ export default function App() {
       <nav className={showNav ? "open" : ""} aria-label="Main">
         <a className="logo" href="#overview" onClick={() => menu(false)}>
           <img width={31} height={34} alt="" src="/mark.svg" />
-          AgentBait
+          Offscript
         </a>
         <button className="mobile icon" onClick={() => menu(false)} aria-label="Close menu">
           <X />
@@ -294,7 +294,7 @@ export default function App() {
               Local engine unreachable.{" "}
               {data
                 ? "Showing the last successful update."
-                : "Start agentbait dashboard to reconnect."}
+                : "Start offscript dashboard to reconnect."}
             </div>
           )}
           {data?.active ? <progress aria-label="Experiment in progress" /> : null}
