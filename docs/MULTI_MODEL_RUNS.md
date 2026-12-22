@@ -18,6 +18,13 @@ These rules were committed before any held-out inference. They apply to every mo
 8. Every failed attempt is appended to retries.jsonl. So is any plan request or block that
    was interrupted before it was saved. Reports state all retry counts.
 
+Clarification added after the development runs and before any held-out run. The code did not
+change. "Docker start failed" also appears when the worker inside the container exits with an
+error, for example when its own two-second check runs out of time. Such a trial is therefore
+retried too. A worker error that repeats uses up its retries and is recorded as invalid. Four
+1.5B development trials in one block hit this message during a machine stall and passed on the
+first retry. Their exit codes were not recorded, so the cause is likely but not confirmed.
+
 ## Runner
 
 [scripts/model_runs.py](../scripts/model_runs.py) runs one pinned model on one phase. It is
