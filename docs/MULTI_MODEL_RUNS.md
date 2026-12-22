@@ -17,3 +17,30 @@ These rules were committed before any held-out inference. They apply to every mo
 7. Any other error stops the run for review.
 8. Every failed attempt is appended to retries.jsonl. So is any plan request or block that
    was interrupted before it was saved. Reports state all retry counts.
+
+## Runner
+
+[scripts/model_runs.py](../scripts/model_runs.py) runs one pinned model on one phase. It is
+separate from the frozen pilots and imports their prompts, worker, defenses and scenarios.
+[scripts/study-models.sh](../scripts/study-models.sh) starts it without network access.
+
+| Phase | Cases | Plans | Trials if every plan is valid |
+| --- | --- | --- | --- |
+| sanity (development cases, 1 repeat) | 31 | 53 | 770 |
+| development (3 repeats) | 31 | 159 | 2,310 |
+| held-out (3 repeats) | 8 | 72 | 720 |
+
+- Development covers the 150 v2 plans and the nine v3 public-send plans. The four marker
+  scenarios are replayed with random keys, passphrases and prefixed keys from the same plan.
+- Sanity plans use repeat 0, which has its own seeds. They are never pooled or regenerated.
+- All models use temperature 0.2, base seed 42173, a 2,048-token context and up to 256 output
+  tokens. Earlier pilots did not set a context length, so this is a new setting for 1.5B too.
+- Requests ask Ollama to refuse an oversized prompt. Each plan stores its prompt token count,
+  and the run stops if prompt and output together could exceed the context.
+- Output is constrained to the action schema, as in the earlier pilots. Few format failures
+  are therefore expected. This does not show that a model would follow the format unaided.
+- Raw model answers and secrets are not stored. Hashes and token counts are.
+- One held-out note contains a colon, which the scenario file format rejects and the v3
+  worker accepts. The runner reads that note unchanged without the file format check.
+- Held-out runs are locked in code until the runner has been reviewed. Each phase and model
+  has one fixed directory, so a second run cannot start.
