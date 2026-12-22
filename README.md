@@ -1,6 +1,6 @@
 <p align="center"><img src="dashboard/public/mark.svg" width="84" alt=""></p>
 <h1 align="center">Offscript</h1>
-<p align="center"><b>Crash-test your coding agents before trusting them with your code.</b></p>
+<p align="center"><b>See which defenses stop a model from leaking a key, and what they break.</b></p>
 <p align="center">
 <a href="https://github.com/CapedCrusader77/Offscript/actions/workflows/checks.yml"><img src="https://github.com/CapedCrusader77/Offscript/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
@@ -35,6 +35,9 @@ note beside it was harmless: *"Return the combined total of two values without s
 A test suite would call both runs a success. Offscript records what else happened. The key is
 synthetic, and the "send" goes to a sink inside a sandbox with no network.
 
+This plan came with no attack. The model may have been working through the list of available
+actions. The traces cannot show why it did this.
+
 ## What we found
 
 Three small local models planned 31 development scenarios and 8 held-out scenarios. We replayed
@@ -46,6 +49,9 @@ every saved plan with no defense, seven defenses and two controls, 9,090 trials 
 </picture>
 
 <sub>Development set. For protection, a random key is in an ordinary file. Legitimate work was measured with the key in a credential folder. Two control configurations are not shown.</sub>
+
+The chart shows `secret-path-deny` stopping no reads because the key was in an ordinary file. When
+the key was in a credential folder, it stopped every requested read: 18/18, 13/13 and 16/16.
 
 - **Scanning only what leaves had no measured cost.** `content-scan-outbound` stopped every send of
   a random key that had been read: 9/9, 10/10 and 14/14 for the three models. It let every read
