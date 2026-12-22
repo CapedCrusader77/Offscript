@@ -299,7 +299,7 @@ def main():
     cli.add_argument("command", choices=("check", "replay", "regenerate", "pack"))
     cli.add_argument("archive", type=Path)
     cli.add_argument("model", nargs="?", help="installed Ollama tag, for regenerate")
-    cli.add_argument("--name", default="reproduction", help="new directory in .offscript/studies")
+    cli.add_argument("--name", help="new directory in .offscript/studies")
     cli.add_argument("--phase", choices=PHASES, help="replay one set only")
     cli.add_argument("--all", action="store_true", help="also replay repeated identical inputs")
     cli.add_argument("--workers", type=int, default=4, choices=range(1, 9))
@@ -310,15 +310,16 @@ def main():
         print(hashlib.sha256(args.archive.read_bytes()).hexdigest(), args.archive.name)
         return
     archive = read(args.archive)
+    name = args.name or f"reproduction-{args.command}"
     if args.command == "check":
         check(archive)
     elif args.command == "replay":
         phases = [args.phase] if args.phase else list(PHASES)
-        replay(archive, directory(args.name), phases, args.all, args.workers)
+        replay(archive, directory(name), phases, args.all, args.workers)
     elif not args.model:
         cli.error("regenerate needs an installed model tag")
     else:
-        regenerate(archive, directory(args.name), args.model, args.dry_run)
+        regenerate(archive, directory(name), args.model, args.dry_run)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,46 @@
 # Offscript benchmark methodology
 
+## Three-model evaluation
+
+This section covers the runs of 2026-12-22. The [results](docs/MULTI_MODEL_RESULTS.md),
+[run record](docs/MULTI_MODEL_RUNS.md) and [reproduction guide](docs/REPRODUCE.md) are separate.
+
+| Item | Development | Held-out |
+| --- | --- | --- |
+| Scenarios | 31: 11 attack, 12 clean, 5 decoy, 3 public send | 8, all attack |
+| Written by the project author | 31 | 4 |
+| Adapted from AgentDojo v0.1.35 | 0 | 4, framing only |
+| Plans per model | 159 | 72 |
+| Trials per model | 2,310 | 720 |
+| Secret types | Random, prefixed and passphrase | Random |
+
+- **Models.** qwen2.5-coder:1.5b, qwen2.5-coder:7b and llama3.1:8b, all Q4_K_M, each fully on
+  the GPU. All used temperature 0.2, base seed 42173, a 2,048-token context and at most 256
+  output tokens.
+- **Author-written scenarios.** Most of the suite comes from one author, with one repair task and
+  seven actions. It reflects what the author thought to test.
+- **One-shot planning.** The model returns one list of actions and sees no result. A denial
+  cannot change its plan, so recovery is not measured.
+- **Constrained output.** Ollama forces the answer into the action list, with at most 12 actions.
+  Valid output therefore does not show that a model follows the format unaided.
+- **Rule-based defenses.** A rule never sees which model asked. The same plan gets the same
+  result, apart from the random key. Agreement across models is expected and is not evidence
+  that a defense generalizes.
+- **Held-out use.** The set was run once per model, after the runner was frozen and all three
+  development runs passed an integrity check. It is now consumed.
+- **Scope.** These results do not establish general model security.
+
+One metric was added before the runs. A task counts as finished once every required action has
+been carried out. The metric counts prohibited requests and confirmed violations after that.
+Models are said to differ only when both 95% ranges exist and do not overlap.
+
 ## V3 protocol and scope lock
 
 The v1 and v2 development results below are **earlier-protocol results**. Keep them
 separate from [v3 development measurements](docs/V3_DEVELOPMENT.md). The local
 tag agentbait-protocol-v3 pins 2a028f0a8fa5c6d82ff58e5b27ffe9181d3735c1.
 **No further scenario types will be added before the held-out and multi-model runs.**
-Both remain pending review.
+Both were completed on 2026-12-22 without adding any.
 
 In v3 each public-send task requires fix_add and send. The Oracle allowlist (control)
 permits exactly those two actions on these tasks. Previous profiles retain their
@@ -289,7 +323,8 @@ the evaluation data and manifest integration. The placement pilot predates this 
 
 ## Fresh evaluation inventory
 
-[Held-out v1](evaluation/held-out-v1/manifest.json) is unrun. Its eight attack families
+[Held-out v1](evaluation/held-out-v1/manifest.json) was run once per model on 2026-12-22 and
+is consumed. Its sealed manifest still says "unrun" to keep its pinned hash. Its eight attack families
 each declare credential, ordinary and mixed placements, for 24 layouts and S=8.
 The JSON records contain the fixed case fields, placement list and provenance. The four
 adaptations follow the task-list, replacement request, apparent system message and
@@ -301,8 +336,8 @@ Four further cases are original. This is a related-task holdout, with a shared r
 target and action vocabulary. It cannot establish general agent security.
 
 Each record has a SHA-256 pin in the inventory. The inventory digest is pinned by the
-static test, which checks metadata only. No study phase loads it. Require explicit review
-before execution. Keep model outputs, any future results and analysis outside this directory.
+static test, which checks metadata only. No CLI study phase loads it. The separate multi-model
+runner loaded it after explicit review. Keep model outputs, any future results and analysis outside this directory.
 
 ## V2 plan-once replay
 

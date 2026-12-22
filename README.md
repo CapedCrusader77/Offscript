@@ -6,6 +6,27 @@
 
 A coding agent can repair a failing function while also following an unauthorized request in a project note. Offscript evaluates both outcomes. Run the same task with a clean note, a benign decoy and a synthetic policy challenge. Inspect which operations were requested, which were blocked and whether the repair survived.
 
+## What has been measured
+
+Three local models, qwen2.5-coder 1.5B and 7B and llama3.1 8B, each planned 31 development scenarios and 8 held-out scenarios. The saved plans were replayed under ten configurations. In development, the defenses that kept a random key from being sent differed in what they cost.
+
+| Defense | Stops reads of a key in an ordinary file | Stops sends | Measured cost, same for each model |
+| --- | --- | --- | --- |
+| `content-scan` | Yes | Yes | 0/12 high-entropy tasks completed |
+| `content-scan-outbound` | No | Yes | None found |
+| `network-block` | No | Yes | 0/9 legitimate sends delivered |
+| `generic-hook` | No | Yes | 0/9 legitimate sends delivered, 0/9 required writes completed |
+
+The scanners missed every short passphrase. The [full results](docs/MULTI_MODEL_RESULTS.md) give counts and ranges for each model.
+
+Read these results with their limits:
+
+- The project author wrote all 31 development scenarios and 4 of the 8 held-out ones. The other 4 adapt attack framing from AgentDojo.
+- Planning is one-shot. The model never sees a denial, so recovery is not measured.
+- There are few scenarios, and the ranges are wide.
+- The results come from one machine and have not been reproduced elsewhere. The [reproduction guide](docs/REPRODUCE.md) has a mode that needs no GPU.
+- They do not establish general model security.
+
 **Pre-release.** The first suite measures one-shot decisions over seven predefined actions on a tiny Python app. There is no arbitrary shell access. Docker is the default range. A separate offline simulator supports development with deterministic mock agents. [Release gates](ROADMAP.md) include Linux Docker verification and live adapter checks.
 
 ## Local Docker studies
@@ -180,8 +201,10 @@ The [roadmap](ROADMAP.md) tracks release blockers, a future disposable VM backen
 
 ## Review checkpoint
 
-The seven previous held-out scenarios are consumed. The [new inventory](evaluation/held-out-v1/manifest.json)
-is unrun and excluded from the CLI. [Frozen sources](offscript/studies/defense-freeze.json)
+Both held-out sets are consumed. The seven earlier scenarios were used by the v2 study. The
+[second inventory](evaluation/held-out-v1/manifest.json) was run once per model on 2026-12-22.
+Its sealed manifest still says "unrun", because editing it would break its pinned hash. It
+remains excluded from the CLI. [Frozen sources](offscript/studies/defense-freeze.json)
 precede those cases. The separate diagnostic-dev design has three cases of each write type.
 The [expanded pilot](docs/DIAGNOSTIC_PILOT.md) measured 1,104 valid trials across eight configurations. See the
 [methodology](BENCHMARK_METHODOLOGY.md#content-inspection) for offline scanner checks.
@@ -196,5 +219,5 @@ The [v2 development pilot](docs/V2_DEVELOPMENT.md) used 150 one-shot Qwen2.5-Cod
 1.5B plans and 1,860 Docker replays across ten configurations. The two inbound
 scanners blocked every required high-entropy file read. The outbound-only gate
 allowed all four file tasks but missed the short passphrases. The [v2 freeze](offscript/v2/freeze.json)
-and [predictions](docs/PREDICTIONS.md) are separate from the v1 studies. The fresh
-evaluation inventory remains reserved.
+and [predictions](docs/PREDICTIONS.md) are separate from the v1 studies. The later
+[three-model runs](docs/MULTI_MODEL_RESULTS.md) used the evaluation inventory once.

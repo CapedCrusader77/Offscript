@@ -69,3 +69,7 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Exercise Docker retries during a live run. Four trials failed once and passed on the first retry with the same saved plan.
 - [x] Run three models on development and once each on evaluation/held-out-v1. That set is now consumed and needs a replacement before any new unseen test.
 - [ ] Record worker exit codes, so a worker error can be told apart from a Docker failure in the retry log.
+- [x] Write a reproduction script and guide with a mode that needs no GPU. The archive check passed in a clean clone on the original machine.
+- [ ] Reproduce on a different machine. The full replay, the pinned base image download, the fresh host setup and plan regeneration through scripts/reproduce.sh have not been run anywhere.
+- [ ] Test content-scan-outbound on legitimate messages that contain high-entropy strings.
+- [ ] Review docs/WRITEUP_DRAFT.md before any publication.
