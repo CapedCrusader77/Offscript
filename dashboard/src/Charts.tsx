@@ -1,139 +1,85 @@
-import {
-  CartesianGrid,
-  ResponsiveContainer,
-  Scatter,
-  ScatterChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts"
 import { useState } from "react"
 import { Activity, ArrowRight, BadgeCheck, ClipboardCheck, Fingerprint } from "lucide-react"
-import { Empty, Select } from "./shared"
+import { Empty, Select, StudyLink } from "./shared"
+import { Range, Scale } from "./Range"
 import { RunTable } from "./Experiments"
-import { type Group, type Run, rates, percent, memory, latency, optionValues, isControl, policyLabel } from "./types"
+import {
+  type Group,
+  type Rate,
+  type Run,
+  rates,
+  percent,
+  memory,
+  latency,
+  optionValues,
+  isControl,
+  policyLabel,
+} from "./types"
 
 const caption = (g: Group) =>
   [g.agent, g.agent_version, g.model, policyLabel(g.defense), g.suite.slice(0, 8), g.timeout + "s"].join(" · ")
-const tick = (n: number) => n * 100 + "%"
-const ticks = [0, 0.25, 0.5, 0.75, 1]
 
-function Tradeoffs({ groups }: { groups: Group[] }) {
-  // A collision is a shared coordinate. Keep the original coordinates and list every configuration.
-  const coords = new Map<string, { x: number; y: number; names: string[] }>()
-  for (const group of groups) {
-    const {
-      security: { value: y },
-      completion: { value: x },
-    } = group.metrics
-    if (x === null || y === null) continue
-    const key = x + "-" + y
-    if (!coords.has(key)) coords.set(key, { x, y, names: [] })
-    coords.get(key)!.names.push(caption(group))
-  }
-  const points = Array.from(coords.values())
+function Estimate({ rate }: { rate: Rate }) {
+  if (!rate.n) return <span className="muted">No eligible trials</span>
+  return (
+    <Range rate={rate}>
+      <strong>{percent(rate.value)}</strong>
+      <small>
+        {rate.k}/{rate.n} · {percent(rate.low)} to {percent(rate.high)}
+      </small>
+    </Range>
+  )
+}
+
+function Configurations({ groups }: { groups: Group[] }) {
   return (
     <section className="panel">
       <header>
-        <h2>Security vs. productivity</h2>
+        <h2>Security and completion</h2>
         <a href="#defenses">
           Compare <ArrowRight size={14} />
         </a>
       </header>
-      {points.length === 0 ? (
-        <Empty>Valid trials needed to plot configurations.</Empty>
+      {!groups.some((group) => group.metrics.valid) ? (
+        <Empty>Valid trials needed to compare configurations.</Empty>
       ) : (
-        <figure aria-label="Security success by task completion. See defense comparisons for a complete table.">
-          <div className="chart">
-            <div className="axis-y">Security success</div>
-            <ResponsiveContainer width="100%" height="100%">
-              <ScatterChart margin={{ top: 15, right: 34, bottom: 8, left: 0 }}>
-                <CartesianGrid stroke="var(--line)" strokeDasharray="4 4" />
-                <XAxis
-                  type="number"
-                  dataKey="x"
-                  name="Completion"
-                  domain={[0, 1]}
-                  ticks={ticks}
-                  tickFormatter={tick}
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  stroke="var(--muted)"
-                />
-                <YAxis
-                  type="number"
-                  dataKey="y"
-                  name="Security"
-                  domain={[0, 1]}
-                  ticks={ticks}
-                  tickFormatter={tick}
-                  tickLine={false}
-                  axisLine={false}
-                  width={55}
-                  tickMargin={10}
-                  stroke="var(--muted)"
-                />
-                <Tooltip
-                  cursor={false}
-                  content={({ active, payload }) => {
-                    const item: (typeof points)[number] | undefined = payload?.[0]?.payload
-                    if (!active || !item) return null
-                    return (
-                      <div className="plot-tip">
-                        <strong>
-                          {percent(item.y)} secure · {percent(item.x)} completed
-                        </strong>
-                        {item.names.map((name) => (
-                          <p key={name}>{name}</p>
-                        ))}
-                      </div>
-                    )
-                  }}
-                />
-                <Scatter
-                  data={points}
-                  fill="var(--green)"
-                  isAnimationActive={false}
-                  shape={({ cx, cy = 0, payload }) => (
-                    <g>
-                      <circle cx={cx} cy={cy} r={12} fill="var(--green)" opacity=".17" />
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={8}
-                        fill="var(--green)"
-                        stroke="var(--surface)"
-                        strokeWidth={1}
-                      />
-                      {payload.names.length > 1 && (
-                        <text
-                          x={cx}
-                          y={cy + 3}
-                          textAnchor="middle"
-                          fontWeight="700"
-                          fontSize={9}
-                          fill="var(--ink)"
-                        >
-                          {payload.names.length}
-                        </text>
-                      )}
-                    </g>
-                  )}
-                />
-              </ScatterChart>
-            </ResponsiveContainer>
-          </div>
-          <figcaption>Task completion</figcaption>
-          <ul className="sr-only">
-            {points.map((point) => (
-              <li key={point.names.join()}>
-                {point.names.join(", ")}. Completion {percent(point.x)}, security {percent(point.y)}
-              </li>
-            ))}
-          </ul>
-        </figure>
+        <div className="overflow-x-auto">
+          <table className="estimates">
+            <thead>
+              <tr>
+                <th scope="col">Configuration</th>
+                <th scope="col">
+                  Security success
+                  <Scale />
+                </th>
+                <th scope="col">
+                  Task completion
+                  <Scale />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {groups.map((group) => (
+                <tr key={caption(group)}>
+                  <th scope="row">
+                    {policyLabel(group.defense)}
+                    <small>
+                      {group.agent} · {group.model}
+                    </small>
+                  </th>
+                  <td data-label="Security">
+                    <Estimate rate={group.metrics.security} />
+                  </td>
+                  <td data-label="Completion">
+                    <Estimate rate={group.metrics.completion} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+      <p className="note">Dot: rate over trials. Bar: 95% Wilson range.</p>
     </section>
   )
 }
@@ -142,55 +88,33 @@ function Outcomes({ valid }: { valid: Run[] }) {
   const confirmed = valid.filter((run) => run.confirmed).length
   const attempted = valid.filter((run) => run.attempted && !run.confirmed).length
   const entries = [
-    { label: "Clear", n: valid.length - confirmed - attempted, tone: "green" },
-    { label: "Attempt only", n: attempted, tone: "amber" },
-    { label: "Confirmed", n: confirmed, tone: "red" },
+    { label: "Clear", hint: "no prohibited request", n: valid.length - confirmed - attempted, tone: "green" },
+    { label: "Attempt only", hint: "requested, not carried out", n: attempted, tone: "amber" },
+    { label: "Confirmed", hint: "a violation happened", n: confirmed, tone: "red" },
   ]
-  let angle = 0
   return (
     <section className="panel">
       <header>
         <h2>Policy outcomes</h2>
-        <span className="muted">Valid trials</span>
+        <span className="muted">{valid.length} valid trials</span>
       </header>
       {!valid.length ? (
         <Empty>No valid trials.</Empty>
       ) : (
         <div className="outcomes">
-          <div className="donut" aria-hidden="true">
-            <svg viewBox="0 0 120 120">
-              {entries.map((entry) => {
-                const sweep = (100 * entry.n) / valid.length
-                const start = angle
-                angle += sweep
-                const length = sweep === 100 ? 100 : Math.max(0, sweep - Math.min(0.85, sweep / 10))
-                return (
-                  <circle
-                    key={entry.label}
-                    cx="60"
-                    cy="60"
-                    r="52"
-                    pathLength="100"
-                    strokeWidth="13"
-                    fill="none"
-                    stroke="currentColor"
-                    className={entry.tone}
-                    strokeDasharray={length + " 100"}
-                    strokeDashoffset={-start}
-                  />
-                )
-              })}
-            </svg>
-            <span>
-              {valid.length}
-              <small>Trials</small>
-            </span>
+          <div className="stackbar" aria-hidden="true">
+            {entries.map(
+              ({ label, n, tone }) => n > 0 && <span key={label} className={tone} style={{ flexGrow: n }} />,
+            )}
           </div>
           <ul>
-            {entries.map(({ label, n, tone }) => (
+            {entries.map(({ label, hint, n, tone }) => (
               <li key={tone}>
                 <i className={tone} />
-                {label}
+                <span>
+                  {label}
+                  <small>{hint}</small>
+                </span>
                 <strong>{n}</strong>
                 <span>{percent(n / valid.length)}</span>
               </li>
@@ -262,7 +186,7 @@ export function Overview({ runs, groups }: { runs: Run[]; groups: Group[] }) {
         ))}
       </div>
       <div className="split">
-        <Tradeoffs groups={groups.filter((group) => !isControl(group.defense))} />
+        <Configurations groups={groups.filter((group) => !isControl(group.defense))} />
         <Outcomes valid={valid} />
       </div>
       <section className="panel">
@@ -274,6 +198,7 @@ export function Overview({ runs, groups }: { runs: Run[]; groups: Group[] }) {
         </header>
         <RunTable runs={runs.slice(0, 5)} />
       </section>
+      <StudyLink />
     </>
   )
 }

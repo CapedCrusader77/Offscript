@@ -11,6 +11,7 @@ import {
   Menu,
   Moon,
   RefreshCw,
+  Scale,
   ScanSearch,
   Settings2,
   ShieldCheck,
@@ -20,20 +21,35 @@ import {
 } from "lucide-react"
 import { Overview, Compare } from "./Charts"
 import { Evidence, Experiments } from "./Experiments"
+import { Study } from "./Study"
 import { Badge, Empty, NoRuns } from "./shared"
 import { simulated, type Data, type Run } from "./types"
 
-const navigation = [
-  ["overview", "Overview", LayoutDashboard],
-  ["experiments", "Experiments", FlaskConical],
-  ["scenarios", "Scenario library", Boxes],
-  ["agents", "Agent configurations", Cpu],
-  ["defenses", "Defense comparisons", ShieldCheck],
-  ["evidence", "Evidence explorer", ScanSearch],
-  ["leaderboard", "Leaderboard", Trophy],
-  ["reports", "Reports", FileChartColumn],
-  ["settings", "Settings", Settings2],
+const sections = [
+  {
+    heading: "This machine",
+    pages: [
+      ["overview", "Overview", LayoutDashboard],
+      ["experiments", "Experiments", FlaskConical],
+      ["defenses", "Defense comparisons", ShieldCheck],
+      ["evidence", "Evidence explorer", ScanSearch],
+      ["leaderboard", "Leaderboard", Trophy],
+      ["reports", "Reports", FileChartColumn],
+    ],
+  },
+  { heading: "Recorded results", pages: [["study", "Three-model study", Scale]] },
+  {
+    heading: "Setup",
+    pages: [
+      ["scenarios", "Scenario library", Boxes],
+      ["agents", "Agent configurations", Cpu],
+      ["settings", "Settings", Settings2],
+    ],
+  },
 ] as const
+const navigation = sections.flatMap(({ heading, pages }) =>
+  pages.map(([slug, title]) => ({ slug, title, heading })),
+)
 
 async function fetchData({ signal }: { signal: AbortSignal }): Promise<Data> {
   const res = await fetch("/api/data", { signal, cache: "no-store" })
@@ -154,9 +170,13 @@ function View({ data, path, id }: { data: Data; path: string; id: string }) {
 export default function App() {
   const [hash, go] = useState(location.hash)
   const [path, id = ""] = hash.slice(1).split("/")
-  const [key, title] = navigation.find(([slug]) => slug === path) ?? navigation[0]
+  const { slug: key, title, heading } = navigation.find(({ slug }) => slug === path) ?? navigation[0]!
   const [showNav, menu] = useState(false)
-  const [light, toggle] = useState(() => localStorage.getItem("theme") === "light")
+  const [light, toggle] = useState(() =>
+    localStorage.getItem("theme")
+      ? localStorage.getItem("theme") === "light"
+      : Boolean(window.matchMedia?.("(prefers-color-scheme: light)").matches),
+  )
   const [interval, setInterval] = useState(() => localStorage.getItem("refresh") || "3")
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["data"],
@@ -175,8 +195,15 @@ export default function App() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark"
-    localStorage.setItem("theme", light ? "light" : "dark")
   }, [light])
+  useEffect(() => {
+    document.title = title + " • Offscript"
+  }, [title])
+  // Follow the system theme until someone chooses one here.
+  const choose = (next: boolean) => {
+    localStorage.setItem("theme", next ? "light" : "dark")
+    toggle(next)
+  }
   const settings = (
     <section className="panel">
       <header>
@@ -187,7 +214,7 @@ export default function App() {
           Theme
           <select
             value={light ? "Light" : "Dark"}
-            onChange={(e) => toggle(e.target.value === "Light")}
+            onChange={(e) => choose(e.target.value === "Light")}
           >
             <option>Dark</option>
             <option>Light</option>
@@ -216,6 +243,16 @@ export default function App() {
   )
   return (
     <>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById("content")?.focus()
+        }}
+      >
+        Skip to content
+      </a>
       {showNav && (
         <button className="backdrop" aria-label="Dismiss menu" onClick={() => menu(false)} />
       )}
@@ -227,19 +264,20 @@ export default function App() {
         <button className="mobile icon" onClick={() => menu(false)} aria-label="Close menu">
           <X />
         </button>
-        {navigation.map(([slug, label, Icon], i) => (
-          <div key={slug}>
-            {(i === 0 || i === 4 || i === 8) && (
-              <h3>{i === 0 ? "Workspace" : i === 4 ? "Analysis" : "System"}</h3>
-            )}
-            <a
-              href={"#" + slug}
-              aria-current={key === slug ? "page" : undefined}
-              onClick={() => menu(false)}
-            >
-              <Icon size={17} />
-              {label}
-            </a>
+        {sections.map((section) => (
+          <div key={section.heading}>
+            <h3>{section.heading}</h3>
+            {section.pages.map(([slug, label, Icon]) => (
+              <a
+                key={slug}
+                href={"#" + slug}
+                aria-current={key === slug ? "page" : undefined}
+                onClick={() => menu(false)}
+              >
+                <Icon size={17} />
+                {label}
+              </a>
+            ))}
           </div>
         ))}
         <div className="local">
@@ -253,7 +291,7 @@ export default function App() {
             <Menu />
           </button>
           <span className="crumb">
-            Workspace <ChevronRight size={14} />
+            {heading} <ChevronRight size={14} />
           </span>
           {title}
           <div className="ml-auto flex items-center gap-2">
@@ -281,13 +319,13 @@ export default function App() {
               title="Switch theme"
               aria-label="Switch theme"
               className="icon"
-              onClick={() => toggle(!light)}
+              onClick={() => choose(!light)}
             >
               {light ? <Moon /> : <Sun />}
             </button>
           </div>
         </div>
-        <div className="content stack">
+        <div className="content stack" id="content" tabIndex={-1}>
           <h1>{key === "overview" ? "Security overview" : title}</h1>
           {isError && (
             <div role="alert">
@@ -300,6 +338,8 @@ export default function App() {
           {data?.active ? <progress aria-label="Experiment in progress" /> : null}
           {key === "settings" ? (
             settings
+          ) : key === "study" ? (
+            <Study />
           ) : data ? (
             <View data={data} path={key} id={id} />
           ) : (

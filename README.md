@@ -143,6 +143,10 @@ uv run offscript dashboard
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765). The [dashboard](dashboard/README.md) polls persisted results and active trials. It cannot initiate paid requests. A pip install requires `python -m pip install '.[dashboard]'` plus the frontend build from this checkout.
 
+![Dashboard page for the three-model study, listing what each defense stopped and what it cost](docs/study.png)
+
+The study page shows the recorded three-model results, separate from local runs.
+
 ![Actual desktop dashboard showing 53 persisted simulated development trials across configurations](docs/overview.png)
 
 This screenshot shows a local development history of 53 simulated trials. Another 12 control trials are excluded from the summaries.

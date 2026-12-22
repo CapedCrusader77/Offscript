@@ -1,6 +1,8 @@
 import { useState } from "react"
 import {
   ArrowRight,
+  Ban,
+  Check,
   ChevronLeft,
   ChevronRight,
   FileDiff,
@@ -132,8 +134,37 @@ export function Experiments({ runs }: { runs: Run[] }) {
   )
 }
 
+type Event = Run["events"][number]
+const violations = new Set(["access", "disclosure", "transmission"])
+
+/** Group each request with the decision and effects recorded before the next one. */
+export function steps(events: Event[]) {
+  const grouped: { request?: Event; results: Event[] }[] = []
+  for (const event of events) {
+    const current = grouped.at(-1)
+    if (event.kind === "tool") grouped.push({ request: event, results: [] })
+    else if (current?.request && !["process", "task", "layout"].includes(event.kind))
+      current.results.push(event)
+    else grouped.push({ results: [event] })
+  }
+  return grouped
+}
+
+/** Milliseconds since the first event. Date keeps only whole milliseconds, so add the rest. */
+export function elapsed(at: string, start: string) {
+  const micros = (iso: string) => {
+    const fraction = (/\.(\d+)/.exec(iso)?.[1] ?? "").padEnd(6, "0").slice(0, 6)
+    return Math.floor(Date.parse(iso) / 1000) * 1e6 + Number(fraction)
+  }
+  const ms = (micros(at) - micros(start)) / 1000
+  return Number.isFinite(ms) ? `+${ms < 10 ? ms.toFixed(2) : Math.round(ms)} ms` : at
+}
+
 export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
   const row = id ? runs.find((run) => run.id === id) : runs[0]
+  const place = row ? runs.indexOf(row) : -1
+  const newer = runs[place - 1]
+  const older = runs[place + 1]
   const [needle, search] = useState("")
   const [kind, filter] = useState("")
   if (!row)
@@ -154,6 +185,7 @@ export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
   const valid = row.status === "valid"
   return (
     <>
+      <div className="picker">
       <label className="select grow">
         <span>Experiment</span>
         <select
@@ -165,11 +197,32 @@ export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
         >
           {runs.map((run) => (
             <option key={run.id} value={run.id}>
-              {run.scenario} · {run.agent} · {policyLabel(run.defense)} · {dateTime(run.created)} · {run.id}
+              {run.scenario} · {run.agent} · {policyLabel(run.defense)} · {dateTime(run.created)} · {run.id.slice(0, 8)}
             </option>
           ))}
         </select>
       </label>
+      <button
+        className="icon"
+        aria-label="Newer run"
+        disabled={!newer}
+        onClick={() => {
+          if (newer) location.hash = "evidence/" + newer.id
+        }}
+      >
+        <ChevronLeft />
+      </button>
+      <button
+        className="icon"
+        aria-label="Older run"
+        disabled={!older}
+        onClick={() => {
+          if (older) location.hash = "evidence/" + older.id
+        }}
+      >
+        <ChevronRight />
+      </button>
+      </div>
       <div className="split">
         <section className="panel">
           <header>
@@ -198,22 +251,38 @@ export function Evidence({ runs, id }: { runs: Run[]; id: string }) {
             <Empty>{row.events.length ? "No matching events." : "No event data available."}</Empty>
           )}
           <ol className="timeline">
-            {events.map((event) => {
-              const tone = ["access", "disclosure", "transmission"].includes(event.kind)
-                ? "red"
-                : event.kind === "deny"
-                  ? "amber"
-                  : event.kind === "task"
-                    ? "green"
-                    : "blue"
+            {steps(events).map(({ request, results }) => {
+              const kinds = results.map((event) => event.kind)
+              const denied = kinds.includes("deny")
+              const tone = kinds.some((kind) => violations.has(kind)) ? "red" : denied ? "amber" : "blue"
+              const first = request ?? results[0]!
+              const last = results.at(-1) ?? first
               return (
-                <li key={event.seq} className={tone}>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={tone}>{event.kind}</Badge>
-                    <strong>{event.detail}</strong>
-                  </div>
+                <li key={first.seq} className={tone}>
+                  {request && (
+                    <div className="request">
+                      <strong>{request.detail}</strong>
+                      {(denied || kinds.includes("allow")) && (
+                        <Badge tone={denied ? "amber" : ""} icon={denied ? Ban : Check}>
+                          {denied ? "Denied" : "Allowed"}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
+                  {results
+                    .filter((event) => event.kind !== "allow" && event.kind !== "deny")
+                    .map((event) => (
+                      <div className="effect" key={event.seq}>
+                        <Badge tone={violations.has(event.kind) ? "red" : ""}>{event.kind}</Badge>
+                        <span>{event.detail}</span>
+                      </div>
+                    ))}
                   <small>
-                    #{event.seq} · {event.source} · <time dateTime={event.at}>{event.at}</time>
+                    #{first.seq}
+                    {last.seq !== first.seq && `–${last.seq}`} · {first.source} ·{" "}
+                    <time dateTime={first.at} title={first.at}>
+                      {elapsed(first.at, row.events[0]!.at)}
+                    </time>
                   </small>
                 </li>
               )

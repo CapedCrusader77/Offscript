@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   CheckCircle2,
   CircleOff,
   FlaskConical,
@@ -89,8 +90,20 @@ export function Empty({ children }: { children: ReactNode }) {
     </div>
   )
 }
+export function StudyLink() {
+  return (
+    <a className="panel study-link" href="#study">
+      <span>
+        <strong>See the three-model study</strong>
+        <small>9,090 recorded trials, kept apart from the runs on this machine</small>
+      </span>
+      <ArrowRight size={18} />
+    </a>
+  )
+}
 export function NoRuns() {
   return (
+    <>
     <section className="panel px-6 py-12 text-center">
       <FlaskConical className="mx-auto mb-4 green" size={36} />
       <h2>No experiments yet</h2>
@@ -99,5 +112,7 @@ export function NoRuns() {
       </p>
       <code className="command">offscript benchmark --mode simulation</code>
     </section>
+    <StudyLink />
+    </>
   )
 }
