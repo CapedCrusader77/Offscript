@@ -6,7 +6,7 @@
 <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license"></a>
 <img src="https://img.shields.io/badge/python-3.12%2B-3776ab" alt="Python 3.12 or later">
 </p>
-<p align="center">Replay an agent's plan against seven defenses.<br>See what gets blocked, what slips through and what stops working.</p>
+<p align="center">Replay an agent's plan against seven defenses.</p>
 <p align="center">
 <a href="#what-we-found">Findings</a> &nbsp;·&nbsp;
 <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
