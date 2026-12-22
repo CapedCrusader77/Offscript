@@ -173,7 +173,7 @@ def test_regenerate_needs_an_isolated_network(local, monkeypatch, tmp_path, arch
 
 
 @pytest.mark.docker
-@pytest.mark.skipif(os.getenv("OFFSCRIPT_DOCKER") != "1", reason="needs the local range image")
+@pytest.mark.skipif(os.getenv("OFFSCRIPT_V3_DOCKER") != "1", reason="Requires isolated v3 worker")
 def test_replay_with_the_real_worker(monkeypatch, tmp_path, archive):
     blocks = [b for b in archive["studies"][0]["blocks"] if b["job"]["repeat"] == 1]
     picked = [
