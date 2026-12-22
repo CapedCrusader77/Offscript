@@ -86,3 +86,19 @@ These rules were committed before the full development and held-out runs.
   stay invalid after all retries are excluded from rates and counted separately.
 - The held-out lock is a constant in the runner. Unlocking changes that one line. The hash of
   the unlocked file is recorded in advance, and the report rejects any other difference.
+
+## Live resume test
+
+Passed on 2026-12-22 with the 1.5B model, in a separate clone of commit 604e5f6. The runner
+files were byte-identical to the frozen ones. A full development run was interrupted after 40
+of 159 blocks, with one block half finished, and then resumed.
+
+- The first session got 159 answers from the model and the resumed session got none. All saved
+  plans, blocks and the manifest kept their bytes and timestamps.
+- All 2,310 trials were present and distinct, with matching plan hashes. No container was left.
+- Both server logs survived. The interruption is the only row in the retry log.
+- The interrupt was Ctrl+C. A forced kill or power loss would keep saved plans and blocks but
+  lose the server log of that session. Docker retries have still not been exercised live.
+
+[evaluation/model-runs-freeze.json](../evaluation/model-runs-freeze.json) records the runner
+commit and the raw hash of every runner file. Nothing in it changes until all runs finish.

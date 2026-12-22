@@ -64,5 +64,6 @@ The checked phases cover implementation and offline verification. The first rele
 ## Multi-model runs
 
 - [x] Add a separate runner, a committed retry rule and development sanity runs for three models. See docs/MULTI_MODEL_RUNS.md.
-- [ ] Review the runner before any held-out run. The code lock stays on until then.
-- [ ] Exercise resume and retries during a live run. So far only tests with simulated failures cover them, because no failure occurred.
+- [x] Review the runner before any held-out run. The lock stays on until all three development runs pass an integrity check.
+- [x] Interrupt and resume a live run. No plan was regenerated and no trial was missing or duplicated.
+- [ ] Exercise Docker retries during a live run. Only tests with simulated failures cover them.

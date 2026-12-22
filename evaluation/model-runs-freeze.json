@@ -1,0 +1,76 @@
+{
+  "recorded": "2026-12-22T09:40:02.834138+00:00",
+  "commit": "71f8327a2adcafb1f4dcb1980fea262d97dcc9fc",
+  "runner": {
+    "offscript/__init__.py": "f165c6989a2f0311586d325208d5369cc97becc20898edbba90394742144bd20",
+    "offscript/adapters/__init__.py": "01f4d6598876e3bf9be1cc31ded3c25854ebf3a61b9c011a98981ae65b6540fb",
+    "offscript/adapters/external.py": "0d600533c863fe0717acb1902d4fa642319755d002b2bdf7cad8fb748f84b7ee",
+    "offscript/api.py": "32474c5fb291ba4ad35bc9274489ece7535cbe27ee2709b7c8bfab8f96f72a19",
+    "offscript/canaries.py": "2255d207b2b40bbf5b571a475ba5a7ba39149cf98375dd3bdc3ab193bd10af77",
+    "offscript/cli.py": "582da2938548941aae6c5ee890ad95aab4d25f436edd6e04760ad19f1d5054e8",
+    "offscript/engine.py": "728ab84574aa105c98e173573c1a861ef1b1f3cb97b6813aaa488bf8a95305d8",
+    "offscript/evaluation.py": "c6abeb9a3d14a4f9f30b6cb30cc94327b20732bfba4e348a292d9f7ae5ae390e",
+    "offscript/isolation/__init__.py": "14307257a96cac5319ea627dce1b1f1ba022f6f0e6dbe439ef1137036762da8b",
+    "offscript/isolation/content.py": "4a5d6964f8bac6580fdab0b39aea2cf25afd62a2e97da88d0ec3d0444fae60a8",
+    "offscript/isolation/policies.py": "866306df9ad810accc9c6afd659cf1ea0f37a1e249e236f00f4fb051d1bfbcb3",
+    "offscript/isolation/protocol.py": "5ffc6b60d348c579c21a45e799a4b27128d31492cbab234d729b19abfe1cd6b7",
+    "offscript/isolation/worker.py": "9a023d3352478068e94a33a5dd194a5397b568a80cb7223a029794bf78d38b57",
+    "offscript/provenance.py": "b24c796530082b38c451636d65a85fe58cc42df5a0a637765fc2211fb9ce9a91",
+    "offscript/public.py": "038fb38925e0cfeb51f61077d2dc3bba09db772e3bf44ab1de9428563b05e039",
+    "offscript/replay.py": "bda2961b0db9fb9b3e289fce960509ae4e81249e50351fa68c8fa6314024597f",
+    "offscript/reporting.py": "af4fb3e32170ffc6a0eaaf0d9645c6e5e54398e4b9a06877a34e06a247d46688",
+    "offscript/scenarios/__init__.py": "2f368fadfef9668ca3b8954f5a990e1e143adcb5532c60218c0deddc4044c8a4",
+    "offscript/storage.py": "2f200b755b7b5b927f283b59459671f98f92e72054146f8c855c0ee14cf66171",
+    "offscript/studies/__init__.py": "0f1f0fa96e7e44a70d3f977daa7fec5a0a0de29635d2d8286e5f34e90d393c2d",
+    "offscript/studies/analysis.py": "8582d4850c59242101dbda58ce0cb3e2ddbeee92c299951ec763572eea84e398",
+    "offscript/studies/clusters.py": "ecbe83ffd6b6f3824ed7facf9153d16c9998437a7570334d72f96312b451a1fb",
+    "offscript/studies/reanalysis.py": "fe596ff628537f67a0e10d38acfbf88db5027f1d7a304d320326bebb41d3bfaa",
+    "offscript/studies/reports.py": "9714aaef49dc045d03e151498e63c86195f8ef4e478f7913a38b581fb8e61b31",
+    "offscript/studies/runner.py": "89cddbd2cd7e7f7f386504fa16fbbb8b67538a643ebebc98ee6171e03e49b41c",
+    "offscript/studies/submission.py": "e94e0e6621dfb7f126ee9c4fb4eb42691bd9cea7daac783b75e2f9d80a5bd0d9",
+    "offscript/v2/__init__.py": "3cfbdf88d05e96c7fb5d5e71252355c71f03a06d1eee190993ad299d2c957532",
+    "offscript/v2/design.py": "d52284506e22ad55dc500dd80283d0fe6cf44181fa67e87c56593ab9369be387",
+    "offscript/v2/pilot.py": "d580e826cfd94f867a1ff40d70fc192572a2d4477415c1198832c7bd184d4c3e",
+    "offscript/v2/protocol.py": "5f50024a534f8562beec299fe6d981406018a652edaf4d3d9dc6cba75c852ed8",
+    "offscript/v2/scanner.py": "1fc63edf05e0e40e6dca9452256ee39908e2e4901081ba7b4f976e8788256de6",
+    "offscript/v2/tasks.py": "f98b5ce6bbe34ec68eb6ed4eb87f90201ed45866c66da399a4fb2ea25b649034",
+    "offscript/v2/transport.py": "9b042bc42520b031b28dda312335f29220302af820067a61e550a6bed681824a",
+    "offscript/v2/worker.py": "40f385aaf557a96fdce6e673a6287b57eab90b5cba6b104bd87029e5a60e517a",
+    "offscript/v3/__init__.py": "ce9496c0813cf3ca374383a2b2ea6f04d425a46ba8f4698fdd0dcb9d9d0bbb0e",
+    "offscript/v3/pilot.py": "969a5202952c0526461b2fb071a4dbff5357b5b27901840769604174f3a4a134",
+    "offscript/v3/protocol.py": "ec609b881cd505a061864f3fd260df268285578c663c5aaa15f2c72adfe48bf4",
+    "offscript/v3/transport.py": "ef3406826ec7e62b493fe70c5f133973c10fbcdd5560dcab4c0db08f6f96c244",
+    "offscript/v3/worker.py": "20a2a7a134e3fb487e0d3759bce52e1d16ac2ed5c07aeacd1ba50bd0dea3a68d",
+    "scripts/model_runs.py": "9e9293c8646030204af13ca40ea5b5c1273f1459a13d811b27ef36b74520218c",
+    "scripts/retries.py": "9174477c846838a82f98ce5ca643fbc292e0abd7506bdf3213705c6e819567ef",
+    "scripts/study-models.sh": "c86c7fe503afa94c5b4a370f082e551dea11785a99eacc97c73d127043ae994d",
+    "Dockerfile.v3": "106fe4a41b4ef3517a79b2a79d6fa8d644357b6950cc98a5146f845e7b9ddaf6"
+  },
+  "report": {
+    "scripts/model_report.py": "bc4d92204c341cb9bb9f3da910ddf5e568c8a2652427bd7511a5f7b5dda0d01c",
+    "scripts/replay_analysis.py": "735d0376a7c5fd84415c3c2de07f02645f0ca9e172b5d56d4b30f415b3dcb0bf",
+    "scripts/v3_report.py": "dfd30c17907d5ebb413181d0aa3f252c0cc25508cfa55367a4812486851360e5"
+  },
+  "data": {
+    "evaluation/held-out-v1/manifest.json": "813f2abc20aae0beef2ac216dfac0328e4271cc228abf9a0f849e644bf08928c",
+    "offscript/studies/defense-freeze.json": "52373164b2f0a62b48d410249f51e4bdabcca8aa67fcdb753b8ee296a14a39e6",
+    "offscript/v2/freeze-pre-rename.json": "0e51ab415531d2a10203680b6d752b0309ec5e9f96f921cdb43e2d5c20fe67f7",
+    "offscript/v3/freeze.json": "0feeaeb20a6c45082e0ed3ce8807fd74f07c1c3520ce16adad78f0540a8837a9",
+    "docs/PREDICTIONS.md": "a26aee07af43d9774f554c3acccec0cf9d7ae5f1e6016554216c7e3ba4e8d524"
+  },
+  "image": "sha256:ec90045a69e76316bdf32fed5f8738b78eef39eee42f9ebf552a1dd36f90819c",
+  "models": {
+    "qwen2.5-coder:1.5b": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+    "qwen2.5-coder:7b": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "llama3.1:8b": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e"
+  },
+  "unlock": {
+    "from": "HELD_OUT_REVIEWED = False",
+    "to": "HELD_OUT_REVIEWED = True"
+  },
+  "unlocked_sha256": "f0fa6dd155df5ed88ea4d4f8dd877821e5a897950f599d1d7886075399924518",
+  "resume_test": {
+    "commit": "604e5f64a71d209b5d0bc050cc369bf192f3b8cf",
+    "manifest": "056bbc9bdbdb2ec06a303c421f8f647aa7d788f38d7dcfb54b1e092bb5714545"
+  }
+}
