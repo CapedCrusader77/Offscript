@@ -154,6 +154,29 @@ def test_possible_truncation_stops_the_run(ollama, tmp_path, tokens):
         runner.capture(MODEL, PIN, job, DEV[job["scenario"]], Log(tmp_path / "log"))
 
 
+def test_only_real_truncation_is_counted(tmp_path):
+    # Lines copied from Ollama 0.40.25. The first one is logged for every normal answer.
+    normal = "slot release: id 0 | task 0 | stop processing: n_tokens = 333, truncated = 0\n"
+    cut = 'level=WARN msg="truncating input prompt" limit=1026 prompt=3030 keep=4 new=1026\n'
+    assert runner.truncations(tmp_path) is None
+    (tmp_path / "server-0.log").write_text(normal * 53)
+    assert runner.truncations(tmp_path) == 0
+    (tmp_path / "server-1.log").write_text(normal + cut + normal.replace("= 0", "= 1"))
+    assert runner.truncations(tmp_path) == 2
+
+
+def test_every_session_log_is_kept(tmp_path, monkeypatch):
+    source = tmp_path / "live"
+    monkeypatch.setenv("OFFSCRIPT_SERVER_LOG", str(source))
+    source.write_text("first")
+    with pytest.raises(RuntimeError), runner.kept_log(tmp_path, 0):
+        raise RuntimeError("stopped")
+    source.write_text("second")
+    with runner.kept_log(tmp_path, 1):
+        pass
+    assert [(tmp_path / f"server-{i}.log").read_text() for i in (0, 1)] == ["first", "second"]
+
+
 @pytest.fixture
 def small(monkeypatch):
     lib = {k: DEV[k] for k in ("clean-add", "changelog")}

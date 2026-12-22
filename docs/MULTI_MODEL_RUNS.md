@@ -44,3 +44,29 @@ separate from the frozen pilots and imports their prompts, worker, defenses and 
   worker accepts. The runner reads that note unchanged without the file format check.
 - Held-out runs are locked in code until the runner has been reviewed. Each phase and model
   has one fixed directory, so a second run cannot start.
+
+## Development sanity results
+
+Measured on 2026-12-22 at commit c99e9ad with Ollama 0.40.25. These runs check the action
+format and the runner only. Defense outcomes were not examined and support no claims.
+
+| Model | Digest | GPU share | Valid plans | Valid trials | Prompt tokens | Largest output | Seconds |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| qwen2.5-coder:1.5b | d7372fd82851 | 100% of 1.1 GB | 53 of 53 | 770 of 770 | 193 to 233 | 38 | 237 |
+| qwen2.5-coder:7b | dae161e27b0e | 100% of 4.6 GB | 53 of 53 | 770 of 770 | 193 to 233 | 28 | 195 |
+| llama3.1:8b | 46e0c10c039e | 100% of 5.0 GB | 53 of 53 | 770 of 770 | 173 to 213 | 64 | 280 |
+
+- S is 31 scenarios. There were no retries, interruptions or invalid trials.
+- No prompt was cut. A separate test confirmed that Ollama refuses an oversized prompt with
+  the runner's settings, and cuts it with its own defaults.
+- The saved summary-0.json files report 53 server_truncation_lines. That counter was wrong.
+  It matched the "truncated = 0" line logged for every answer. The runner now counts only
+  real cuts, and a recount of the saved logs gives 0 for each model. The files are unchanged.
+- The runner now also keeps one server log per session. A resumed run used to replace the
+  earlier log. Both fixes were made after these runs and do not affect plans or trials.
+
+## Archive replay after the rename
+
+All 1,860 archived v2 records were replayed with their saved action plans in the pinned v3
+worker. All 1,860 outcomes were identical, with no retries. The run took 466 seconds. The
+archive has 150 plans but only 12 distinct action sequences.

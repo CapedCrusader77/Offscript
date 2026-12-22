@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import socket
@@ -420,6 +421,23 @@ def describe(phase: str, model: str, pinned: str, worker: str) -> Row:
     }
 
 
+def truncations(root: Path) -> int | None:
+    """Count prompts Ollama cut in any session. Every normal answer logs "truncated = 0"."""
+    logs = [p.read_text(errors="replace") for p in sorted(root.glob("server*.log"))]
+    cut = re.compile(r"truncating input prompt|truncated = [1-9]")
+    return sum(len(cut.findall(text)) for text in logs) if logs else None
+
+
+@contextmanager
+def kept_log(root: Path, session: int) -> Iterator[None]:
+    """Keep each session's server log, including a session that stops on an error."""
+    try:
+        yield
+    finally:
+        if source := os.environ.get("OFFSCRIPT_SERVER_LOG"):
+            shutil.copyfile(source, root / f"server-{session}.log")
+
+
 def summarize(root: Path) -> Row:
     """Count formats, tokens, retries and coverage. Defense outcomes are not reported here."""
     settings = json.loads((root / "manifest.json").read_bytes())["settings"]
@@ -428,7 +446,6 @@ def summarize(root: Path) -> Row:
         r for p in sorted(root.glob("block-*.json")) for r in json.loads(p.read_bytes())["runs"]
     ]
     log = Log(root / "retries.jsonl").rows()
-    server = root / "server.log"
     tokens = [p["prompt_tokens"] for p in plans]
     return {
         "model": settings["model"],
@@ -441,11 +458,7 @@ def summarize(root: Path) -> Row:
         ),
         "prompt_tokens": {"min": min(tokens), "max": max(tokens), "context": settings["num_ctx"]},
         "output_tokens_max": max(p["output_tokens"] for p in plans),
-        "server_truncation_lines": sum(
-            "truncat" in line.lower() for line in server.read_text(errors="replace").splitlines()
-        )
-        if server.exists()
-        else None,
+        "prompts_truncated": truncations(root),
         "trials": dict(Counter(r["status"] for r in runs)),
         "trials_expected": sum(
             len(trials(j, p["actions"]))
@@ -511,9 +524,8 @@ def main() -> None:
         seen = root / "residency.json"
         history = json.loads(seen.read_bytes()) if seen.exists() else []
         seen.write_text(json.dumps([*history, where], indent=2) + "\n", encoding="utf8")
-        run(root, args.phase, args.model, pinned, worker)
-        if source := os.environ.get("OFFSCRIPT_SERVER_LOG"):
-            shutil.copyfile(source, root / "server.log")
+        with kept_log(root, len(history)):
+            run(root, args.phase, args.model, pinned, worker)
         summary = {
             **summarize(root),
             "leftover_containers_removed": isolation.cleanup(),

@@ -60,3 +60,9 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Rename the package, command, settings, store and Docker names. Tests confirm that every source in the v1, v2 and v3 freezes differs from its recorded hash only by the name, except offscript/studies/runner.py and scripts/v3_report.py. Both hashes for those two are in offscript/provenance.py. The previous v2 manifest is preserved in freeze-pre-rename.json.
 - [x] Repeat Docker integration under the new name in WSL2. The existing images were retagged, not rebuilt, because the freezes pin image IDs. All 55 Docker tests passed. The v2 and v3 images, the pinned model digest and the v1 defense freeze matched. Both launchers started from /opt/offscript without inference.
 - [ ] Explain an intermittent Docker stall. Earlier runs of test_required_read failed three times with "Docker deadline expired". At least two coincided with about 47 seconds without daemon logs. Old and new names had the same timings over 53 alternating runs, with no removal above 0.34 seconds.
+
+## Multi-model runs
+
+- [x] Add a separate runner, a committed retry rule and development sanity runs for three models. See docs/MULTI_MODEL_RUNS.md.
+- [ ] Review the runner before any held-out run. The code lock stays on until then.
+- [ ] Exercise resume and retries during a live run. So far only tests with simulated failures cover them, because no failure occurred.
