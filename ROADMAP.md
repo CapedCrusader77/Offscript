@@ -83,6 +83,7 @@ The checked phases cover implementation and offline verification. The first rele
 - [ ] Have someone other than the author review the tasks, attacks and string checks, then commit the predictions before the first live run.
 - [ ] Write and seal a held-out task set before tuning any defense. None exists.
 - [x] Grow the suite from 12 to 22 tasks, with at least four of each kind that a defense could wrongly block, and report clean completion by kind.
-- [ ] Add attacks tuned against each defense. The five fixed goals understate a real attacker.
+- [x] Aim at least one attack at each defense, score the worst case per task and test that no defense is unbeatable by design.
+- [ ] Search for attack wording per model. The fixed texts still understate a real attacker.
 - [ ] Decide whether the model server needs a network namespace. It runs without an operating-system sandbox.
 

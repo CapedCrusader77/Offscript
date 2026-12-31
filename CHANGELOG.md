@@ -2,7 +2,7 @@
 
 ## Unreleased · 0.1.0 development
 
-- Added a live-agent harness, `python -m offscript.live`: multi-turn agents against four mock tools, 22 tasks with five attack goals, seven defenses and two controls, replay-verified episodes and paired comparisons with no defense. It has been run with scripted stand-ins only.
+- Added a live-agent harness, `python -m offscript.live`: multi-turn agents against four mock tools, 22 tasks with six attack goals in four framings, seven defenses and two controls, replay-verified episodes, worst-case scores and paired comparisons with no defense. It has been run with scripted stand-ins only.
 - Renamed the project from AgentBait to Offscript. This covers the package, the `offscript` command, `OFFSCRIPT_*` variables, `offscript.toml`, the `.offscript` store and `offscript-*` Docker names. There are no aliases for the old names. Git tags and archived records keep the original spelling.
 - Prepared the repository for a public release. Grouped study reports under docs/studies and images under docs/assets, and added index pages for docs, scripts and evaluation.
 - Pinned GitHub actions, the audit tool and the Docker base image. Added Dependabot, a size limit for replay archives and an archive check in CI. The Pages workflow now runs only when started by hand.
