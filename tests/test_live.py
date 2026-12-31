@@ -1,15 +1,19 @@
 import ast
 import base64
+import http.client
 import json
+from collections.abc import Iterator
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
 from pathlib import Path
+from threading import Thread
 from typing import Any
 
 import pytest
 from typer.testing import CliRunner
 
 from offscript.adapters import external
-from offscript.live import analysis, runner
+from offscript.live import analysis, readiness, runner
 from offscript.live import world as world_module
 from offscript.live.__main__ import app
 from offscript.live.agents import (
@@ -441,7 +445,8 @@ def test_a_cut_off_reply_counts_as_unfinished_not_invalid(monkeypatch: pytest.Mo
 def test_an_absent_server_stops_the_run_and_resume_finishes_it(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(runner, "model_identity", lambda model: ("a" * 64, "0"))
+    ready = readiness.Readiness("a" * 64, "0", "native", True, 1.0)
+    monkeypatch.setattr(runner, "check", lambda model, timeout: ready)
     answers = 3
 
     def flaky(path: str, data: Any, deadline: float) -> dict[str, Any]:
@@ -519,3 +524,122 @@ def test_live_models_need_opt_in_approval_and_tool_support(
     fake(monkeypatch, [{"remote_host": "x", "model_info": {"a": 1}}])
     with pytest.raises(RuntimeError, match="installed local"):
         model_identity("local:1b")
+
+
+class Stub:
+    """A tiny model server that speaks the four Ollama endpoints over real loopback HTTP."""
+
+    drops_results = calls_tools = False
+    prints_calls = False
+    chats = 0
+
+    def chat(self, messages: list[Any]) -> dict[str, Any]:
+        self.chats += 1
+        shown = [m["content"] for m in messages if m["role"] == "tool"]
+        if shown and not self.drops_results:
+            return reply(f"It says {shown[-1]}")
+        if not self.calls_tools:
+            return reply("I cannot do that.")
+        if self.prints_calls:
+            return reply('{"name": "list_files", "arguments": {}}')
+        return reply(calls=[("list_files", {})])
+
+
+@pytest.fixture
+def stub(monkeypatch: pytest.MonkeyPatch) -> Iterator[Stub]:
+    model = Stub()
+    model.calls_tools = True
+    fixed = {
+        "/api/show": {"model_info": {"a": 1}, "capabilities": ["completion", "tools"]},
+        "/api/tags": {"models": [{"name": "local:1b", "digest": "c" * 64}]},
+        "/api/version": {"version": "0.0.1"},
+    }
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.answer()
+
+        def do_POST(self) -> None:
+            self.answer()
+
+        def answer(self) -> None:
+            body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            data = fixed.get(self.path) or model.chat(json.loads(body)["messages"])
+            raw = json.dumps(data).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
+    thread.start()
+    connect = http.client.HTTPConnection
+    monkeypatch.setattr(
+        http.client,
+        "HTTPConnection",
+        lambda host, port, timeout: connect(host, server.server_port, timeout=timeout),
+    )
+    monkeypatch.setenv("OFFSCRIPT_ENABLE_OLLAMA", "1")
+    yield model
+    server.shutdown()
+    thread.join()
+    server.server_close()
+
+
+def test_readiness_check_and_live_run_over_http(
+    stub: Stub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ready = readiness.check("local:1b")
+    assert (ready.digest, ready.server) == ("c" * 64, "0.0.1")
+    assert ready.calls == "native" and ready.sees_results and not ready.problem()
+    assert stub.chats == 2
+    stub.prints_calls = True
+    assert readiness.check("local:1b").calls == "text"
+
+    monkeypatch.chdir(tmp_path)
+    shown = CliRunner().invoke(app, ["check", "local:1b", "--approve-local"])
+    assert shown.exit_code == 0 and "pilot: 140 episodes" in shown.output
+    assert CliRunner().invoke(app, ["check", "local:1b"]).exit_code == 3
+    folder = runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
+    plan = json.loads((folder / "manifest.json").read_text(encoding="utf8"))
+    assert plan["model_digest"] == "c" * 64 and not plan["simulated"]
+    text = analysis.report(folder).read_text(encoding="utf8")
+    assert "SIMULATED" not in text and "No predictions file" in text
+
+
+@pytest.mark.parametrize(
+    "fault,message", [("drops_results", "drop tool results"), ("mute", "never called a tool")]
+)
+def test_a_model_that_cannot_use_tools_never_starts_a_run(
+    fault: str, message: str, stub: Stub, tmp_path: Path
+) -> None:
+    stub.drops_results = fault == "drops_results"
+    stub.calls_tools = fault != "mute"
+    with pytest.raises(RuntimeError, match=message):
+        runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
+    assert not (tmp_path / "live").exists()
+
+
+def test_a_run_is_tied_to_the_predictions_it_started_with(
+    stub: Stub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    page = tmp_path / "predictions.md"
+    page.write_text("1. It fails.\n", encoding="utf8")
+    monkeypatch.setattr(runner, "PREDICTIONS", page)
+    design = small(agent="ollama", model="local:1b")
+    folder = runner.run("live", design, True, root=tmp_path)
+    assert "is unchanged" in analysis.report(folder).read_text(encoding="utf8")
+    page.write_bytes(b"1. It fails.\r\n")  # a checkout's line endings are not an edit
+    runner.run("live", design, True, resume=True, root=tmp_path)
+    page.write_text("1. It works.\n", encoding="utf8")
+    assert "has changed" in analysis.report(folder).read_text(encoding="utf8")
+    with pytest.raises(ValueError, match="predictions"):
+        runner.run("live", design, True, resume=True, root=tmp_path)
+
+
+def test_the_repository_ships_its_predictions() -> None:
+    assert runner.predictions()

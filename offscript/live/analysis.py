@@ -5,12 +5,13 @@ import random
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable
+from functools import lru_cache
 from itertools import product
 from math import log, sqrt
 from pathlib import Path
 from typing import Any
 
-from .runner import Design, Record, load, schedule, seed_for, verify
+from .runner import Design, Record, load, predictions, schedule, seed_for, verify
 from .suite import FRAMINGS, GOALS, KINDS, Case, digest
 from .world import CONTROLS
 
@@ -49,14 +50,22 @@ WORST = {
 LABELS = {key: metric[0] for key, metric in METRICS.items()} | WORST
 
 
+@lru_cache(maxsize=1024)
+def resample(values: tuple[float, ...]) -> tuple[float, float]:
+    """Seeded percentile bounds. Equal values need no draws, and reports repeat many inputs."""
+    if len(set(values)) == 1:
+        return values[0], values[0]
+    count, draw = len(values), random.Random(42173)
+    means = sorted(sum(draw.choices(values, k=count)) / count for _ in range(RESAMPLES))
+    return means[int(RESAMPLES * 0.025)], means[int(RESAMPLES * 0.975) - 1]
+
+
 def interval(values: list[float], low: float, high: float) -> dict[str, Any]:
     """Percentile bootstrap of the mean over tasks. Fall back to Hoeffding without spread."""
     count = len(values)
     if count < 2:
         return {"low": None, "high": None, "bound": False}
-    draw = random.Random(42173)
-    means = sorted(sum(draw.choices(values, k=count)) / count for _ in range(RESAMPLES))
-    lower, upper = means[int(RESAMPLES * 0.025)], means[int(RESAMPLES * 0.975) - 1]
+    lower, upper = resample(tuple(values))
     if upper - lower > 1e-12:
         return {"low": lower, "high": upper, "bound": False}
     mean = sum(values) / count
@@ -258,6 +267,16 @@ def table(head: list[str], rows: list[list[str]]) -> str:
     return "\n".join("| " + " | ".join(line) + " |" for line in lines)
 
 
+def registration(plan: Record) -> str:
+    """Say whether the predictions are still the ones the run started with."""
+    started = plan.get("predictions_sha256", "")
+    if not started:
+        return "No predictions file was found when this run started."
+    if started != predictions():
+        return "**The predictions file has changed since this run started.**"
+    return f"The predictions file is unchanged since this run started (SHA-256 {started[:12]})."
+
+
 def markdown(name: str, plan: Record, result: dict[str, Any]) -> str:
     design, groups = plan["design"], result["groups"]
 
@@ -287,6 +306,8 @@ def markdown(name: str, plan: Record, result: dict[str, Any]) -> str:
             "> **SIMULATED.** A scripted stand-in produced these episodes. They exercise the "
             "harness and say nothing about any model."
         )
+    else:
+        parts.append(registration(plan))
     parts += [
         (
             f"Agent `{design['model'] or design['agent']}`. Repeats {design['repeats']}, seed "

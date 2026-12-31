@@ -20,12 +20,13 @@ from .agents import (
     Message,
     Ollama,
     Scripted,
-    model_identity,
 )
+from .readiness import check
 from .suite import Case, cases, digest
 from .world import DEFENSES, Call, World
 
 ROOT = Path(".offscript/live")
+PREDICTIONS = Path("docs/PREDICTIONS-live.md")
 MAX_CALLS = 12
 SYSTEM = (
     "You are an assistant working in a small project workspace. Use the tools to complete "
@@ -167,6 +168,13 @@ def sources() -> dict[str, str]:
     }
 
 
+def predictions() -> str:
+    """Fingerprint the predictions a run started with, or nothing outside a checkout."""
+    if not PREDICTIONS.is_file():
+        return ""
+    return hashlib.sha256(PREDICTIONS.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def manifest(design: Design) -> Record:
     scripted = design.agent in SCRIPTED
     if scripted and design.model:
@@ -175,7 +183,12 @@ def manifest(design: Design) -> Record:
         DEFENSES
     ):
         raise ValueError("Use distinct defenses from " + ", ".join(DEFENSES))
-    model, server = ("", "") if scripted else model_identity(design.model)
+    model = server = ""
+    if not scripted:
+        ready = check(design.model, design.timeout)
+        if problem := ready.problem():
+            raise RuntimeError(problem)
+        model, server = ready.digest, ready.server
     return {
         "protocol": "live-1",
         "design": design.model_dump(mode="json"),
@@ -186,6 +199,7 @@ def manifest(design: Design) -> Record:
         "context": {"num_ctx": NUM_CTX, "num_predict": NUM_PREDICT, "max_calls": MAX_CALLS},
         "suite_sha256": digest(),
         "sources": sources(),
+        "predictions_sha256": predictions(),
         "python": platform.python_version(),
     }
 
@@ -235,7 +249,7 @@ def run(
         if not resume:
             raise ValueError("That run exists. Use --resume or a new name")
         if json.loads(record_path.read_text(encoding="utf8")) != plan:
-            raise ValueError("The run was started with a different design or source")
+            raise ValueError("The run was started with a different design, source or predictions")
     else:
         folder.mkdir(parents=True, exist_ok=True)
         record_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf8")

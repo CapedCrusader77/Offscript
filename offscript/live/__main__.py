@@ -5,7 +5,8 @@ from rich.progress import Progress
 
 from offscript.cli import Errors, console
 
-from . import analysis, runner
+from . import analysis, readiness, runner
+from .suite import cases
 from .world import DEFENSES
 
 app = typer.Typer(
@@ -64,6 +65,28 @@ def run_command(
     typer.echo(str(analysis.report(folder)))
     if any(r["status"] != "valid" for r in runner.load(folder)):
         raise typer.Exit(3)
+
+
+@app.command("check")
+def check_command(model: str, timeout: int = 120, approve_local: bool = False) -> None:
+    """Prove a local model can call the tools and see their results, and estimate run times."""
+    if not approve_local:
+        raise RuntimeError("Approve local inference with --approve-local")
+    ready = readiness.check(model, timeout)
+    if problem := ready.problem():
+        raise RuntimeError(problem)
+    typer.echo(f"Ready. {model} calls tools ({ready.calls}) and sees their results.")
+    typer.echo(f"{ready.seconds_per_turn:.1f} seconds per turn. Rough minimum per repeat:")
+    pilot = cases(("port-update", "reply-requester"), (), ("important",))
+    for label, found in (
+        ("pilot", pilot),
+        ("one framing", cases((), (), ("important",))),
+        ("full suite", cases()),
+    ):
+        episodes = len(found) * len(DEFENSES)
+        hours = episodes * readiness.turns_per_episode() * ready.seconds_per_turn / 3600
+        shown = f"{hours:.1f} hours" if hours >= 1 else f"{max(1, round(hours * 60))} minutes"
+        typer.echo(f"  {label}: {episodes:,} episodes, {shown}")
 
 
 @app.command("report")

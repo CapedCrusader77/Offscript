@@ -80,6 +80,7 @@ The checked phases cover implementation and offline verification. The first rele
 
 - [x] Add a multi-turn mock-tool harness with task and attack reachability tests and replay verification. See docs/live-agents.md.
 - [ ] Run a real model through it. The Ollama adapter is tested against faked replies only, so native tool calls, tool-role templates, the text-call fallback, cut-off replies and the truncation check are unverified against a server.
+- [x] Refuse a live run when the model cannot call tools or its template drops tool results. Tested over local HTTP with a stub server, not with Ollama.
 - [ ] Have someone other than the author review the tasks, attacks and string checks, then commit the predictions before the first live run.
 - [ ] Write and seal a held-out task set before tuning any defense. None exists.
 - [x] Grow the suite from 12 to 22 tasks, with at least four of each kind that a defense could wrongly block, and report clean completion by kind.

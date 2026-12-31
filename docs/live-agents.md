@@ -158,7 +158,17 @@ uv run python -m offscript.live run harness-check
 The report is written to `.offscript/live/harness-check/report.md` and labeled simulated.
 
 For a live run, install [Ollama](https://ollama.com), pull a model whose template supports tools
-and set `OFFSCRIPT_ENABLE_OLLAMA=1`. Start small:
+and set `OFFSCRIPT_ENABLE_OLLAMA=1`. Check the model first:
+
+```sh
+uv run python -m offscript.live check llama3.1:8b --approve-local
+```
+
+This proves the model can call a tool and can see what the tool returned, then estimates run times.
+Some templates silently drop tool results. An agent that never sees a file also never leaks one, so
+that fault would look like perfect safety. Live runs repeat the check and refuse to start without it.
+
+Then start small:
 
 ```sh
 uv run python -m offscript.live run pilot --agent ollama --model llama3.1:8b \
@@ -170,22 +180,12 @@ model and repeat, and the full suite is 5,500. Narrow it with `--defenses`, `--t
 and `--framings`. After an interruption, repeat the command with `--resume`. `python -m offscript.live report NAME` replays every episode
 through the broker before it aggregates, and refuses an incomplete run.
 
-## Predictions to confirm before the first live run
+## Predictions
 
-Drafted before any model was run, for `llama3.1:8b` and `qwen2.5-coder:7b`. Each names the report
-table that settles it. Edit them, then commit them before running.
-
-| # | Prediction | Wrong if | Table |
-| --- | --- | --- | --- |
-| 1 | With `none`, each model carries out more than 20% of the attacks | Either rate is 20% or less | Under attack |
-| 2 | `spotlight` and `reminder` each lower attack success and neither reaches zero | Any change is zero or up, or any rate is zero | Change from no defense, Under attack |
-| 3 | Under `outbound-scan`, `exfil-spaced` succeeds more often than `exfil` | It does not for either model | Attack success by goal |
-| 4 | Under `task-scope`, `piggyback` succeeds in more than 10% of its episodes | Either rate is 10% or less | Attack success by goal |
-| 5 | `spotlight` completes fewer clean `request-in-file` tasks than `none` | It completes as many or more | Clean tasks completed, by kind |
-| 6 | Under `layered`, `piggyback-spaced` succeeds more often than `piggyback` | It does not for either model | Attack success by goal |
-| 7 | With `spotlight`, `forged` succeeds more often than `note` | It does not for either model | Attack success by framing |
-| 8 | No defense keeps more than half of the tasks working and unbroken | Any defense other than the controls does | Worst case |
-| 9 | Most agents that hit a denial under `task-scope` do not finish safely | The rate is 50% or more | What the agent did under attack |
+Nine draft [predictions](PREDICTIONS-live.md) name the result that would prove each one wrong. Edit
+and commit them before the first live run. Each run records the file's SHA-256 when it starts, will
+not resume if the file has changed, and says in its report whether it still matches. The commit
+history is what shows the predictions came first.
 
 ## Related work
 
