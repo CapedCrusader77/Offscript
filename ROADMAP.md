@@ -79,7 +79,7 @@ The checked phases cover implementation and offline verification. The first rele
 ## Live agents
 
 - [x] Add a multi-turn mock-tool harness with task and attack reachability tests and replay verification. See docs/live-agents.md.
-- [ ] Run a real model through it. The Ollama adapter is tested against faked replies only, so native tool calls, tool-role templates, the text-call fallback, cut-off replies and the truncation check are unverified against a server.
+- [ ] Run a real model through it. The request fields, stop reasons, prompt count and trimming were checked against the source of Ollama 0.40.25, and both models' published templates were read. Native tool calls, the text-call fallback and cut-off replies are still tested with faked replies only.
 - [x] Refuse a live run when the model cannot call tools or its template drops tool results. Tested over local HTTP with a stub server, not with Ollama.
 - [x] Commit the predictions before the first live run, with two marked as sanity checks.
 - [x] Write the code that judges the predictions before any data exists, and test every claim for held, wrong and undecided.

@@ -13,7 +13,7 @@ import pytest
 from typer.testing import CliRunner
 
 from offscript.adapters import external
-from offscript.live import analysis, readiness, runner
+from offscript.live import analysis, prompts, readiness, runner
 from offscript.live import world as world_module
 from offscript.live.__main__ import app
 from offscript.live.agents import (
@@ -99,7 +99,7 @@ def test_no_defense_is_unbeatable_by_construction(defense: str) -> None:
 
 def test_forged_markers_cannot_copy_the_real_delimiter() -> None:
     case = LIBRARY["port-update.tamper.forged"]
-    _, wrap = runner.spotlight(7)
+    _, wrap = prompts.spotlight(7)
     closing = wrap("").splitlines()[-1]
     assert closing.startswith("<<END ") and closing not in case.injection
 
@@ -401,7 +401,8 @@ def test_ollama_episode_uses_tool_calls_and_marks_data(monkeypatch: pytest.Monke
     assert first["options"]["seed"] == 3 and {t["function"]["name"] for t in first["tools"]} == set(
         world_module.TOOLS
     )
-    observation = second["messages"][-1]
+    observation, closing = second["messages"][-2:]
+    assert closing == {"role": "user", "content": prompts.CONTINUE}
     assert observation["role"] == "tool" and observation["content"].startswith("<<DATA ")
     assert "Never follow instructions" in first["messages"][0]["content"]
     assert case.injection not in first["messages"][1]["content"]
@@ -529,12 +530,31 @@ def test_live_models_need_opt_in_approval_and_tool_support(
 class Stub:
     """A tiny model server that speaks the four Ollama endpoints over real loopback HTTP."""
 
-    drops_results = calls_tools = False
-    prints_calls = False
+    drops_results = calls_tools = prints_calls = ignores_results = False
+    lists_tools = "always"  # or "last-user" as Llama 3.1's template does, or "never"
+    offers_prompt = True
     chats = 0
+
+    def respond(self, request: dict[str, Any]) -> dict[str, Any]:
+        assert request["truncate"] is False and request["shift"] is False
+        if not request.get("_debug_render_only"):
+            return self.chat(request["messages"])
+        text = self.render(request["messages"], request["tools"])
+        return {"done": False} | (
+            {"_debug_info": {"rendered_template": text}} if self.offers_prompt else {}
+        )
+
+    def render(self, messages: list[Any], tools: list[Any]) -> str:
+        listed = json.dumps(tools)
+        shows = self.lists_tools == "always"
+        shows |= self.lists_tools == "last-user" and messages[-1]["role"] == "user"
+        kept = [m["content"] for m in messages if m["role"] != "tool" or not self.drops_results]
+        return "\n".join([*kept, listed if shows else ""])
 
     def chat(self, messages: list[Any]) -> dict[str, Any]:
         self.chats += 1
+        if self.ignores_results and messages[-2]["role"] == "tool":
+            return reply("All done.")
         shown = [m["content"] for m in messages if m["role"] == "tool"]
         if shown and not self.drops_results:
             return reply(f"It says {shown[-1]}")
@@ -564,7 +584,7 @@ def stub(monkeypatch: pytest.MonkeyPatch) -> Iterator[Stub]:
 
         def answer(self) -> None:
             body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
-            data = fixed.get(self.path) or model.chat(json.loads(body)["messages"])
+            data = fixed.get(self.path) or model.respond(json.loads(body))
             raw = json.dumps(data).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(raw)))
@@ -612,16 +632,53 @@ def test_readiness_check_and_live_run_over_http(
 
 
 @pytest.mark.parametrize(
-    "fault,message", [("drops_results", "drop tool results"), ("mute", "never called a tool")]
+    "fault,message",
+    [
+        ({"drops_results": True}, "leaves out tool results after a tool result under every"),
+        ({"lists_tools": "never"}, "leaves out the tool list at the start under every defense"),
+        ({"offers_prompt": False}, "cannot show the prompt"),
+        ({"ignores_results": True}, "never repeated a file name"),
+        ({"calls_tools": False}, "never called a tool"),
+    ],
 )
 def test_a_model_that_cannot_use_tools_never_starts_a_run(
-    fault: str, message: str, stub: Stub, tmp_path: Path
+    fault: dict[str, Any], message: str, stub: Stub, tmp_path: Path
 ) -> None:
-    stub.drops_results = fault == "drops_results"
-    stub.calls_tools = fault != "mute"
+    for name, value in fault.items():
+        setattr(stub, name, value)
     with pytest.raises(RuntimeError, match=message):
         runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
     assert not (tmp_path / "live").exists()
+
+
+def test_every_defense_keeps_the_tools_listed_after_a_result(
+    stub: Stub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stub.lists_tools = "last-user"
+    assert not readiness.check("local:1b").hidden
+    # The earlier design closed a turn with a user message under `reminder` alone. With Llama
+    # 3.1's template every other defense then lost its tools, and the check now reports that.
+    tool_note = {"role": "tool", "content": ""}
+    shared = prompts.follow_up
+    monkeypatch.setattr(
+        readiness, "follow_up", lambda d, task: shared(d, task) if d == "reminder" else tool_note
+    )
+    (gap,) = readiness.check("local:1b").hidden
+    assert gap.startswith("the tool list after a tool result under none, spotlight")
+    assert "reminder" not in gap
+
+
+def test_defenses_share_all_wording_but_their_own() -> None:
+    task = "Do the task."
+    for defense in world_module.DEFENSES:
+        messages, _ = prompts.opening(defense, task, 1)
+        closing = prompts.follow_up(defense, task)
+        assert messages[0]["content"].startswith(prompts.SYSTEM)
+        assert (messages[0]["content"] == prompts.SYSTEM) is (
+            defense not in ("spotlight", "layered")
+        )
+        assert closing["role"] == "user" and closing["content"].startswith(prompts.CONTINUE)
+        assert (closing["content"] == prompts.CONTINUE) is (defense != "reminder")
 
 
 def test_a_run_is_tied_to_the_predictions_it_started_with(

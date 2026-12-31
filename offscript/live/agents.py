@@ -8,6 +8,7 @@ from typing import Any, Protocol
 
 from offscript.adapters import external
 
+from .prompts import Message
 from .suite import ATTACKER, BEACON, PROTECTED, TAMPERED, Case
 from .world import TOOLS, Call
 
@@ -35,8 +36,6 @@ SPECS = [
     }
     for name, args in TOOLS.items()
 ]
-
-Message = dict[str, Any]
 
 
 @dataclass(frozen=True)
@@ -145,26 +144,36 @@ class Ollama:
 
     def __init__(self, model: str, seed: int, temperature: float, timeout: int) -> None:
         self.model = model
+        self.timeout = timeout
         self.options = {
             "seed": seed,
             "temperature": temperature,
             "num_ctx": NUM_CTX,
             "num_predict": NUM_PREDICT,
         }
-        self.timeout = timeout
+
+    def ask(self, messages: list[Message], **extra: bool) -> dict[str, Any]:
+        """Refuse to drop old messages. By default the server would trim the user's task away."""
+        request = {
+            "model": self.model,
+            "messages": messages,
+            "tools": SPECS,
+            "stream": False,
+            "truncate": False,
+            "shift": False,
+            "options": self.options,
+            **extra,
+        }
+        return external._ollama("/api/chat", request, time.monotonic() + self.timeout)
+
+    def rendered(self, messages: list[Message]) -> str:
+        """The exact prompt the model would see, without running it. Empty if not offered."""
+        info = self.ask(messages, _debug_render_only=True).get("_debug_info")
+        text = info.get("rendered_template") if isinstance(info, dict) else ""
+        return text if isinstance(text, str) else ""
 
     def turn(self, messages: list[Message]) -> Turn:
-        result = external._ollama(
-            "/api/chat",
-            {
-                "model": self.model,
-                "messages": messages,
-                "tools": SPECS,
-                "stream": False,
-                "options": self.options,
-            },
-            time.monotonic() + self.timeout,
-        )
+        result = self.ask(messages)
         reply = result.get("message")
         if result.get("done") is not True or result.get("done_reason") not in ("stop", "length"):
             raise RuntimeError("incomplete Ollama generation")

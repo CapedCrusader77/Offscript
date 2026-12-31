@@ -3,6 +3,7 @@
 ## Unreleased · 0.1.0 development
 
 - Added a readiness check for live runs. It proves a model can call the tools and see their results, and estimates run times. Runs refuse to start without it, and record a fingerprint of the predictions file.
+- Fixed a flaw that would have favored the `reminder` defense with Llama 3.1, whose template hides the tools unless the last message is from the user. Live runs now also refuse silent trimming of old messages, and the readiness check reads the exact prompt under every defense.
 - Added a command that judges the live-agent predictions from two complete runs, written before any model was run. The suite fingerprint now covers the injected wording as well as the tasks.
 - Accepted nine live-agent predictions before any model was run. Two are marked as sanity checks. The first complete full-suite run of each model decides them.
 - Added a live-agent harness, `python -m offscript.live`: multi-turn agents against four mock tools, 22 tasks with six attack goals in four framings, seven defenses and two controls, replay-verified episodes, worst-case scores and paired comparisons with no defense. It has been run with scripted stand-ins only.
