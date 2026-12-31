@@ -194,6 +194,10 @@ model and repeat, and the full suite is 5,500. Narrow it with `--defenses`, `--t
 and `--framings`. After an interruption, repeat the command with `--resume`. `python -m offscript.live report NAME` replays every episode
 through the broker before it aggregates, and refuses an incomplete run.
 
+One process at a time can write a run. On Windows a live run also asks the computer not to sleep while it
+works, because sleep would spoil the episode in progress. Closing the lid can still put it to sleep, and
+on other systems you need to prevent sleep yourself.
+
 While a run is going, or after it, these read it without changing it:
 
 ```sh
