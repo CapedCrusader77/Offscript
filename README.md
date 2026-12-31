@@ -154,8 +154,8 @@ uv run python -m offscript.live run harness-check
 ```
 
 The report is saved to `.offscript/live/harness-check/report.md`. The [live-agent guide](docs/live-agents.md)
-lists every task and attack, and the limits. The [draft predictions](docs/PREDICTIONS-live.md) are open to
-edits until the first live run.
+lists every task and attack, and the limits. The [predictions](docs/PREDICTIONS-live.md) were
+accepted before any model was run.
 
 ## Dashboard
 

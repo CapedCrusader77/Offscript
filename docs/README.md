@@ -29,8 +29,8 @@ Newest first. Each used its own protocol, so do not pool them.
 
 ## Predictions
 
-These were written before each study. Freeze records or report scripts check the exact bytes of all
-but the live-agent draft at these paths, so they are never edited or moved.
+These were written before each study, so they are never edited or moved. Freeze records or report
+scripts check their exact bytes at these paths. Live runs record the hash of theirs instead.
 
-- [Live agents](PREDICTIONS-live.md): a draft, still open to edits until the first live run
+- [Live agents](PREDICTIONS-live.md): accepted, with no model run yet
 - [V1](PREDICTIONS-v1.md) · [V2](PREDICTIONS-v2.md) · [V3](PREDICTIONS.md) · [Diagnostic pilot](DIAGNOSTIC_PREDICTIONS.md)

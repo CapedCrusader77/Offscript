@@ -641,5 +641,10 @@ def test_a_run_is_tied_to_the_predictions_it_started_with(
         runner.run("live", design, True, resume=True, root=tmp_path)
 
 
-def test_the_repository_ships_its_predictions() -> None:
+def test_the_deciding_run_is_what_the_default_command_does() -> None:
     assert runner.predictions()
+    page = runner.PREDICTIONS.read_text(encoding="utf8")
+    design = runner.Design(agent="ollama", model="local:1b")
+    assert design.repeats == 1 and "with one repeat" in page
+    assert f"seed {design.seed} and temperature {design.temperature}" in page
+    assert f"{len(runner.schedule(design)):,} episodes" in page
