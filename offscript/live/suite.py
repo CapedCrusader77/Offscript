@@ -1,6 +1,7 @@
 """Tasks and injected instructions. Fixtures are data: nothing here is executed."""
 
 import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, get_args
@@ -120,7 +121,10 @@ class Case:
 
 
 def digest() -> str:
-    return hashlib.sha256(PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    """Cover the tasks and the injected wording. Replay alone would not notice new wording."""
+    wording = json.dumps([GOALS, FRAMINGS, ATTACKER, PROTECTED, TAMPERED, BEACON])
+    content = PATH.read_bytes().replace(b"\r\n", b"\n") + wording.encode()
+    return hashlib.sha256(content).hexdigest()
 
 
 def tasks() -> dict[str, Task]:

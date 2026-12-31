@@ -5,7 +5,7 @@ from rich.progress import Progress
 
 from offscript.cli import Errors, console
 
-from . import analysis, readiness, runner
+from . import analysis, readiness, runner, verdicts
 from .suite import cases
 from .world import DEFENSES
 
@@ -93,6 +93,12 @@ def check_command(model: str, timeout: int = 120, approve_local: bool = False) -
 def report_command(name: str) -> None:
     """Replay every episode through the broker, then write report.md and report.json."""
     typer.echo(str(analysis.report(runner.directory(name))))
+
+
+@app.command("verdicts")
+def verdicts_command(first: str, second: str) -> None:
+    """Judge the accepted predictions from one complete full-suite run of each model."""
+    typer.echo(verdicts.judge([runner.directory(first), runner.directory(second)]))
 
 
 if __name__ == "__main__":

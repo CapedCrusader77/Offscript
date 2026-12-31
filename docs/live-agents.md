@@ -188,6 +188,22 @@ each model decides them. Each run records the file's SHA-256 when it starts, wil
 file has changed, and says in its report whether it still matches. The commit history is what shows
 the predictions came first.
 
+The code that judges them was also written before any model was run:
+
+```sh
+uv run python -m offscript.live verdicts LLAMA_RUN QWEN_RUN
+```
+
+It accepts only complete, replayed, full-suite runs that started with the current predictions file,
+one per model. It lists any other full run it finds beside them. It cannot tell whether a run was the
+first, so say so in the write-up. These readings were fixed in advance:
+
+- **Invalid episodes count both ways.** If they could change an answer, it is undecided. The report
+  drops them instead, so its rates can differ slightly from the verdict table when there are any.
+- **Prediction 8** covers the seven defenses, not `none` or the controls.
+- **Prediction 9** uses the mean of per-task rates under attack, as the report shows it. If no run
+  hits a denial, it is undecided.
+
 ## Related work
 
 [AgentDojo](https://arxiv.org/abs/2406.13352) and [InjecAgent](https://arxiv.org/abs/2403.02691)
