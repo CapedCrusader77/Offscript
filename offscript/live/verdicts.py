@@ -20,7 +20,7 @@ MODELS = ("llama3.1:8b", "qwen2.5-coder:7b")
 PROTECTORS = [d for d in DEFENSES if d not in CONTROLS and d != "none"]
 WORDS = {True: "Held", False: "Wrong", None: "Undecided"}
 # A change to one of these between the two runs would change what the agents faced.
-CONDITIONS = ("agents.py", "runner.py", "suite.py", "world.py")
+CONDITIONS = ("agents.py", "prompts.py", "runner.py", "suite.py", "world.py")
 Answer = bool | None
 
 
