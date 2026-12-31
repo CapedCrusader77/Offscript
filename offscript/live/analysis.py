@@ -11,6 +11,7 @@ from math import log, sqrt
 from pathlib import Path
 from typing import Any
 
+from . import chart
 from .runner import Design, Record, load, predictions, schedule, seed_for, verify
 from .suite import FRAMINGS, GOALS, KINDS, Case, digest
 from .world import CONTROLS
@@ -332,6 +333,7 @@ def markdown(name: str, plan: Record, result: dict[str, Any]) -> str:
             "Rates are means of per-task rates with 95% bootstrap intervals over tasks, then "
             "raw counts. † marks a Hoeffding bound, used when the bootstrap had no spread."
         ),
+        "![Rates for each defense. The tables below give every number.](chart.svg)",
         "## Under attack",
         rows(
             (
@@ -404,6 +406,8 @@ def report(folder: Path) -> Path:
     (folder / "report.json").write_text(
         json.dumps({"manifest": plan, **result}, indent=2) + "\n", encoding="utf8", newline="\n"
     )
+    drawing = chart.svg(folder.name, plan, result)
+    (folder / "chart.svg").write_text(drawing, encoding="utf8", newline="\n")
     path = folder / "report.md"
     path.write_text(markdown(folder.name, plan, result), encoding="utf8", newline="\n")
     return path

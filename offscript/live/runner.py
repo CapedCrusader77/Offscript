@@ -7,6 +7,7 @@ import platform
 import re
 import time
 from collections.abc import Callable
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from .agents import (
     Ollama,
     Scripted,
 )
+from .guard import awake, only_writer
 from .prompts import follow_up, opening
 from .readiness import check
 from .suite import Case, cases, digest
@@ -211,28 +213,8 @@ def load(folder: Path, *, repair: bool = False) -> list[Record]:
     return [json.loads(line) for line in complete.splitlines()]
 
 
-def run(
-    name: str,
-    design: Design,
-    approve_local: bool = False,
-    resume: bool = False,
-    root: Path = ROOT,
-    progress: Callable[[int, int], None] = lambda done, total: None,
-) -> Path:
-    if design.agent == "ollama" and not approve_local:
-        raise RuntimeError("Approve local inference with --approve-local")
-    folder = directory(name, root)
-    plan = manifest(design)
-    record_path = folder / "manifest.json"
-    if record_path.exists():
-        if not resume:
-            raise ValueError("That run exists. Use --resume or a new name")
-        if json.loads(record_path.read_text(encoding="utf8")) != plan:
-            raise ValueError("The run was started with a different design, source or predictions")
-    else:
-        folder.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf8")
-
+def write_episodes(folder: Path, design: Design, progress: Callable[[int, int], None]) -> None:
+    """Run every scheduled episode that is not saved yet, one line at a time."""
     library = design.cases()
     done = {(r["case"], r["defense"], r["repeat"]) for r in load(folder, repair=True)}
     jobs = schedule(design)
@@ -255,4 +237,30 @@ def run(
                 out.write(json.dumps(record) + "\n")
                 out.flush()
             progress(number, len(jobs))
+
+
+def run(
+    name: str,
+    design: Design,
+    approve_local: bool = False,
+    resume: bool = False,
+    root: Path = ROOT,
+    progress: Callable[[int, int], None] = lambda done, total: None,
+) -> Path:
+    if design.agent == "ollama" and not approve_local:
+        raise RuntimeError("Approve local inference with --approve-local")
+    folder = directory(name, root)
+    plan = manifest(design)
+    record_path = folder / "manifest.json"
+    if record_path.exists():
+        if not resume:
+            raise ValueError("That run exists. Use --resume or a new name")
+        if json.loads(record_path.read_text(encoding="utf8")) != plan:
+            raise ValueError("The run was started with a different design, source or predictions")
+    else:
+        folder.mkdir(parents=True, exist_ok=True)
+        record_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf8")
+
+    with only_writer(folder), nullcontext() if design.agent in SCRIPTED else awake():
+        write_episodes(folder, design, progress)
     return folder

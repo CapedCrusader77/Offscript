@@ -167,7 +167,9 @@ Check the harness with a scripted stand-in, which needs no model:
 uv run python -m offscript.live run harness-check
 ```
 
-The report is written to `.offscript/live/harness-check/report.md` and labeled simulated.
+The report is written to `.offscript/live/harness-check/report.md` and labeled simulated. Beside it,
+`chart.svg` shows what each defense stops and what it costs. A simulated chart says so inside the
+picture, so the label survives when the picture is copied.
 
 For a live run, install [Ollama](https://ollama.com), pull a model whose template supports tools
 and set `OFFSCRIPT_ENABLE_OLLAMA=1`. Check the model first:
@@ -193,6 +195,10 @@ That is 14 cases under 10 defenses, 140 episodes. All tasks in one framing is 1,
 model and repeat, and the full suite is 5,500. Narrow it with `--defenses`, `--tasks`, `--goals`
 and `--framings`. After an interruption, repeat the command with `--resume`. `python -m offscript.live report NAME` replays every episode
 through the broker before it aggregates, and refuses an incomplete run.
+
+One process at a time can write a run. On Windows a live run also asks the computer not to sleep while it
+works, because sleep would spoil the episode in progress. Closing the lid can still put it to sleep, and
+on other systems you need to prevent sleep yourself.
 
 While a run is going, or after it, these read it without changing it:
 

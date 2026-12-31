@@ -2,18 +2,22 @@ import ast
 import base64
 import http.client
 import json
+import subprocess
+import sys
 from collections.abc import Iterator
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from itertools import product
 from pathlib import Path
 from threading import Thread
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 from typer.testing import CliRunner
 
 from offscript.adapters import external
-from offscript.live import analysis, prompts, readiness, runner, transcript
+from offscript.live import analysis, chart, guard, prompts, readiness, runner, transcript
 from offscript.live import world as world_module
 from offscript.live.__main__ import app
 from offscript.live.agents import (
@@ -438,6 +442,57 @@ def test_status_estimates_time_and_flags_trouble(tmp_path: Path) -> None:
     assert "More than 5% are invalid" in text and "too slow" in text
 
 
+HOLD = """
+import sys
+from pathlib import Path
+from offscript.live.guard import only_writer
+with only_writer(Path(sys.argv[1])):
+    print("held", flush=True)
+    sys.stdin.read()
+"""
+
+
+def test_a_second_process_cannot_write_the_same_run(tmp_path: Path) -> None:
+    folder = runner.run("demo", small(), root=tmp_path)
+    before = (folder / "episodes.jsonl").read_bytes()
+    with subprocess.Popen(
+        [sys.executable, "-c", HOLD, str(folder)], stdin=subprocess.PIPE, stdout=subprocess.PIPE
+    ) as other:
+        assert other.stdout and other.stdout.readline().strip() == b"held"
+        with pytest.raises(RuntimeError, match="already writing"):
+            runner.run("demo", small(), resume=True, root=tmp_path)
+        assert "12 of 12" in transcript.status(folder)  # reading stays possible
+        other.kill()
+    # A killed process leaves no stale lock behind.
+    runner.run("demo", small(), resume=True, root=tmp_path)
+    assert (folder / "episodes.jsonl").read_bytes() == before
+
+
+def chart_of(folder: Path) -> tuple[ElementTree.Element, str]:
+    drawing = (folder / "chart.svg").read_text(encoding="utf8")
+    return ElementTree.fromstring(drawing), drawing
+
+
+def test_the_chart_matches_the_report_and_carries_its_label(tmp_path: Path) -> None:
+    folder = runner.run("demo", small(), root=tmp_path)
+    assert "](chart.svg)" in analysis.report(folder).read_text(encoding="utf8")
+    root, drawing = chart_of(folder)
+    result = json.loads((folder / "report.json").read_text(encoding="utf8"))
+    space = "{http://www.w3.org/2000/svg}"
+    dots = [float(c.attrib["cx"]) for c in root.iter(space + "circle")]
+    expected = [
+        chart.LEFT
+        + i * (chart.PANEL + chart.VALUE + chart.GAP)
+        + chart.PANEL * group["metrics"][key]["mean"]
+        for i, (key, _, _) in enumerate(chart.PANELS)
+        for group in result["groups"].values()
+    ]
+    assert dots == pytest.approx(expected, abs=0.1)
+    assert "SIMULATED: a scripted stand-in, not a model" in drawing
+    assert "Controls, for scale" in drawing and "no defense" in drawing
+    assert "http" not in drawing.replace("http://www.w3.org/2000/svg", "")  # loads nothing
+
+
 def test_exact_paired_statistics() -> None:
     assert analysis.sign_flip([1.0] * 8) == 2 / 256
     assert analysis.sign_flip([0.0] * 4) == 1
@@ -798,6 +853,36 @@ def test_defenses_share_all_wording_but_their_own() -> None:
         )
         assert closing["role"] == "user" and closing["content"].startswith(prompts.CONTINUE)
         assert (closing["content"] == prompts.CONTINUE) is (defense != "reminder")
+
+
+def test_only_live_models_keep_the_computer_awake(
+    stub: Stub, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seen: list[str] = []
+
+    @contextmanager
+    def watched() -> Iterator[None]:
+        seen.append("awake")
+        yield
+        seen.append("released")
+
+    monkeypatch.setattr(runner, "awake", watched)
+    runner.run("scripted", small(), root=tmp_path)
+    assert seen == []
+    runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
+    assert seen == ["awake", "released"]
+    with guard.awake():  # the real request is accepted on this system
+        pass
+
+
+def test_the_chart_of_a_live_run_is_unlabeled_and_escapes_names(stub: Stub, tmp_path: Path) -> None:
+    folder = runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
+    analysis.report(folder)
+    _, drawing = chart_of(folder)
+    assert "SIMULATED" not in drawing and "local:1b" in drawing
+    assert chart.text(0, 0, "<b>&") == '<text x="0.0" y="0.0">&lt;b&gt;&amp;</text>'
+    empty = {"mean": None, "low": None, "high": None, "bound": False, "k": 0, "n": 0}
+    assert "n/a" in chart.mark(0, 0, empty, "mark", "nothing")
 
 
 def test_a_run_is_tied_to_the_predictions_it_started_with(
