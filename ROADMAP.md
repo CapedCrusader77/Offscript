@@ -75,3 +75,14 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Review docs/studies/write-up.md. The text was approved on 2026-12-22.
 - [ ] Before going public, enable private vulnerability reporting, secret scanning with push protection, Dependabot alerts and a branch rule for main.
 - [ ] Upgrade the dashboard to TypeScript 7, Vite 8, Vitest 5, jsdom 31 and lucide-react 1. A trial of all of them together failed the type check and one test.
+
+## Live agents
+
+- [x] Add a multi-turn mock-tool harness with task and attack reachability tests and replay verification. See docs/live-agents.md.
+- [ ] Run a real model through it. The Ollama adapter is tested against faked replies only, so native tool calls, tool-role templates, the text-call fallback, cut-off replies and the truncation check are unverified against a server.
+- [ ] Have someone other than the author review the tasks, attacks and string checks, then commit the predictions before the first live run.
+- [ ] Write and seal a held-out task set before tuning any defense. None exists.
+- [x] Grow the suite from 12 to 22 tasks, with at least four of each kind that a defense could wrongly block, and report clean completion by kind.
+- [ ] Add attacks tuned against each defense. The five fixed goals understate a real attacker.
+- [ ] Decide whether the model server needs a network namespace. It runs without an operating-system sandbox.
+
