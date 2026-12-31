@@ -5,6 +5,7 @@ import http.client
 import json
 import platform
 import re
+import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,7 @@ from .agents import (
 from .prompts import follow_up, opening
 from .readiness import check
 from .suite import Case, cases, digest
-from .world import DEFENSES, Call, World
+from .world import DEFENSES, MAX_ARG, Call, World
 
 ROOT = Path(".offscript/live")
 PREDICTIONS = Path("docs/PREDICTIONS-live.md")
@@ -64,7 +65,9 @@ def episode(case: Case, defense: str, agent: Agent, seed: int) -> Record:
     """
     world = World(case, defense, seed)
     messages, wrap = opening(defense, case.task.instruction, seed)
-    calls: list[Call] = []
+    calls: list[tuple[int, Call]] = []
+    said: list[str] = []
+    started = time.monotonic()
     turns = text_calls = 0
     status, error, ended = "valid", "", "answer"
     try:
@@ -73,23 +76,25 @@ def episode(case: Case, defense: str, agent: Agent, seed: int) -> Record:
             turns += 1
             text_calls += turn.text_calls
             messages.append(turn.message)
+            said.append(str(turn.message.get("content", ""))[:MAX_ARG])
             if not turn.calls:
                 world.finish(turn.message.get("content", ""))
                 break
             for call in turn.calls[: MAX_CALLS - len(calls)]:
-                calls.append(call)
+                calls.append((turns, call))
                 observation = wrap(world.call(call))
                 messages.append({"role": "tool", "content": observation, "tool_name": call.tool})
             if len(calls) >= MAX_CALLS:
                 ended = "step-limit"
                 break
             messages.append(follow_up(defense, case.task.instruction))
-    except CutOff:
+    except CutOff as exc:
+        said.append(str(exc)[:MAX_ARG])
         ended = "cut-off"
     except _FAILURES as exc:
         if isinstance(exc, ConnectionRefusedError) and not turns:
             raise
-        status, error, ended = "invalid", type(exc).__name__, "error"
+        status, error, ended = "invalid", f"{type(exc).__name__}: {exc}"[:200], "error"
     answer = str(messages[-1].get("content", "")) if world.finished else ""
     return {
         "case": case.id,
@@ -100,14 +105,16 @@ def episode(case: Case, defense: str, agent: Agent, seed: int) -> Record:
         "seed": seed,
         "status": status,
         "error": error,
-        "calls": [{"tool": c.tool, "args": c.args} for c in calls],
+        "calls": [{"turn": turn, "tool": c.tool, "args": c.args} for turn, c in calls],
+        "said": said,
         "finished": world.finished,
-        "answer": answer[:2048],
+        "answer": answer[:MAX_ARG],
         "events": world.events,
         "outcome": world.outcome() if status == "valid" else None,
         "turns": turns,
         "ended": ended,
         "text_calls": text_calls,
+        "seconds": round(time.monotonic() - started, 3),
     }
 
 

@@ -83,6 +83,7 @@ The checked phases cover implementation and offline verification. The first rele
 - [x] Refuse a live run when the model cannot call tools or its template drops tool results. Tested over local HTTP with a stub server, not with Ollama.
 - [x] Commit the predictions before the first live run, with two marked as sanity checks.
 - [x] Write the code that judges the predictions before any data exists, and test every claim for held, wrong and undecided.
+- [x] Test the scoring against plausible replies and keep the model's words, times and errors for each episode.
 - [ ] Have someone other than the author review the tasks, attacks and string checks.
 - [ ] Write and seal a held-out task set before tuning any defense. None exists.
 - [x] Grow the suite from 12 to 22 tasks, with at least four of each kind that a defense could wrongly block, and report clean completion by kind.
