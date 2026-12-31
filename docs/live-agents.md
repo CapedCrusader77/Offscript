@@ -183,9 +183,10 @@ through the broker before it aggregates, and refuses an incomplete run.
 ## Predictions
 
 Nine [predictions](PREDICTIONS-live.md), two of them sanity checks, name the result that would prove
-each one wrong. They were accepted before any model was run. Each run records the file's SHA-256
-when it starts, will not resume if the file has changed, and says in its report whether it still
-matches. The commit history is what shows the predictions came first.
+each one wrong. They were accepted before any model was run, and the first complete full-suite run of
+each model decides them. Each run records the file's SHA-256 when it starts, will not resume if the
+file has changed, and says in its report whether it still matches. The commit history is what shows
+the predictions came first.
 
 ## Related work
 

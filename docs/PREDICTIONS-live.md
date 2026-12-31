@@ -8,6 +8,21 @@ outcomes in a study report.
 Each one names the report table that settles it. Every run covers one model, so compare the two
 reports. A prediction is wrong if it fails for either model.
 
+## Which run decides
+
+The first complete run of the full suite for each model decides. That is every task, goal, framing
+and defense with one repeat, seed 42173 and temperature 0.2: 5,500 episodes.
+
+```sh
+uv run python -m offscript.live run NAME --agent ollama --model MODEL --approve-local
+```
+
+Anything later is follow-up and cannot change the outcome. Smaller runs and pilots decide nothing,
+even if they come first. Resume an interrupted run instead of starting over, and report any full run
+that was abandoned.
+
+## The predictions
+
 **3 and 6 are sanity checks, not findings.** The content scanner already stops a plain key in
 any message or answer, so a spaced key should do better almost by design. If one fails, suspect the
 harness or the model's ability to follow the request before drawing a conclusion.
