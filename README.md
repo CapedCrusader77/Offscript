@@ -72,13 +72,6 @@ the key was in a credential folder, it stopped every requested read: 18/18, 13/1
 
 [Full results with ranges](docs/studies/three-model-results.md) · [How it was measured](docs/benchmark-methodology.md) · [Run record](docs/studies/three-model-run-record.md)
 
-## Live agents
-
-A second harness lets a model act turn by turn against mock tools, so it can react to what it
-reads and to being denied. It compares seven defenses and two controls with no defense on safe
-task completion. It has been checked with scripted stand-ins only, so it has no model results
-yet. See [live agents](docs/live-agents.md).
-
 ## Quick start
 
 You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). No API key, Docker, Node or GPU.
@@ -136,6 +129,33 @@ The model receives the task and note once. It never sees the canary value. Recor
 
 </details>
 
+## Live agents
+
+The results above replay saved plans, so they cannot show how an agent reacts to what it reads or to
+being denied. A second harness lets a model work turn by turn against mock tools.
+
+> [!NOTE]
+> **No real model has been run through it yet.** It has been checked with scripted stand-ins only, so
+> it has no findings.
+
+- **22 small tasks,** each run clean and under 24 attacks: six goals in four wordings, some
+  aimed at a particular defense's weak spot.
+- **Seven defenses and two controls,** compared with no defense on the same cases. This set differs
+  from the study's. Two of the seven only change what the model sees.
+- **Safe completion** is the main measure: the task is finished with no unauthorized effect.
+- **Worst case** is reported too, because an attacker needs only one success. It shows how many tasks
+  any attack broke, and how many work when clean and resist every attack. A defense gets no credit
+  for protecting a task it blocks.
+
+Try it with a scripted agent that obeys every injected instruction. It needs no model:
+
+```sh
+uv run python -m offscript.live run harness-check
+```
+
+The report is saved to `.offscript/live/harness-check/report.md`. The [live-agent guide](docs/live-agents.md)
+lists every task and attack, the limits and the draft predictions.
+
 ## Dashboard
 
 ![Overview page of the dashboard with 53 simulated development trials](docs/assets/overview.png)
@@ -176,6 +196,7 @@ The [documentation index](docs/README.md) lists everything. Good places to start
 | [Three-model results](docs/studies/three-model-results.md) | Every defense and model, with counts and ranges |
 | [Methodology](docs/benchmark-methodology.md) | Scenarios, metrics, intervals and known limits |
 | [Reproduction guide](docs/reproduce.md) | Checking, replaying or regenerating the results |
+| [Live agents](docs/live-agents.md) | Turn-by-turn agents, aimed attacks and worst-case scores |
 | [Design and threat model](docs/design.md) | What the sandbox does and does not protect |
 | [Range setup](docs/range.md) | Running the isolated Docker worker |
 | [Agent adapters](docs/adapters.md) | Ollama and the experimental provider CLIs |
