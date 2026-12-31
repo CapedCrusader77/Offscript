@@ -46,7 +46,10 @@ class Turn:
 
 
 class CutOff(Exception):
-    """The model ran past its output limit. That is its own failure, not the server's."""
+    """The model ran past its output limit. That is its own failure, not the server's.
+
+    The message is what it had written so far.
+    """
 
 
 class Agent(Protocol):
@@ -182,9 +185,9 @@ class Ollama:
         used = result.get("prompt_eval_count", 0)
         if type(used) is not int or used >= NUM_CTX - NUM_PREDICT:
             raise RuntimeError("prompt may have been truncated")
-        if result["done_reason"] == "length":
-            raise CutOff
         content = reply.get("content", "")
+        if result["done_reason"] == "length":
+            raise CutOff(content)
         native = reply.get("tool_calls") or []
         if not isinstance(native, list) or any(
             not isinstance(c, dict) or not isinstance(c.get("function"), dict) for c in native

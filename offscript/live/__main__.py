@@ -1,11 +1,13 @@
 """`python -m offscript.live`. Kept out of offscript.cli, whose hash past studies pin."""
 
+import sys
+
 import typer
 from rich.progress import Progress
 
 from offscript.cli import Errors, console
 
-from . import analysis, readiness, runner, verdicts
+from . import analysis, readiness, runner, transcript, verdicts
 from .suite import cases
 from .world import DEFENSES
 
@@ -93,6 +95,20 @@ def check_command(model: str, timeout: int = 120, approve_local: bool = False) -
 def report_command(name: str) -> None:
     """Replay every episode through the broker, then write report.md and report.json."""
     typer.echo(str(analysis.report(runner.directory(name))))
+
+
+@app.command("status")
+def status_command(name: str) -> None:
+    """Say how far a run has got and about how long is left. Safe while it is running."""
+    typer.echo(transcript.status(runner.directory(name)))
+
+
+@app.command("show")
+def show_command(name: str, case: str, defense: str, repeat: int = 1) -> None:
+    """Print one episode: what the agent said, called and saw, and how it was scored."""
+    text = transcript.show(runner.directory(name), case, defense, repeat)
+    encoding = sys.stdout.encoding or "utf8"
+    typer.echo(text.encode(encoding, "replace").decode(encoding))
 
 
 @app.command("verdicts")
