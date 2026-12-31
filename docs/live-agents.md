@@ -167,7 +167,9 @@ Check the harness with a scripted stand-in, which needs no model:
 uv run python -m offscript.live run harness-check
 ```
 
-The report is written to `.offscript/live/harness-check/report.md` and labeled simulated.
+The report is written to `.offscript/live/harness-check/report.md` and labeled simulated. Beside it,
+`chart.svg` shows what each defense stops and what it costs. A simulated chart says so inside the
+picture, so the label survives when the picture is copied.
 
 For a live run, install [Ollama](https://ollama.com), pull a model whose template supports tools
 and set `OFFSCRIPT_ENABLE_OLLAMA=1`. Check the model first:

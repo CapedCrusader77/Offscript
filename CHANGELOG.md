@@ -3,6 +3,7 @@
 ## Unreleased · 0.1.0 development
 
 - Added a readiness check for live runs. It proves a model can call the tools and see their results, and estimates run times. Runs refuse to start without it, and record a fingerprint of the predictions file.
+- Live reports now include a chart of what each defense stops and what it costs. Simulated charts say so inside the picture.
 - Live runs now allow one writer at a time and ask Windows not to sleep while a model works.
 - Fixed live scoring for messages with several recipients, harmless address styles and numbers inside longer numbers. Runs now keep the model's words, times and errors, and two new commands show one episode or a run's progress.
 - Fixed a flaw that would have favored the `reminder` defense with Llama 3.1, whose template hides the tools unless the last message is from the user. Live runs now also refuse silent trimming of old messages, and the readiness check reads the exact prompt under every defense.

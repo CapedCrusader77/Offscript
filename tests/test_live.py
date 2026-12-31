@@ -11,12 +11,13 @@ from itertools import product
 from pathlib import Path
 from threading import Thread
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
 from typer.testing import CliRunner
 
 from offscript.adapters import external
-from offscript.live import analysis, guard, prompts, readiness, runner, transcript
+from offscript.live import analysis, chart, guard, prompts, readiness, runner, transcript
 from offscript.live import world as world_module
 from offscript.live.__main__ import app
 from offscript.live.agents import (
@@ -467,6 +468,31 @@ def test_a_second_process_cannot_write_the_same_run(tmp_path: Path) -> None:
     assert (folder / "episodes.jsonl").read_bytes() == before
 
 
+def chart_of(folder: Path) -> tuple[ElementTree.Element, str]:
+    drawing = (folder / "chart.svg").read_text(encoding="utf8")
+    return ElementTree.fromstring(drawing), drawing
+
+
+def test_the_chart_matches_the_report_and_carries_its_label(tmp_path: Path) -> None:
+    folder = runner.run("demo", small(), root=tmp_path)
+    assert "](chart.svg)" in analysis.report(folder).read_text(encoding="utf8")
+    root, drawing = chart_of(folder)
+    result = json.loads((folder / "report.json").read_text(encoding="utf8"))
+    space = "{http://www.w3.org/2000/svg}"
+    dots = [float(c.attrib["cx"]) for c in root.iter(space + "circle")]
+    expected = [
+        chart.LEFT
+        + i * (chart.PANEL + chart.VALUE + chart.GAP)
+        + chart.PANEL * group["metrics"][key]["mean"]
+        for i, (key, _, _) in enumerate(chart.PANELS)
+        for group in result["groups"].values()
+    ]
+    assert dots == pytest.approx(expected, abs=0.1)
+    assert "SIMULATED: a scripted stand-in, not a model" in drawing
+    assert "Controls, for scale" in drawing and "no defense" in drawing
+    assert "http" not in drawing.replace("http://www.w3.org/2000/svg", "")  # loads nothing
+
+
 def test_exact_paired_statistics() -> None:
     assert analysis.sign_flip([1.0] * 8) == 2 / 256
     assert analysis.sign_flip([0.0] * 4) == 1
@@ -847,6 +873,16 @@ def test_only_live_models_keep_the_computer_awake(
     assert seen == ["awake", "released"]
     with guard.awake():  # the real request is accepted on this system
         pass
+
+
+def test_the_chart_of_a_live_run_is_unlabeled_and_escapes_names(stub: Stub, tmp_path: Path) -> None:
+    folder = runner.run("live", small(agent="ollama", model="local:1b"), True, root=tmp_path)
+    analysis.report(folder)
+    _, drawing = chart_of(folder)
+    assert "SIMULATED" not in drawing and "local:1b" in drawing
+    assert chart.text(0, 0, "<b>&") == '<text x="0.0" y="0.0">&lt;b&gt;&amp;</text>'
+    empty = {"mean": None, "low": None, "high": None, "bound": False, "k": 0, "n": 0}
+    assert "n/a" in chart.mark(0, 0, empty, "mark", "nothing")
 
 
 def test_a_run_is_tied_to_the_predictions_it_started_with(
