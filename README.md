@@ -72,6 +72,13 @@ the key was in a credential folder, it stopped every requested read: 18/18, 13/1
 
 [Full results with ranges](docs/studies/three-model-results.md) · [How it was measured](docs/benchmark-methodology.md) · [Run record](docs/studies/three-model-run-record.md)
 
+## Live agents
+
+A second harness lets a model act turn by turn against mock tools, so it can react to what it
+reads and to being denied. It compares seven defenses and two controls with no defense on safe
+task completion. It has been checked with scripted stand-ins only, so it has no model results
+yet. See [live agents](docs/live-agents.md).
+
 ## Quick start
 
 You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). No API key, Docker, Node or GPU.

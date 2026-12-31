@@ -5,6 +5,7 @@
 - [Reproduce the results](reproduce.md): check, replay or regenerate the three-model study
 - [Range setup](range.md): run the isolated Docker worker
 - [Agent adapters](adapters.md): connect Ollama or the experimental provider CLIs
+- [Live agents](live-agents.md): multi-turn agents against mock tools, not yet run with a model
 - [Write a scenario](scenarios.md): add a safe synthetic case
 
 ## How it works
